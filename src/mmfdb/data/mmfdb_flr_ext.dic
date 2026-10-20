@@ -8854,6 +8854,8 @@ save__flr_fit_parameter.kQ_sd
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name kq_sd
    _item_description.description
 ;     Standard deviation of the contact quenching rate kQ, 1/ns.
 ;
@@ -8864,6 +8866,8 @@ save__flr_fit_parameter.slow_factor_common
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name slow_factor_common
    _item_description.description
 ;     Common stickiness (slow factor, 0..1) of a dye on a macromolecular surface: the prior centre of the per-group slow factors. Smaller is stickier.
 ;
@@ -8874,6 +8878,8 @@ save__flr_fit_parameter.slow_factor_aromatic
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name slow_factor_aromatic
    _item_description.description
 ;     Slow factor (0..1) of a dye near aromatic residues (Trp, Tyr, His): the factor by which the dye's mobility is reduced within the slow radius. Smaller is stickier.
 ;
@@ -8884,6 +8890,8 @@ save__flr_fit_parameter.slow_factor_hydrophobic
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name slow_factor_hydrophobic
    _item_description.description
 ;     Slow factor (0..1) of a dye near hydrophobic residues (Phe, Leu, Ile, Val, Met, Ala, Pro).
 ;
@@ -8894,6 +8902,8 @@ save__flr_fit_parameter.slow_factor_basic
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name slow_factor_basic
    _item_description.description
 ;     Slow factor (0..1) of a dye near basic residues (Lys, Arg).
 ;
@@ -8904,6 +8914,8 @@ save__flr_fit_parameter.slow_factor_acidic
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name slow_factor_acidic
    _item_description.description
 ;     Slow factor (0..1) of a dye near acidic residues (Asp, Glu).
 ;
@@ -8914,6 +8926,8 @@ save__flr_fit_parameter.slow_factor_polar
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name slow_factor_polar
    _item_description.description
 ;     Slow factor (0..1) of a dye near polar residues (Ser, Thr, Asn, Gln, Gly, Cys).
 ;
@@ -8924,6 +8938,8 @@ save__flr_fit_parameter.quench_scale
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name quench_scale
    _item_description.description
 ;     Common scale factor on a dye's contact quenching rates kQ of all quenching residue types (dimensionless).
 ;
@@ -8934,6 +8950,8 @@ save__flr_fit_parameter.quench_contact_offset
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name quench_contact_offset
    _item_description.description
 ;     Offset added to the dye-quencher contact distances of the quenching model, angstroms.
 ;
@@ -8944,6 +8962,8 @@ save__flr_fit_parameter.rotamer_weight
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name rotamer_weight
    _item_description.description
 ;     Weight (0..1) of the side-chain rotamer ensemble of the quenching residues against their crystal positions.
 ;
@@ -8954,6 +8974,8 @@ save__flr_fit_parameter.static_quench_strength
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name static_quench_strength
    _item_description.description
 ;     Strength of the static (dark-complex) quenching channel of a dye-quencher contact (dimensionless).
 ;
@@ -8964,6 +8986,8 @@ save__flr_fit_parameter.static_quench_offset
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name static_quench_offset
    _item_description.description
 ;     Offset of the contact distance of the static quenching channel, angstroms.
 ;
@@ -8974,6 +8998,8 @@ save__flr_fit_parameter.shield_lifetime_increment
    _item.category_id         flr_fit_parameter
    _item.mandatory_code      no
    _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name shield_lifetime_increment
    _item_description.description
 ;     Lifetime increment of a dye shielded from the solvent, ns: the unquenched lifetime is tau0 + increment x (1 - solvent exposure).
 ;
