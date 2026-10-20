@@ -1355,6 +1355,78 @@ save__mmfdb_burst_column.rho_green
    _mmfdb_burst_column.source   .bg4
    #
 save_
+save__mmfdb_burst_column.tau_red
+   _item_description.description
+;              Fluorescence-weighted acceptor (red) lifetime from burst-wise
+               Fit2x MLE on the red detection channels: the red counterpart of
+               Tau (green).
+;
+   _item.name            "_mmfdb_burst_column.tau_red"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   #
+   _mmfdb_burst_column.column   "Tau (red)"
+   _mmfdb_burst_column.symbol   "<tauA>F"
+   _mmfdb_burst_column.units    ns
+   _mmfdb_burst_column.source   .br4
+   #
+save_
+save__mmfdb_burst_column.two_istar_red
+   _item_description.description
+;              Corrected intensity 2I* of the red-channel Fit2x fit -- the
+               quality-of-fit likelihood ratio metric of Tau (red).
+;
+   _item.name            "_mmfdb_burst_column.two_istar_red"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   #
+   _mmfdb_burst_column.column   "2I*  (red)"
+   _mmfdb_burst_column.symbol   "2I*"
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .br4
+   #
+save_
+save__mmfdb_burst_column.gamma_red
+   _item_description.description "Detection-efficiency correction factor gamma of the red-channel Fit2x fit."
+   _item.name            "_mmfdb_burst_column.gamma_red"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   #
+   _mmfdb_burst_column.column   "gamma (red)"
+   _mmfdb_burst_column.symbol   gamma
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .br4
+   #
+save_
+save__mmfdb_burst_column.r0_red
+   _item_description.description "Fundamental anisotropy r0 of the red-channel Fit2x fit."
+   _item.name            "_mmfdb_burst_column.r0_red"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   #
+   _mmfdb_burst_column.column   "r0 (red)"
+   _mmfdb_burst_column.symbol   r0
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .br4
+   #
+save_
+save__mmfdb_burst_column.rho_red
+   _item_description.description "Rotational correlation time rho of the red-channel Fit2x fit."
+   _item.name            "_mmfdb_burst_column.rho_red"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   #
+   _mmfdb_burst_column.column   "rho (red)"
+   _mmfdb_burst_column.symbol   rho
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .br4
+   #
+save_
 save__mmfdb_burst_column.mean_macro_time_green_ms
    _item_description.description "Midpoint of green-detector photon macro-time span within burst."
    _item.name            "_mmfdb_burst_column.mean_macro_time_green_ms"

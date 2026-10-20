@@ -194,7 +194,7 @@ class MmcifDictionary:
 
     DATA_DIR = Path(__file__).resolve().parent.parent / "data"
     CACHE_PATH = DATA_DIR / "_dictionary_cache.json"
-    CACHE_VERSION = 6
+    CACHE_VERSION = 7
     _cached_dict: Optional["MmcifDictionary"] = None
     
     #: Dictionaries parsed by :meth:`load_bundled`. Every ``mmfdb_*`` category
@@ -254,6 +254,10 @@ class MmcifDictionary:
         loop_tags: List[str] = []
         loop_data: List[List[str]] = []
         pending_descriptions: List[str] = []
+        #: A ``loop_`` seen in an item frame before its ``_item.name``: DDL2 parent
+        #: items list their own name and their children's in one looped
+        #: ``_item.name`` (``save__chem_comp.id``), with no value on the tag line.
+        pending_item_loop = False
         category_description: str = ""
         collecting_category_description = False
         category_mandatory: bool = False
@@ -306,7 +310,7 @@ class MmcifDictionary:
                 if stripped.startswith("save_"):
                     if in_loop and current_item and loop_tags:
                         self._process_loop_data(current_save, current_item, loop_tags, loop_data)
-                    elif current_item and not in_loop:
+                    elif current_item:
                         self._register_item(current_save, current_item)
                     
                     self._flush_category(
@@ -328,12 +332,13 @@ class MmcifDictionary:
                     loop_tags = []
                     loop_data = []
                     pending_descriptions = []
+                    pending_item_loop = False
                     continue
                 
                 if stripped == "save_":
                     if in_loop and current_save and loop_tags:
                         self._process_loop_data(current_save, current_item, loop_tags, loop_data)
-                    elif current_item and not in_loop:
+                    elif current_item:
                         self._register_item(current_save, current_item)
                     current_save = None
                     current_item = None
@@ -436,13 +441,23 @@ class MmcifDictionary:
                     loop_tags = []
                     loop_data = []
 
+                if stripped == "loop_" and current_item is None:
+                    pending_item_loop = True
+                    continue
+
                 if stripped.startswith("_item.name"):
                     if in_loop and current_item and loop_tags:
                         self._process_loop_data(current_save, current_item, loop_tags, loop_data)
-                    elif current_item and not in_loop:
+                    elif current_item:
                         self._register_item(current_save, current_item)
                     
                     item_name = self._extract_value(stripped)
+                    looped = False
+                    if not item_name and pending_item_loop and current_save.startswith("_"):
+                        # The looped form: the save frame names the item it defines.
+                        item_name = current_save
+                        looped = True
+                    pending_item_loop = False
                     if not item_name:
                         continue
                     
@@ -464,8 +479,8 @@ class MmcifDictionary:
                     if pending_descriptions:
                         current_item.description = " ".join(pending_descriptions)
                         pending_descriptions = []
-                    in_loop = False
-                    loop_tags = []
+                    in_loop = looped
+                    loop_tags = ["_item.name"] if looped else []
                     loop_data = []
                     continue
                 
@@ -489,8 +504,24 @@ class MmcifDictionary:
                     continue  # Skip further processing for description lines
                 
                 if current_item is None:
-                    # If we have a pending description but no current item yet,
-                    # we'll apply it when the item is created
+                    # A description written before _item.name (the PDBx order):
+                    # its ';' text field is held until the item is created.
+                    if pending_descriptions and stripped.startswith(";"):
+                        text = stripped[1:].removesuffix(";").strip()
+                        pending_descriptions = [d for d in pending_descriptions + [text] if d]
+                    continue
+
+                elif in_loop and loop_tags[:1] == ["_item.name"]:
+                    # The looped _item.name table: its tags are _item.* columns,
+                    # read as columns rather than as the item's own scalar tags.
+                    # (A tag after its rows has already closed the loop above.)
+                    if stripped.startswith("_"):
+                        head, *rest = self._split_row(stripped)
+                        loop_tags.append(head)
+                        if rest:
+                            loop_data.append(rest)
+                    else:
+                        loop_data.append(self._loop_row(stripped))
                     continue
 
                 elif in_loop and loop_tags and stripped.startswith(";"):
@@ -542,7 +573,7 @@ class MmcifDictionary:
             
             if in_loop and current_item and loop_tags:
                 self._process_loop_data(current_save, current_item, loop_tags, loop_data)
-            elif current_item and not in_loop:
+            elif current_item:
                 self._register_item(current_save, current_item)
         
         # Only create categories for save blocks that don't start with "_"
@@ -554,7 +585,7 @@ class MmcifDictionary:
         
             if in_loop and current_item and loop_tags:
                 self._process_loop_data(current_save, current_item, loop_tags, loop_data)
-            elif current_item and not in_loop:
+            elif current_item:
                 self._register_item(current_save, current_item)
         
         for item_name, item in self._items.items():
@@ -666,6 +697,19 @@ class MmcifDictionary:
                 self._register_item(current_save, current_item)
             return
         
+        if "_item.name" in loop_tags:
+            # The looped _item.name table: take this item's own row.
+            name_idx = loop_tags.index("_item.name")
+            for row in loop_data:
+                if name_idx < len(row) and row[name_idx].strip("'\"") == current_item.name:
+                    for tag, value in zip(loop_tags, row):
+                        value = value.strip("'\"")
+                        if tag == "_item.category_id" and value:
+                            current_item.category = value
+                        elif tag == "_item.mandatory_code":
+                            current_item.mandatory = value.lower() == "yes"
+                    break
+
         enum_value_idx = None
         enum_detail_idx = None
         linked_parent_idx = None

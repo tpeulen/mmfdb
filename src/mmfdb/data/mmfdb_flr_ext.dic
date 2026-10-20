@@ -20,7 +20,7 @@ data_mmfdb_flr_ext.dic
 
     _dictionary.title            mmfdb_flr_ext.dic
     _dictionary.datablock_id     mmfdb_flr_ext.dic
-    _dictionary.version          1.11
+    _dictionary.version          1.12
 
 save_flr_fret_forster_radius
    _category.id              flr_fret_forster_radius
@@ -8393,3 +8393,429 @@ save__struct_ref.organism
 ;
 
 save_
+
+# --- Quenching analysis of labelled macromolecules -----------------------------
+# Measurement statistics of dye-quencher titrations and solvent series, and the
+# parameters of a site quenching model. Declaration only (no _mmfdb_schema binding):
+# analysis tables cite these terms; no database column is created for them.
+
+save__flr_analysis_feature.measurement_date
+   _item.name                "_flr_analysis_feature.measurement_date"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Calendar day a measurement was taken, written as yyyymmdd (e.g. 20260826). Distinguishes repeated titrations or series of the same sample.
+;
+save_
+
+save__flr_analysis_feature.ligand_state
+   _item.name                "_flr_analysis_feature.ligand_state"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           code
+   _item_description.description
+;     Conformational or ligand-binding state of the labelled macromolecule a measurement was taken in, e.g. APO (ligand-free) or HOLO (ligand-bound).
+;
+save_
+
+save__flr_analysis_feature.solvent_isotope
+   _item.name                "_flr_analysis_feature.solvent_isotope"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           code
+   _item_description.description
+;     Isotopic form of the solvent a quantity refers to: H2O (normal water) or D2O (heavy water). Heavy water does not quench most dyes, so the pair separates water quenching from quenching by the macromolecule.
+;
+save_
+
+save__flr_analysis_feature.stern_volmer_constant
+   _item.name                "_flr_analysis_feature.stern_volmer_constant"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Stern-Volmer constant K_SV of a dye-quencher pair, 1/M: the slope of tau0/tau - 1 (or F0/F - 1) against the quencher concentration.
+;
+save_
+
+save__flr_analysis_feature.stern_volmer_constant_sd
+   _item.name                "_flr_analysis_feature.stern_volmer_constant_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of the Stern-Volmer constant K_SV, 1/M (the regression error of one line, or the posterior standard deviation when several days are combined).
+;
+save_
+
+save__flr_analysis_feature.titration_day_count
+   _item.name                "_flr_analysis_feature.titration_day_count"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Number of independent titration days (separate samples and stock solutions) that contribute to a quenching constant.
+;
+save_
+
+save__flr_analysis_feature.bimolecular_quenching_constant
+   _item.name                "_flr_analysis_feature.bimolecular_quenching_constant"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Bimolecular (collisional) quenching constant kq = K_SV / tau0 of a dye-quencher pair, in 1e9/(M s) = 1/(M ns). Negative values are recorded as measured; they are not quenching.
+;
+save_
+
+save__flr_analysis_feature.bimolecular_quenching_constant_sd
+   _item.name                "_flr_analysis_feature.bimolecular_quenching_constant_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of the bimolecular quenching constant kq, 1e9/(M s).
+;
+save_
+
+save__flr_analysis_feature.day_to_day_error_abs
+   _item.name                "_flr_analysis_feature.day_to_day_error_abs"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Absolute part of the day-to-day error of a Stern-Volmer constant, 1/M: the scatter between days beyond each day's regression error, shared by all titrations of an analysis.
+;
+save_
+
+save__flr_analysis_feature.day_to_day_error_rel
+   _item.name                "_flr_analysis_feature.day_to_day_error_rel"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Relative part of the day-to-day error of a Stern-Volmer constant, as a fraction of K_SV, shared by all titrations of an analysis.
+;
+save_
+
+save__flr_analysis_feature.water_quenching_rate
+   _item.name                "_flr_analysis_feature.water_quenching_rate"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Water quenching rate kq_w of a dye, 1/ns: the slope of the decay rate 1/tau against the fraction of normal water (H2O) in an H2O/D2O mixture.
+;
+save_
+
+save__flr_analysis_feature.water_quenching_rate_sd
+   _item.name                "_flr_analysis_feature.water_quenching_rate_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of the water quenching rate kq_w, 1/ns.
+;
+save_
+
+save__flr_analysis_feature.lifetime_series_count
+   _item.name                "_flr_analysis_feature.lifetime_series_count"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Number of solvent series (one labelled site and state measured at several heavy-water fractions) that contribute to a statistic.
+;
+save_
+
+save__flr_analysis_feature.lifetime_point_count
+   _item.name                "_flr_analysis_feature.lifetime_point_count"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Number of lifetime measurements that contribute to a statistic or a fitted line.
+;
+save_
+
+save__flr_analysis_feature.measured_lifetime
+   _item.name                "_flr_analysis_feature.measured_lifetime"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Average fluorescence lifetime of a dye on a labelled site, ns, as measured (or read from the site's solvent line at a given solvent composition).
+;
+save_
+
+save__flr_analysis_feature.measured_lifetime_sd
+   _item.name                "_flr_analysis_feature.measured_lifetime_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Measurement error (standard deviation) of a measured site lifetime, ns.
+;
+save_
+
+save__flr_analysis_feature.measurement_relative_scatter
+   _item.name                "_flr_analysis_feature.measurement_relative_scatter"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Relative error of one lifetime measurement around its solvent line, in percent of the lifetime: the site's own scatter mixed with the dye's typical scatter.
+;
+save_
+
+save__flr_analysis_feature.relative_scatter_pooled
+   _item.name                "_flr_analysis_feature.relative_scatter_pooled"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Pooled residual scatter of single lifetime measurements around their solvent lines, as a fraction of the lifetime (residual sum of squares over the pooled degrees of freedom).
+;
+save_
+
+save__flr_analysis_feature.relative_scatter_leave_one_out
+   _item.name                "_flr_analysis_feature.relative_scatter_leave_one_out"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Root-mean-square leave-one-out residual of single lifetime measurements around their solvent lines, as a fraction of the lifetime, on the scale of the pooled scatter.
+;
+save_
+
+save__flr_analysis_feature.relative_scatter_robust
+   _item.name                "_flr_analysis_feature.relative_scatter_robust"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Robust scatter of single lifetime measurements, as a fraction of the lifetime: 1.4826 times the median absolute leave-one-out residual, not moved by one bad series.
+;
+save_
+
+save__flr_analysis_feature.leave_one_out_coverage
+   _item.name                "_flr_analysis_feature.leave_one_out_coverage"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Fraction of left-out measurements that lie inside their one-standard-deviation error bar of the prediction from the others (about 0.68 for honest error bars).
+;
+save_
+
+save__flr_analysis_feature.water_access
+   _item.name                "_flr_analysis_feature.water_access"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Water access of a labelled site: (1/tau(H2O) - 1/tau(D2O)) divided by the free dye's water quenching rate. 1 means as exposed to water as the free dye, 0 fully shielded.
+;
+save_
+
+save__flr_analysis_feature.water_access_sd
+   _item.name                "_flr_analysis_feature.water_access_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of the water access of a labelled site.
+;
+save_
+
+save__flr_analysis_feature.solvent_exposure
+   _item.name                "_flr_analysis_feature.solvent_exposure"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Solvent exposure of a dye position: the fraction of probe points on a sphere around the dye centre (dye radius plus a water radius) that are not covered by atoms of the macromolecule (Shrake-Rupley).
+;
+save_
+
+save__flr_analysis_feature.dark_fraction
+   _item.name                "_flr_analysis_feature.dark_fraction"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Fraction of a dye ensemble that is dark: quenched below the shortest measurable lifetime, or statically quenched, so it does not contribute to the measured lifetime.
+;
+save_
+
+save__flr_analysis_feature.predicted_lifetime
+   _item.name                "_flr_analysis_feature.predicted_lifetime"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Average fluorescence lifetime of a dye on a labelled site predicted by a quenching model, ns.
+;
+save_
+
+save__flr_analysis_feature.predicted_lifetime_sd
+   _item.name                "_flr_analysis_feature.predicted_lifetime_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of a predicted site lifetime from the parameter uncertainty, ns.
+;
+save_
+
+save__flr_analysis_feature.leave_one_out_z
+   _item.name                "_flr_analysis_feature.leave_one_out_z"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Leave-one-out deviation of a measurement in standard deviations: measured minus predicted value when the measurement is left out of the fit, divided by the combined error.
+;
+save_
+
+save__flr_analysis_feature.model_error
+   _item.name                "_flr_analysis_feature.model_error"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Model error of a lifetime prediction, ns: the error added in quadrature to the measurement error so that the residuals are consistent with their errors.
+;
+save_
+
+save__flr_fit_parameter.kQ_sd
+   _item.name                "_flr_fit_parameter.kQ_sd"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of the contact quenching rate kQ, 1/ns.
+;
+save_
+
+save__flr_fit_parameter.slow_factor_common
+   _item.name                "_flr_fit_parameter.slow_factor_common"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Common stickiness (slow factor, 0..1) of a dye on a macromolecular surface: the prior centre of the per-group slow factors. Smaller is stickier.
+;
+save_
+
+save__flr_fit_parameter.slow_factor_aromatic
+   _item.name                "_flr_fit_parameter.slow_factor_aromatic"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Slow factor (0..1) of a dye near aromatic residues (Trp, Tyr, His): the factor by which the dye's mobility is reduced within the slow radius. Smaller is stickier.
+;
+save_
+
+save__flr_fit_parameter.slow_factor_hydrophobic
+   _item.name                "_flr_fit_parameter.slow_factor_hydrophobic"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Slow factor (0..1) of a dye near hydrophobic residues (Phe, Leu, Ile, Val, Met, Ala, Pro).
+;
+save_
+
+save__flr_fit_parameter.slow_factor_basic
+   _item.name                "_flr_fit_parameter.slow_factor_basic"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Slow factor (0..1) of a dye near basic residues (Lys, Arg).
+;
+save_
+
+save__flr_fit_parameter.slow_factor_acidic
+   _item.name                "_flr_fit_parameter.slow_factor_acidic"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Slow factor (0..1) of a dye near acidic residues (Asp, Glu).
+;
+save_
+
+save__flr_fit_parameter.slow_factor_polar
+   _item.name                "_flr_fit_parameter.slow_factor_polar"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Slow factor (0..1) of a dye near polar residues (Ser, Thr, Asn, Gln, Gly, Cys).
+;
+save_
+
+save__flr_fit_parameter.quench_scale
+   _item.name                "_flr_fit_parameter.quench_scale"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Common scale factor on a dye's contact quenching rates kQ of all quenching residue types (dimensionless).
+;
+save_
+
+save__flr_fit_parameter.quench_contact_offset
+   _item.name                "_flr_fit_parameter.quench_contact_offset"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Offset added to the dye-quencher contact distances of the quenching model, angstroms.
+;
+save_
+
+save__flr_fit_parameter.rotamer_weight
+   _item.name                "_flr_fit_parameter.rotamer_weight"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Weight (0..1) of the side-chain rotamer ensemble of the quenching residues against their crystal positions.
+;
+save_
+
+save__flr_fit_parameter.static_quench_strength
+   _item.name                "_flr_fit_parameter.static_quench_strength"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Strength of the static (dark-complex) quenching channel of a dye-quencher contact (dimensionless).
+;
+save_
+
+save__flr_fit_parameter.static_quench_offset
+   _item.name                "_flr_fit_parameter.static_quench_offset"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Offset of the contact distance of the static quenching channel, angstroms.
+;
+save_
+
+save__flr_fit_parameter.shield_lifetime_increment
+   _item.name                "_flr_fit_parameter.shield_lifetime_increment"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Lifetime increment of a dye shielded from the solvent, ns: the unquenched lifetime is tau0 + increment x (1 - solvent exposure).
+;
+save_
+
