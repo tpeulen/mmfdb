@@ -20,7 +20,7 @@ data_mmfdb_flr_ext.dic
 
     _dictionary.title            mmfdb_flr_ext.dic
     _dictionary.datablock_id     mmfdb_flr_ext.dic
-    _dictionary.version          1.12
+    _dictionary.version          1.13
 
 save_flr_fret_forster_radius
    _category.id              flr_fret_forster_radius
@@ -8686,6 +8686,166 @@ save__flr_analysis_feature.model_error
    _item_type.code           float
    _item_description.description
 ;     Model error of a lifetime prediction, ns: the error added in quadrature to the measurement error so that the residuals are consistent with their errors.
+;
+save_
+
+save__flr_analysis_feature.analysis_graph
+   _item.name                "_flr_analysis_feature.analysis_graph"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           code
+   _item_description.description
+;     Name of the declared graph a quantity was fitted in: one joint solve of several data sets that share titration slopes (a quenching analysis' stage declaration).
+;
+save_
+
+save__flr_analysis_feature.analysis_block
+   _item.name                "_flr_analysis_feature.analysis_block"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           text
+   _item_description.description
+;     Data set of a graph fit: the measured lifetimes of one dye in the listed solvents, e.g. 'Atto655 in D2O and H2O'.
+;
+save_
+
+save__flr_analysis_feature.lifetime_error_total
+   _item.name                "_flr_analysis_feature.lifetime_error_total"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Measurement error and model error of a lifetime added in quadrature, ns: how far a measured point may lie from its prediction.
+;
+save_
+
+save__flr_analysis_feature.predicted_lifetime_low
+   _item.name                "_flr_analysis_feature.predicted_lifetime_low"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Predicted lifetime minus its standard deviation, ns.
+;
+save_
+
+save__flr_analysis_feature.predicted_lifetime_high
+   _item.name                "_flr_analysis_feature.predicted_lifetime_high"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Predicted lifetime plus its standard deviation, ns.
+;
+save_
+
+save__flr_analysis_feature.outlier_flag
+   _item.name                "_flr_analysis_feature.outlier_flag"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           boolean
+   _item_description.description
+;     True when the measurement, left out of the fit, is predicted more than the outlier limit (in error bars) off.
+;
+save_
+
+save__flr_analysis_feature.inlier_flag
+   _item.name                "_flr_analysis_feature.inlier_flag"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           boolean
+   _item_description.description
+;     True when the measurement entered the joint fit, i.e. it was not flagged as an outlier by the robust search.
+;
+save_
+
+save__flr_analysis_feature.estimate_note
+   _item.name                "_flr_analysis_feature.estimate_note"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           text
+   _item_description.description
+;     Note on a parameter estimate: not determined (the interval spans most of the range), at the edge of its range, other regions possible (another near-optimal search lies outside the interval), fixed, or derived from the residuals.
+;
+save_
+
+save__flr_analysis_feature.search_rank
+   _item.name                "_flr_analysis_feature.search_rank"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Rank of one optimiser search among all searches of a multistart fit, 1 for the best log posterior.
+;
+save_
+
+save__flr_analysis_feature.log_posterior
+   _item.name                "_flr_analysis_feature.log_posterior"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Natural logarithm of the (unnormalised) posterior density a fit or a search reached.
+;
+save_
+
+save__flr_analysis_feature.profile_deviance
+   _item.name                "_flr_analysis_feature.profile_deviance"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Profile deviance of a parameter held at a value: twice the increase of the least-squares cost over its minimum when every other parameter is refitted; 1 bounds the 68 % interval.
+;
+save_
+
+save__flr_analysis_feature.interval_method
+   _item.name                "_flr_analysis_feature.interval_method"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           code
+   _item_description.description
+;     How an interval was obtained: laplace (16 and 84 % of the Gaussian at the best fit) or profile (where the profile deviance reaches 1).
+;
+save_
+
+save__flr_analysis_feature.water_access_model
+   _item.name                "_flr_analysis_feature.water_access_model"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Water access of a labelled site from a model: (1/tau_H2O - 1/tau_D2O) of the predicted lifetimes divided by the free dye's water quenching rate; 1 means as accessible as the free dye.
+;
+save_
+
+save__flr_analysis_feature.water_access_model_sd
+   _item.name                "_flr_analysis_feature.water_access_model_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of the model water access, propagated from the fit's covariance.
+;
+save_
+
+save__flr_analysis_feature.stickiest_residue_group
+   _item.name                "_flr_analysis_feature.stickiest_residue_group"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           code
+   _item_description.description
+;     Residue group (aromatic, hydrophobic, basic, acidic, polar) with the smallest determined slow factor, i.e. the group a dye sticks to most.
+;
+save_
+
+save__flr_analysis_feature.outlier_sites
+   _item.name                "_flr_analysis_feature.outlier_sites"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           text
+   _item_description.description
+;     Labelled sites flagged as outliers, space separated.
 ;
 save_
 
