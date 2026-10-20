@@ -520,3 +520,31 @@ def test_a_doi_is_reserved_before_publishing(record: Path, tmp_path: Path):
     rec.approve_publish(by="tester")
     publish(rec, client)
     assert rec.remote["doi"] == doi
+
+
+def test_the_cli_lists_uploads_and_publishes_after_three_answers(record: Path, tmp_path: Path,
+                                                                 monkeypatch):
+    from click.testing import CliRunner
+
+    from mmfdb.deposit import __main__ as cli_mod
+
+    fake = FakeZenodo()
+    monkeypatch.setattr(cli_mod, "_client", lambda sandbox: ZenodoClient(token="t", session=fake))
+    rec = _cleared(record, tmp_path)
+    rec.save()
+    run = CliRunner().invoke
+    out = run(cli_mod.cli, ["records", str(record.parent)]).output
+    assert "t4l-demo" in out and "new" in out and "not uploaded" in out
+    out = run(cli_mod.cli, ["upload", "--dry-run", str(record)]).output
+    assert "would new" in out and fake.calls == []
+    r = run(cli_mod.cli, ["upload", str(record)])
+    assert r.exit_code == 0 and "new -> draft 7, md5 verified" in r.output
+    assert "current -- skipped" in run(cli_mod.cli, ["upload", str(record)]).output
+    assert "new" in run(cli_mod.cli, ["history", str(record)]).output
+    run(cli_mod.cli, ["approve-publish", str(record)])
+    r = run(cli_mod.cli, ["publish", str(record)], input="y\ny\nwrong-name\n")
+    assert r.exit_code != 0 and not fake.published
+    r = run(cli_mod.cli, ["publish", str(record)], input="y\nn\n")
+    assert r.exit_code != 0 and not fake.published
+    r = run(cli_mod.cli, ["publish", str(record)], input="y\ny\nt4l-demo\n")
+    assert r.exit_code == 0 and fake.published and "10.5281/zenodo.7" in r.output

@@ -28,7 +28,7 @@ from .record import (
     refresh_metadata_item,
     scan,
 )
-from .zenodo import (GateError, ZenodoClient, compare, publish, refresh_remote, reserve_doi, upload,
+from .zenodo import (GateError, ZenodoClient, compare, publish, refresh_remote, record_status, reserve_doi, upload,
                      upload_history, upload_kind)
 
 __all__ = [
@@ -47,6 +47,7 @@ __all__ = [
     "publish",
     "refresh_remote",
     "scan",
+    "record_status",
     "reserve_doi",
     "upload",
     "upload_history",

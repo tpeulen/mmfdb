@@ -121,29 +121,128 @@ def package(folder: str, out_dir: str) -> None:
     click.echo(f"{p}: {rec.package['bytes']:,} B md5 {rec.package['md5']}")
 
 
+def _client(sandbox: bool) -> ZenodoClient:
+    """The client of zenodo.org or the sandbox; the token comes from the keychain or
+    ``ZENODO_TOKEN``, never from the command line."""
+    return ZenodoClient(base="https://sandbox.zenodo.org/api" if sandbox else
+                        "https://zenodo.org/api")
+
+
+_SANDBOX = click.option("--sandbox", is_flag=True, help="sandbox.zenodo.org instead of zenodo.org.")
+_COLUMNS = ("name", "approved", "gate", "upload", "state", "deposition", "reserved_doi", "doi",
+            "last_upload")
+
+
 @cli.command()
+@click.argument("root", type=click.Path(exists=True, file_okay=False))
+@click.option("--json", "as_json", is_flag=True, help="One JSON object per record.")
+def records(root: str, as_json: bool) -> None:
+    """Every record under ROOT: review, gate, and what Zenodo holds of it.
+
+    UPLOAD is what `upload` would do: new, update, new version, or current
+    (this package and metadata are on Zenodo already).
+    """
+    import json
+
+    from .zenodo import record_status
+
+    rows = []
+    for state in sorted(Path(root).glob("*.deposit.json")):
+        folder = state.with_name(state.name.removesuffix(".deposit.json"))
+        rows.append(record_status(DepositRecord.load(folder)))
+    if as_json:
+        for r in rows:
+            click.echo(json.dumps(r, ensure_ascii=False))
+        return
+    widths = {c: max([len(c)] + [len(str(r[c])) for r in rows]) for c in _COLUMNS}
+    click.echo("  ".join(c.upper().ljust(widths[c]) for c in _COLUMNS))
+    for r in rows:
+        click.echo("  ".join(str(r[c]).ljust(widths[c]) for c in _COLUMNS))
+
+
+@cli.command()
+@click.argument("folders", nargs=-1, required=True)
+@_SANDBOX
+@click.option("--dry-run", is_flag=True, help="Say what would be uploaded; send nothing.")
+def upload(folders: tuple[str, ...], sandbox: bool, dry_run: bool) -> None:
+    """Upload records: a new draft, an update of the draft, or a new version.
+
+    A record whose package and metadata are on Zenodo already is skipped; one
+    that is not cleared (anything pending, rejected or failing a check) is
+    refused and named. Nothing is published.
+    """
+    from .zenodo import GateError, upload_kind
+
+    failed = 0
+    for folder in folders:
+        rec = _load(folder)
+        kind = upload_kind(rec)
+        b = blockers(rec)
+        if kind == "current":
+            click.echo(f"{rec.name}: current -- skipped")
+            continue
+        if b:
+            click.echo(f"{rec.name}: {kind} refused -- {len(b)} blocking: {b[0]}")
+            failed += 1
+            continue
+        if dry_run:
+            click.echo(f"{rec.name}: would {kind} ({rec.package['bytes']:,} B, md5 "
+                       f"{rec.package['md5']})")
+            continue
+        try:
+            remote = _upload(rec, _client(sandbox))
+            click.echo(f"{rec.name}: {kind} -> draft {remote['deposition_id']}, "
+                       + ("; ".join(compare(rec)) or "md5 verified"))
+        except (GateError, RuntimeError) as exc:
+            click.echo(f"{rec.name}: {kind} failed -- {exc}")
+            failed += 1
+        finally:
+            rec.save()
+    sys.exit(1 if failed else 0)
+
+
+@cli.command("reserve-doi")
 @click.argument("folder")
-@click.option("--sandbox", is_flag=True)
-def upload(folder: str, sandbox: bool) -> None:
-    """Upload the package into a Zenodo DRAFT (refused while anything blocks)."""
+@_SANDBOX
+def reserve_doi_cmd(folder: str, sandbox: bool) -> None:
+    """Reserve the record's DOI before publishing (needs the Zenodo metadata approved)."""
+    from .zenodo import reserve_doi
+
     rec = _load(folder)
-    client = ZenodoClient(base="https://sandbox.zenodo.org/api" if sandbox else
-                          "https://zenodo.org/api")
     try:
-        remote = _upload(rec, client)
+        doi = reserve_doi(rec, _client(sandbox))
     finally:
         rec.save()
-    click.echo(f"draft {remote['deposition_id']}: {compare(rec) or 'matches the package'}")
+    click.echo(f"{rec.name}: reserved DOI {doi} (registered when the record is published)")
 
 
 @cli.command()
 @click.argument("folder")
-def check(folder: str) -> None:
-    """Compare the package with what Zenodo holds."""
+@_SANDBOX
+def check(folder: str, sandbox: bool) -> None:
+    """Read the draft back from Zenodo and compare it with the package."""
     rec = _load(folder)
-    refresh_remote(rec, ZenodoClient())
+    refresh_remote(rec, _client(sandbox))
     rec.save()
     click.echo(compare(rec) or "remote matches the package")
+
+
+@cli.command()
+@click.argument("folder")
+def history(folder: str) -> None:
+    """Every upload of the record and every published version."""
+    from .zenodo import upload_history
+
+    rec = _load(folder)
+    for u in upload_history(rec):
+        click.echo(f"{u['at'][:16]}  {u['kind']:12} {u['deposition_id']}  {u['md5']}  "
+                   f"{'verified' if u.get('verified') else 'NOT verified'}")
+    for v in rec.remote.get("published", []):
+        click.echo(f"{str(v.get('published_at', ''))[:16]}  published    {v['deposition_id']}  "
+                   f"DOI {v['doi']}")
+    if rec.remote.get("doi"):
+        click.echo(f"{str(rec.remote.get('published_at', ''))[:16]}  published    "
+                   f"{rec.remote['deposition_id']}  DOI {rec.remote['doi']}")
 
 
 @cli.command("approve-publish")
@@ -159,12 +258,27 @@ def approve_publish(folder: str, note: str) -> None:
 
 @cli.command()
 @click.argument("folder")
-@click.confirmation_option(prompt="Publishing is irreversible. Publish?")
-def publish(folder: str) -> None:
-    """Publish the draft (refused unless it matches and publishing is approved)."""
+@_SANDBOX
+def publish(folder: str, sandbox: bool) -> None:
+    """Publish the draft -- irreversible, so asked three times, the last by typing its name.
+
+    Refused unless the draft matches the package and publishing is approved.
+    """
     rec = _load(folder)
+    b = blockers(rec, for_publish=True)
+    if b:
+        raise click.ClickException(f"not cleared for publishing: {b[0]}")
+    host = "sandbox.zenodo.org" if sandbox else "zenodo.org"
+    click.confirm(f"Publish {rec.name} on {host}? Publishing is irreversible: the record gets "
+                  "a DOI and can never be deleted.", abort=True)
+    click.confirm(f"Are you sure? The published files ({rec.package['bytes']:,} B, md5 "
+                  f"{rec.package['md5']}) can never be changed -- only a new version can "
+                  "follow.", abort=True)
+    typed = click.prompt("Last question: type the record's name to publish now")
+    if typed.strip() != rec.name:
+        raise click.ClickException("the name does not match -- nothing published")
     try:
-        remote = _publish(rec, ZenodoClient())
+        remote = _publish(rec, _client(sandbox))
     finally:
         rec.save()
     click.echo(f"published: {remote.get('doi')}")

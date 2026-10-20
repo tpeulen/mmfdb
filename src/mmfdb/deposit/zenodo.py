@@ -230,6 +230,30 @@ def upload_kind(rec: DepositRecord) -> str:
     return "current" if not compare(rec) and same_meta else "update"
 
 
+def record_status(rec: DepositRecord) -> dict:
+    """Where a record stands, in one row: review, gate, and what Zenodo holds of it.
+
+    ``upload`` is what an upload would do now (:func:`upload_kind`), so
+    ``current`` means: this package and this metadata are on Zenodo already.
+    Read from the review state only -- no network; *Check* refreshes it.
+    """
+    c = rec.counts()
+    b = blockers(rec)
+    r = rec.remote
+    hist = upload_history(rec)
+    last = hist[-1] if hist else {}
+    return {"name": rec.name, "approved": f"{c.get('approved', 0)}/{len(rec.items)}",
+            "gate": "cleared" if not b else f"{len(b)} blocking",
+            "upload": upload_kind(rec) if rec.package.get("md5") or r.get("deposition_id")
+            else "no package",
+            "deposition": str(r.get("deposition_id") or ""),
+            "state": "published" if r.get("doi") and r.get("state") == "done"
+            else ("draft" if r.get("deposition_id") else "not uploaded"),
+            "reserved_doi": str(r.get("reserved_doi") or ""), "doi": str(r.get("doi") or ""),
+            "last_upload": str(last.get("at", ""))[:16].replace("T", " "),
+            "uploads": len(hist), "md5": str(rec.package.get("md5") or "")}
+
+
 def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = None) -> dict:
     """Upload the reviewed package: a new draft, an update of the draft, or a new version.
 
