@@ -20,7 +20,7 @@ data_mmfdb_flr_ext.dic
 
     _dictionary.title            mmfdb_flr_ext.dic
     _dictionary.datablock_id     mmfdb_flr_ext.dic
-    _dictionary.version          1.13
+    _dictionary.version          1.14
 
 save_flr_fret_forster_radius
    _category.id              flr_fret_forster_radius
@@ -8954,6 +8954,20 @@ save__flr_fit_parameter.quench_contact_offset
    _mmfdb_schema.column_name quench_contact_offset
    _item_description.description
 ;     Offset added to the dye-quencher contact distances of the quenching model, angstroms.
+;
+save_
+
+save__flr_fit_parameter.quench_decay_length
+   _item.name                "_flr_fit_parameter.quench_decay_length"
+   _item.category_id         flr_fit_parameter
+   _item.mandatory_code      no
+   _item_type.code           float
+   _mmfdb_schema.table_name  flr_fit_parameter
+   _mmfdb_schema.column_name quench_decay_length
+   _item_description.description
+;     Decay length of a distance-continuous dye-quencher rate kernel beyond the contact
+      distance: a quencher u angstroms beyond contact quenches at kQ exp(-u / decay_length),
+      angstroms.
 ;
 save_
 
