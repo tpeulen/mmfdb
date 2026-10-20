@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .credentials import load_token
-from .record import DepositRecord, _now, blockers
+from .record import METADATA_ITEM, DepositRecord, _now, blockers
 
 API = "https://zenodo.org/api"
 SANDBOX = "https://sandbox.zenodo.org/api"
@@ -171,6 +171,47 @@ def upload_history(rec: DepositRecord) -> list[dict]:
     return older + tracked
 
 
+def _reserved(dep: dict) -> str:
+    pre = (dep.get("metadata") or {}).get("prereserve_doi") or {}
+    return str(pre.get("doi", "")) if isinstance(pre, dict) else ""
+
+
+def _sent_metadata(rec: DepositRecord) -> dict:
+    """The reviewed metadata as sent: with the DOI reservation kept once there is one."""
+    meta = dict(rec.metadata)
+    if rec.remote.get("reserved_doi"):
+        meta["prereserve_doi"] = True
+    return meta
+
+
+def reserve_doi(rec: DepositRecord, client: ZenodoClient) -> str:
+    """Reserve the record's DOI before it is published, and return it.
+
+    Zenodo gives a draft its final DOI on request (``prereserve_doi``); it is
+    registered with DataCite only on publishing, but can be written into a
+    manuscript now. Needs a draft: one is created from the reviewed metadata
+    when there is none (no files yet). Refused (:class:`GateError`) while the
+    Zenodo metadata is not approved at its current content -- it leaves the
+    machine -- and for a record already published (it has its DOI).
+    """
+    meta_item = next((i for i in rec.items if i.id == METADATA_ITEM), None)
+    if meta_item is None or meta_item.status != "approved" or meta_item.errors:
+        raise GateError("approve the Zenodo metadata first: reserving a DOI sends it to Zenodo")
+    if rec.remote.get("doi") and rec.remote.get("state") == "done":
+        raise GateError(f"published already: DOI {rec.remote['doi']}")
+    if rec.remote.get("reserved_doi"):
+        return rec.remote["reserved_doi"]
+    meta = dict(rec.metadata, prereserve_doi=True)
+    dep_id = rec.remote.get("deposition_id")
+    dep = client.update_metadata(dep_id, meta) if dep_id else client.create(meta)
+    doi = _reserved(dep) or _reserved(client.deposition(dep["id"]))
+    if not doi:
+        raise RuntimeError("Zenodo did not return a reserved DOI")
+    rec.remote.update({"deposition_id": dep["id"], "reserved_doi": doi, "reserved_at": _now()})
+    rec._note("reserve doi", deposition=dep["id"], doi=doi)
+    return doi
+
+
 def upload_kind(rec: DepositRecord) -> str:
     """What :func:`upload` would do now.
 
@@ -207,14 +248,14 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
     kind = upload_kind(rec)
     if kind == "current":
         raise GateError("the draft already holds this package and metadata: nothing to upload")
-    meta = rec.metadata
+    meta = _sent_metadata(rec)
     dep_id = rec.remote.get("deposition_id")
     if kind == "new version":
         previous = {k: rec.remote.get(k) for k in ("deposition_id", "doi", "published_at")}
         rec.remote.setdefault("published", []).append(previous)
         dep = client.new_version(dep_id)
-        rec.remote.pop("doi", None)
-        rec.remote.pop("published_at", None)
+        for key in ("doi", "published_at", "reserved_doi", "reserved_at"):
+            rec.remote.pop(key, None)  # the new version has a DOI of its own
         dep = client.update_metadata(dep["id"], meta) if meta else dep
     elif kind == "update":
         dep = client.update_metadata(dep_id, meta) if meta else client.deposition(dep_id)

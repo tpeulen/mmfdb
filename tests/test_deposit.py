@@ -110,25 +110,33 @@ class FakeZenodo:
 
     def __init__(self):
         self.files, self.published, self.calls, self.id = {}, False, [], 7
+        self.reserved = False
 
     def _dep(self):
         i = self.id
-        return {"id": i, "state": "done" if self.published else "unsubmitted",
+        meta = {"prereserve_doi": {"doi": f"10.5281/zenodo.{i}", "recid": i}} if self.reserved else {}
+        return {"id": i, "state": "done" if self.published else "unsubmitted", "metadata": meta,
                 "submitted": self.published, "doi": f"10.5281/zenodo.{i}" if self.published else "",
                 "links": {"bucket": f"https://z/bucket/{i}", "html": f"https://z/deposit/{i}",
                           "latest_draft": f"https://z/api/deposit/depositions/{i}"}}
 
+    def _meta(self, json):
+        if json and (json.get("metadata") or {}).get("prereserve_doi"):
+            self.reserved = True
+
     def post(self, url, json=None, headers=None):
         self.calls.append(("POST", url, json))
+        self._meta(json)
         if url.endswith("/actions/publish"):
             self.published = True
         if url.endswith("/actions/newversion"):
             # the new version is a draft that starts with the published version's files
-            self.id, self.published = self.id + 1, False
+            self.id, self.published, self.reserved = self.id + 1, False, False
         return self.R(201, self._dep())
 
     def put(self, url, data=None, json=None, headers=None):
         self.calls.append(("PUT", url))
+        self._meta(json)
         if "/bucket/" in url:
             assert headers["Content-Type"] == "application/octet-stream"
             body = data.read()
@@ -488,3 +496,27 @@ def test_a_metadata_change_updates_the_draft_without_resending_the_package(recor
     assert sum(1 for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]) == puts
     assert rec.remote["uploads"][-1]["package_sent"] is False
     assert upload_kind(rec) == "current"
+
+
+def test_a_doi_is_reserved_before_publishing(record: Path, tmp_path: Path):
+    from mmfdb.deposit import reserve_doi
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rec = scan(record)
+    with pytest.raises(GateError, match="approve the Zenodo metadata"):
+        reserve_doi(rec, client)
+    assert fake.calls == []
+    rec.approve("Zenodo metadata", by="tester")
+    doi = reserve_doi(rec, client)  # no package needed: a draft with metadata only
+    assert doi == "10.5281/zenodo.7" and rec.remote["deposition_id"] == 7
+    assert reserve_doi(rec, client) == doi and len(fake.calls) == 1  # asked once
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips")
+    upload(rec, client)  # the same draft, the reservation kept
+    assert rec.remote["deposition_id"] == 7 and rec.remote["reserved_doi"] == doi
+    sent = [c[2] for c in fake.calls if c[0] == "POST" and c[2]]
+    assert sent[0]["metadata"]["prereserve_doi"] is True
+    rec.approve_publish(by="tester")
+    publish(rec, client)
+    assert rec.remote["doi"] == doi
