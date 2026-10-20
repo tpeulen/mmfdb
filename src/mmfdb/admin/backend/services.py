@@ -2969,8 +2969,9 @@ def _normalize_fret_pair_payloads(
             item["probe_1_index"] = probe_index[item["donor_probe"]]
         if "probe_2_index" not in item and item.get("acceptor_probe") in probe_index:
             item["probe_2_index"] = probe_index[item["acceptor_probe"]]
-        if "forster_radius_nm" not in item and "forster_radius" in item:
-            item["forster_radius_nm"] = item["forster_radius"]
+        if "forster_radius_nm" not in item and item.get("forster_radius") is not None:
+            # ``forster_radius`` is the flrCIF column, in Å.
+            item["forster_radius_nm"] = float(item["forster_radius"]) / 10.0
         if "refractive_index" not in item and "index_of_refraction" in item:
             item["refractive_index"] = item["index_of_refraction"]
         normalized.append(item)

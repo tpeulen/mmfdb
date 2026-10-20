@@ -54,3 +54,10 @@ def test_admin_fret_pair_stores_angstrom():
     assert _forster_radius_angstrom({"forster_radius": 52.0}) == 52.0
     assert _forster_radius_angstrom({"forster_radius_nm": 5.2}) == 52.0
     assert _forster_radius_angstrom({}) == 50.0  # the dictionary default
+
+
+def test_payload_forster_radius_is_angstrom_when_normalized_to_nm():
+    from mmfdb.admin.backend.services import _normalize_fret_pair_payloads
+
+    (item,) = _normalize_fret_pair_payloads([{"forster_radius": 54.0}], [])
+    assert item["forster_radius_nm"] == 5.4

@@ -1561,7 +1561,12 @@ def _get_fret_pairs_info(db: MFDatabase, sample_id: str) -> list[dict[str, Any]]
             "forster_radius_id": row_dict.get("forster_radius_id"),
             "donor_probe": donor_name,
             "acceptor_probe": acceptor_name,
-            "forster_radius_nm": row_dict.get("forster_radius"),
+            # The flrCIF column is Å; the key says nm.
+            "forster_radius": row_dict.get("forster_radius"),
+            "forster_radius_nm": (
+                None if row_dict.get("forster_radius") is None
+                else float(row_dict["forster_radius"]) / 10.0
+            ),
             "kappa_squared": row_dict.get("kappa_squared"),
             "refractive_index": row_dict.get("index_of_refraction"),
             "overlap_integral": row_dict.get("overlap_integral"),
