@@ -169,3 +169,13 @@ bootstrap, historical migrations, SQLite PRAGMAs, and SQLite online backups are
 intentionally rejected with `DatabaseCapabilityError`; use native PostgreSQL
 migration and backup tooling. This is an explicit prerelease boundary, not a
 claim that SQLite DDL is portable.
+
+## Licence
+
+MMFDB is MIT-licensed (`LICENSE`; `pyproject.toml` declares `MIT`). The MIT grant
+covers this package's code and its own dictionaries (`mmfdb_flr_ext.dic`,
+`mmfdb_workflow_ext.dic`). The community mmCIF dictionaries beside them in
+`src/mmfdb/data/` (`mmcif_std.dic`, copyright the International Union of
+Crystallography; the wwPDB PDBx/mmCIF, ModelCIF and PDB-IHM/flrCIF
+dictionaries) are redistributed unmodified under their publishers' terms; they
+are schema data, not MIT-licensed by MMFDB.
