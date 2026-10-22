@@ -3941,6 +3941,9 @@ save__mmfdb_file_dependency.id
    _item.mandatory_code      yes
    _mmfdb_schema.table_name  mmfdb_file_dependency
    _mmfdb_schema.column_name id
+   _item_description.description
+;     The row's id, unique within the file.
+;
 save_
 
 save__mmfdb_file_dependency.file_id
