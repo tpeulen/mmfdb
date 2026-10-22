@@ -20,7 +20,7 @@ data_mmfdb_flr_ext.dic
 
     _dictionary.title            mmfdb_flr_ext.dic
     _dictionary.datablock_id     mmfdb_flr_ext.dic
-    _dictionary.version          1.14
+    _dictionary.version          1.15
 
 save_flr_fret_forster_radius
    _category.id              flr_fret_forster_radius
@@ -3912,6 +3912,90 @@ save__mmfdb_label_score.status
       excluded     "the position was deliberately excluded, e.g. a methionine under methionine chemistry"
       unresolved   "the position is not resolved in the structure"
       unavailable  "an input the score needs was missing, e.g. no alignment for conservation"
+save_
+
+save_mmfdb_file_dependency
+   _category.id              mmfdb_file_dependency
+   _category.description
+;     One row is one directed dependency between two deposited files.
+
+      A raw-data record is not a bag of files. A measurement was taken with
+      the calibration files of its day (the prompt response, the white-light
+      linearization table, a G-factor or dye reference), and a donor-acceptor
+      measurement is referenced to the donor-only measurement of the same
+      sample state. Which file belongs to which is a decision of the
+      deposition -- it is not recoverable from file names -- so it is written
+      here, in the metadata, where a reader and a downloader can follow it.
+
+      The files are rows of _ihm_external_files: file_id depends on
+      depends_on_file_id.
+;
+   _category.mandatory_code  no
+   _category_key.name        "_mmfdb_file_dependency.id"
+save_
+
+save__mmfdb_file_dependency.id
+   _item.name                "_mmfdb_file_dependency.id"
+   _item.category_id         mmfdb_file_dependency
+   _item_type.code           int
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_file_dependency
+   _mmfdb_schema.column_name id
+save_
+
+save__mmfdb_file_dependency.file_id
+   _item.name                "_mmfdb_file_dependency.file_id"
+   _item.category_id         mmfdb_file_dependency
+   _item_type.code           int
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_file_dependency
+   _mmfdb_schema.column_name file_id
+   _item_description.description
+;     The depending file: a row of _ihm_external_files.id.
+;
+save_
+
+save__mmfdb_file_dependency.depends_on_file_id
+   _item.name                "_mmfdb_file_dependency.depends_on_file_id"
+   _item.category_id         mmfdb_file_dependency
+   _item_type.code           int
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_file_dependency
+   _mmfdb_schema.column_name depends_on_file_id
+   _item_description.description
+;     The file depended on: a row of _ihm_external_files.id.
+;
+save_
+
+save__mmfdb_file_dependency.dependency_type
+   _item.name                "_mmfdb_file_dependency.dependency_type"
+   _item.category_id         mmfdb_file_dependency
+   _item_type.code           code
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_file_dependency
+   _mmfdb_schema.column_name dependency_type
+   _item_description.description
+;     The kind of dependency. instrument_calibration: the measurement was
+      taken with this calibration file of its setup (prompt/instrument
+      response, white-light linearization, G-factor or dye reference).
+      donor_only_D0_reference: the donor-acceptor measurement is referenced
+      to this donor-only measurement, which carries the donor properties of
+      the same sample state.
+;
+save_
+
+save__mmfdb_file_dependency.details
+   _item.name                "_mmfdb_file_dependency.details"
+   _item.category_id         mmfdb_file_dependency
+   _item_type.code           text
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_file_dependency
+   _mmfdb_schema.column_name details
+   _item_description.description
+;     Free-form context of the dependency, written by the deposition (which
+      measurement uses which calibration, and why a donor-only measurement is
+      the reference of a donor-acceptor one).
+;
 save_
 
 save_mmfdb_optical_property
