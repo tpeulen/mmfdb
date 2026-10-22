@@ -38,7 +38,7 @@ def setup(tmp_path: Path):
             folder_path=str(tmp_path), checksum="1" * 64, validation_status="valid")
     dispatcher = _Dispatcher()
     ndxplorer_services.register_ndxplorer_services(dispatcher, db_path=str(path))
-    yield dispatcher.handlers["ndxplorer.record_analysis"], token, product
+    yield dispatcher.handlers["mmfdb.analysis.record"], token, product
     ndxplorer_services.register_ndxplorer_services(_Dispatcher())  # unpin the path
 
 
