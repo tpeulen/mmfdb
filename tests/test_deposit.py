@@ -186,7 +186,7 @@ def test_full_path_to_a_published_record(record: Path, tmp_path: Path):
         publish(rec, client)
     rec.approve_publish(by="tester")
     publish(rec, client)
-    assert rec.remote["doi"] == "10.5281/zenodo.7"
+    assert _prod(rec)["doi"] == "10.5281/zenodo.7"
 
 
 def test_a_rebuilt_package_needs_a_new_publish_approval(record: Path, tmp_path: Path):
@@ -410,6 +410,12 @@ def test_without_links_the_describer_says_what_a_measurement_uses(record: Path):
 
 
 
+def _prod(rec):
+    """The production host's view of a record's remote state (the FakeZenodo
+    tests build clients on the production base)."""
+    return rec.remote["hosts"]["zenodo.org"]
+
+
 def _cleared(record: Path, tmp_path: Path):
     rec = scan(record)
     _approve_all(rec)
@@ -448,9 +454,48 @@ def test_an_upload_updates_the_draft_and_is_tracked(record: Path, tmp_path: Path
     sc = {x["name"]: x["md5"] for x in rec.package["sidecars"]}
     assert sc["README.md"] == hashlib.md5(fake.files["README.md"]).hexdigest()
     assert sc["metadata.cif"] == hashlib.md5(fake.files["metadata.cif"]).hexdigest()
-    assert [(u["kind"], u["deposition_id"], u["verified"]) for u in rec.remote["uploads"]] == [
+    assert [(u["kind"], u["deposition_id"], u["verified"]) for u in _prod(rec)["uploads"]] == [
         ("new", 7, True), ("update", 7, True)]
-    assert rec.remote["uploads"][-1]["md5"] == rec.package["md5"]
+    assert _prod(rec)["uploads"][-1]["md5"] == rec.package["md5"]
+
+
+def test_a_sandbox_trial_run_never_touches_the_production_state(record: Path, tmp_path: Path):
+    """Sandbox and production keep separate remote states per record."""
+    from mmfdb.deposit import compare, upload, upload_kind, upload_plan
+
+    fake = FakeZenodo()
+    sandbox = ZenodoClient(token="t", session=fake, base="https://sandbox.zenodo.org/api")
+    rec = _cleared(record, tmp_path)
+    upload(rec, sandbox)
+
+    assert upload_kind(rec, "sandbox.zenodo.org") == "current"
+    assert compare(rec, "sandbox.zenodo.org") == []
+    assert upload_plan(rec, "sandbox.zenodo.org")["counts"]["keep"] == 3
+    # production has no draft: the sandbox trial run left it untouched
+    assert upload_kind(rec, "zenodo.org") == "new"
+    assert compare(rec, "zenodo.org") == ["not uploaded"]
+    assert upload_plan(rec, "zenodo.org")["kind"] == "new"
+
+
+def test_a_legacy_flat_remote_state_becomes_the_sandbox_host(record: Path, tmp_path: Path):
+    """Sidecars written before host-separated state migrate to the sandbox
+    (every populated one was a sandbox trial run)."""
+    import json
+
+    from mmfdb.deposit.record import DepositRecord
+
+    flat = {"deposition_id": 624694, "state": "unsubmitted", "files": [],
+            "uploads": [{"at": "2026-10-22T10:00:00", "kind": "new",
+                         "deposition_id": 624694, "md5": "x", "verified": True}]}
+    state = rec_path = record.parent / f"{record.name}.deposit.json"
+    d = json.loads(state.read_text())
+    d["remote"] = flat
+    state.write_text(json.dumps(d))
+    rec = DepositRecord.load(record)
+    assert rec.remote["hosts"]["sandbox.zenodo.org"]["deposition_id"] == 624694
+    assert "zenodo.org" not in rec.remote["hosts"]
+    from mmfdb.deposit import upload_kind
+    assert upload_kind(rec, "sandbox.zenodo.org") == "update"  # package differs
 
 
 def test_the_upload_plan_names_every_file_operation(record: Path, tmp_path: Path):
@@ -489,7 +534,7 @@ def test_the_upload_plan_names_every_file_operation(record: Path, tmp_path: Path
                              + by_file["README.md"]["bytes"])
 
     # a file the package no longer has is deleted from the draft
-    rec.remote["files"].append({"name": "stale.txt", "md5": "x", "size": 3})
+    _prod(rec)["files"].append({"name": "stale.txt", "md5": "x", "size": 3})
     plan = upload_plan(rec)
     assert plan["counts"]["delete"] == 1
     stale = next(o for o in plan["ops"] if o["file"] == "stale.txt")
@@ -509,10 +554,10 @@ def test_a_published_record_is_updated_as_a_new_version(record: Path, tmp_path: 
     assert upload_kind(rec) == "new version"
     rec = _change(rec, record, tmp_path, b"# demo v2\n")
     upload(rec, client)
-    assert rec.remote["deposition_id"] == 8 and "doi" not in rec.remote
-    assert rec.remote["published"] == [{"deposition_id": 7, "doi": "10.5281/zenodo.7",
-                                        "published_at": rec.remote["published"][0]["published_at"]}]
-    assert rec.remote["uploads"][-1]["kind"] == "new version"
+    assert _prod(rec)["deposition_id"] == 8 and "doi" not in _prod(rec)
+    assert _prod(rec)["published"] == [{"deposition_id": 7, "doi": "10.5281/zenodo.7",
+                                         "published_at": _prod(rec)["published"][0]["published_at"]}]
+    assert _prod(rec)["uploads"][-1]["kind"] == "new version"
     assert any(c[1].endswith("/7/actions/newversion") for c in fake.calls)
 
 
@@ -554,7 +599,7 @@ def test_a_metadata_change_updates_the_draft_without_resending_the_package(recor
     puts = sum(1 for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1])
     upload(rec, client)
     assert sum(1 for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]) == puts
-    assert rec.remote["uploads"][-1]["package_sent"] is False
+    assert _prod(rec)["uploads"][-1]["package_sent"] is False
     assert upload_kind(rec) == "current"
 
 
@@ -569,17 +614,17 @@ def test_a_doi_is_reserved_before_publishing(record: Path, tmp_path: Path):
     assert fake.calls == []
     rec.approve("Zenodo metadata", by="tester")
     doi = reserve_doi(rec, client)  # no package needed: a draft with metadata only
-    assert doi == "10.5281/zenodo.7" and rec.remote["deposition_id"] == 7
+    assert doi == "10.5281/zenodo.7" and _prod(rec)["deposition_id"] == 7
     assert reserve_doi(rec, client) == doi and len(fake.calls) == 1  # asked once
     _approve_all(rec)
     build_package(rec, tmp_path / "zips")
     upload(rec, client)  # the same draft, the reservation kept
-    assert rec.remote["deposition_id"] == 7 and rec.remote["reserved_doi"] == doi
+    assert _prod(rec)["deposition_id"] == 7 and _prod(rec)["reserved_doi"] == doi
     sent = [c[2] for c in fake.calls if c[0] == "POST" and c[2]]
     assert sent[0]["metadata"]["prereserve_doi"] is True
     rec.approve_publish(by="tester")
     publish(rec, client)
-    assert rec.remote["doi"] == doi
+    assert _prod(rec)["doi"] == doi
 
 
 def test_the_cli_lists_uploads_and_publishes_after_three_answers(record: Path, tmp_path: Path,

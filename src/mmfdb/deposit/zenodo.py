@@ -17,6 +17,8 @@ is a 415); large PUTs occasionally return 502 and succeed when retried.
 
 from __future__ import annotations
 
+import urllib.parse
+
 import time
 from pathlib import Path
 from typing import Any
@@ -25,6 +27,29 @@ from .credentials import load_token
 from .record import METADATA_ITEM, DepositRecord, _now, blockers
 
 API = "https://zenodo.org/api"
+
+#: the two repositories a record can be deposited to; the remote state is kept
+#: per host, so a sandbox trial run never mixes with the production record
+PRODUCTION_HOST = "zenodo.org"
+SANDBOX_HOST = "sandbox.zenodo.org"
+
+
+def host_of(base_url: str) -> str:
+    """Which repository a base URL points at."""
+    host = urllib.parse.urlsplit(base_url).hostname or base_url
+    return SANDBOX_HOST if "sandbox" in host else PRODUCTION_HOST
+
+
+def remote_view(rec: "DepositRecord", host: str = PRODUCTION_HOST) -> dict:
+    """The record's remote state for one repository host, created on demand.
+
+    ``rec.remote`` is ``{"hosts": {"sandbox.zenodo.org": {...}, "zenodo.org":
+    {...}}}``; each view holds what that repository knows of the record
+    (deposition id, files, uploads, DOIs). Legacy sidecars with a flat remote
+    dict are migrated on load (see :meth:`DepositRecord.load`).
+    """
+    return rec.remote.setdefault("hosts", {}).setdefault(host, {})
+
 SANDBOX = "https://sandbox.zenodo.org/api"
 
 
@@ -125,20 +150,22 @@ class ZenodoClient:
 
 def refresh_remote(rec: DepositRecord, client: ZenodoClient) -> dict:
     """Read what the repository holds for this record into ``rec.remote``."""
-    dep_id = rec.remote.get("deposition_id")
+    r = remote_view(rec, host_of(client.base))
+    dep_id = r.get("deposition_id")
     if not dep_id:
         return rec.remote
     d = client.deposition(dep_id)
-    rec.remote.update({"state": d.get("state"), "submitted": bool(d.get("submitted")),
-                       "files": client.files(dep_id), "checked_at": _now(),
-                       "html": d.get("links", {}).get("html", "")})
-    return rec.remote
+    r.update({"state": d.get("state"), "submitted": bool(d.get("submitted")),
+              "files": client.files(dep_id), "checked_at": _now(),
+              "html": d.get("links", {}).get("html", "")})
+    return r
 
 
-def compare(rec: DepositRecord) -> list[str]:
-    """Differences between the package and the remote draft (empty = identical)."""
-    files = {f["name"]: f for f in rec.remote.get("files", [])}
-    if not rec.remote.get("deposition_id"):
+def compare(rec: DepositRecord, host: str = PRODUCTION_HOST) -> list[str]:
+    """Differences between the package and the host's remote draft (empty = identical)."""
+    r = remote_view(rec, host)
+    files = {f["name"]: f for f in r.get("files", [])}
+    if not r.get("deposition_id"):
         return ["not uploaded"]
     expected = expected_files(rec)
     out = [f"remote has an extra file {n}" for n in files if n not in expected]
@@ -161,7 +188,7 @@ def expected_files(rec: DepositRecord) -> dict[str, str]:
     return out
 
 
-def upload_plan(rec: DepositRecord) -> dict:
+def upload_plan(rec: DepositRecord, host: str = PRODUCTION_HOST) -> dict:
     """Exactly what :func:`upload` would do now, file by file.
 
     One operation per file -- ``upload`` (not on the remote), ``replace``
@@ -177,32 +204,33 @@ def upload_plan(rec: DepositRecord) -> dict:
         return next((int(sc.get("bytes", 0) or 0)
                      for sc in rec.package.get("sidecars", []) if sc["name"] == name), 0)
 
-    remote = {f["name"]: f for f in rec.remote.get("files", [])}
+    r = remote_view(rec, host)
+    remote = {f["name"]: f for f in r.get("files", [])}
     expected = expected_files(rec)
     ops, bytes_ = [], 0
     for name, md5 in expected.items():
-        r = remote.get(name)
-        if r is None:
+        f = remote.get(name)
+        if f is None:
             action = "upload"
             bytes_ += _size(name)
-        elif r.get("md5") != md5:
+        elif f.get("md5") != md5:
             action = "replace"
             bytes_ += _size(name)
         else:
             action = "keep"
         ops.append({"file": name, "action": action, "bytes": _size(name),
-                    "md5": md5, "remote_md5": str(r.get("md5", "")) if r else "",
-                    "remote_bytes": int(r.get("size", 0) or 0) if r else 0})
+                    "md5": md5, "remote_md5": str(f.get("md5", "")) if f else "",
+                    "remote_bytes": int(f.get("size", 0) or 0) if f else 0})
     for name in remote:
         if name not in expected:
             ops.append({"file": name, "action": "delete", "bytes": 0, "md5": "",
                         "remote_md5": str(remote[name].get("md5", "")),
                         "remote_bytes": int(remote[name].get("size", 0) or 0)})
-    last = (rec.remote.get("uploads") or [{}])[-1]
-    return {"kind": upload_kind(rec), "ops": ops, "bytes": bytes_,
+    last = (r.get("uploads") or [{}])[-1]
+    return {"kind": upload_kind(rec, host), "ops": ops, "bytes": bytes_,
             "metadata": "keep" if last.get("metadata_digest") == metadata_digest(rec)
             else "push",
-            "deposition": rec.remote.get("deposition_id"),
+            "deposition": r.get("deposition_id"),
             "counts": {a: sum(1 for o in ops if o["action"] == a)
                        for a in ("upload", "replace", "keep", "delete")}}
 
@@ -216,10 +244,10 @@ def metadata_digest(rec: DepositRecord) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def upload_history(rec: DepositRecord) -> list[dict]:
+def upload_history(rec: DepositRecord, host: str = PRODUCTION_HOST) -> list[dict]:
     """Every upload of the record, oldest first: ``rec.remote["uploads"]``, preceded by the
     uploads only the record's log knows (made before uploads were tracked)."""
-    tracked = list(rec.remote.get("uploads", []))
+    tracked = list(remote_view(rec, host).get("uploads", []))
     known = {(u["deposition_id"], u["md5"]) for u in tracked}
     older = [{"at": e["at"], "kind": "upload", "deposition_id": e.get("deposition"),
               "name": "", "bytes": 0, "md5": e.get("md5", ""),
@@ -234,10 +262,10 @@ def _reserved(dep: dict) -> str:
     return str(pre.get("doi", "")) if isinstance(pre, dict) else ""
 
 
-def _sent_metadata(rec: DepositRecord) -> dict:
+def _sent_metadata(rec: DepositRecord, host: str = PRODUCTION_HOST) -> dict:
     """The reviewed metadata as sent: with the DOI reservation kept once there is one."""
     meta = dict(rec.metadata)
-    if rec.remote.get("reserved_doi"):
+    if remote_view(rec, host).get("reserved_doi"):
         meta["prereserve_doi"] = True
     return meta
 
@@ -255,22 +283,23 @@ def reserve_doi(rec: DepositRecord, client: ZenodoClient) -> str:
     meta_item = next((i for i in rec.items if i.id == METADATA_ITEM), None)
     if meta_item is None or meta_item.status != "approved" or meta_item.errors:
         raise GateError("approve the Zenodo metadata first: reserving a DOI sends it to Zenodo")
-    if rec.remote.get("doi") and rec.remote.get("state") == "done":
-        raise GateError(f"published already: DOI {rec.remote['doi']}")
-    if rec.remote.get("reserved_doi"):
-        return rec.remote["reserved_doi"]
+    r = remote_view(rec, host_of(client.base))
+    if r.get("doi") and r.get("state") == "done":
+        raise GateError(f"published already: DOI {r['doi']}")
+    if r.get("reserved_doi"):
+        return r["reserved_doi"]
     meta = dict(rec.metadata, prereserve_doi=True)
-    dep_id = rec.remote.get("deposition_id")
+    dep_id = r.get("deposition_id")
     dep = client.update_metadata(dep_id, meta) if dep_id else client.create(meta)
     doi = _reserved(dep) or _reserved(client.deposition(dep["id"]))
     if not doi:
         raise RuntimeError("Zenodo did not return a reserved DOI")
-    rec.remote.update({"deposition_id": dep["id"], "reserved_doi": doi, "reserved_at": _now()})
+    r.update({"deposition_id": dep["id"], "reserved_doi": doi, "reserved_at": _now()})
     rec._note("reserve doi", deposition=dep["id"], doi=doi)
     return doi
 
 
-def upload_kind(rec: DepositRecord) -> str:
+def upload_kind(rec: DepositRecord, host: str = PRODUCTION_HOST) -> str:
     """What :func:`upload` would do now.
 
     ``"new"`` (no deposition yet), ``"update"`` (replace the package or the
@@ -279,16 +308,17 @@ def upload_kind(rec: DepositRecord) -> str:
     ``"current"`` (the draft holds exactly this package and was sent exactly
     this metadata).
     """
-    if not rec.remote.get("deposition_id"):
+    r = remote_view(rec, host)
+    if not r.get("deposition_id"):
         return "new"
-    if rec.remote.get("doi") and rec.remote.get("state") == "done":
+    if r.get("doi") and r.get("state") == "done":
         return "new version"
-    last = (rec.remote.get("uploads") or [{}])[-1]
+    last = (r.get("uploads") or [{}])[-1]
     same_meta = last.get("metadata_digest") == metadata_digest(rec)
-    return "current" if not compare(rec) and same_meta else "update"
+    return "current" if not compare(rec, host) and same_meta else "update"
 
 
-def record_status(rec: DepositRecord) -> dict:
+def record_status(rec: DepositRecord, host: str = PRODUCTION_HOST) -> dict:
     """Where a record stands, in one row: review, gate, and what Zenodo holds of it.
 
     ``upload`` is what an upload would do now (:func:`upload_kind`), so
@@ -297,12 +327,12 @@ def record_status(rec: DepositRecord) -> dict:
     """
     c = rec.counts()
     b = blockers(rec)
-    r = rec.remote
-    hist = upload_history(rec)
+    r = remote_view(rec, host)
+    hist = upload_history(rec, host)
     last = hist[-1] if hist else {}
     return {"name": rec.name, "approved": f"{c.get('approved', 0)}/{len(rec.items)}",
             "gate": "cleared" if not b else f"{len(b)} blocking",
-            "upload": upload_kind(rec) if rec.package.get("md5") or r.get("deposition_id")
+            "upload": upload_kind(rec, host) if rec.package.get("md5") or r.get("deposition_id")
             else "no package",
             "deposition": str(r.get("deposition_id") or ""),
             "state": "published" if r.get("doi") and r.get("state") == "done"
@@ -322,29 +352,31 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
     deposition, what kind, the package's name, size and MD5): what was
     uploaded is tracked, not inferred.
     """
+    host = host_of(client.base)
+    r = remote_view(rec, host)
     reasons = blockers(rec)
     if reasons:
         raise GateError("not cleared for upload:\n  " + "\n  ".join(reasons))
     if metadata is not None and metadata != rec.metadata:
         raise GateError("only the reviewed metadata is uploaded (edit it in the record, review it)")
-    kind = upload_kind(rec)
+    kind = upload_kind(rec, host)
     if kind == "current":
         raise GateError("the draft already holds this package and metadata: nothing to upload")
-    meta = _sent_metadata(rec)
-    dep_id = rec.remote.get("deposition_id")
+    meta = _sent_metadata(rec, host)
+    dep_id = r.get("deposition_id")
     if kind == "new version":
-        previous = {k: rec.remote.get(k) for k in ("deposition_id", "doi", "published_at")}
-        rec.remote.setdefault("published", []).append(previous)
+        previous = {k: r.get(k) for k in ("deposition_id", "doi", "published_at")}
+        r.setdefault("published", []).append(previous)
         dep = client.new_version(dep_id)
         for key in ("doi", "published_at", "reserved_doi", "reserved_at"):
-            rec.remote.pop(key, None)  # the new version has a DOI of its own
+            r.pop(key, None)  # the new version has a DOI of its own
         dep = client.update_metadata(dep["id"], meta) if meta else dep
     elif kind == "update":
         dep = client.update_metadata(dep_id, meta) if meta else client.deposition(dep_id)
     else:
         dep = client.create(meta)
     dep_id = dep["id"]
-    rec.remote["deposition_id"] = dep_id
+    r["deposition_id"] = dep_id
     zp = Path(rec.package["path"])
     expected = expected_files(rec)
     uploads = [(zp, zp.name)] + [
@@ -361,8 +393,8 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
             client.put_file(dep["links"]["bucket"], path, name=remote_name)
             sent.append(remote_name)
     refresh_remote(rec, client)
-    diff = compare(rec)
-    rec.remote.setdefault("uploads", []).append({
+    diff = compare(rec, host)
+    r.setdefault("uploads", []).append({
         "at": _now(), "kind": kind, "deposition_id": dep_id, "name": zp.name,
         "bytes": rec.package.get("bytes", zp.stat().st_size), "md5": rec.package["md5"],
         "metadata_digest": metadata_digest(rec), "package_sent": zp.name in sent,
@@ -371,15 +403,16 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
     rec._note("upload", deposition=dep_id, kind=kind, md5=rec.package["md5"], differences=diff)
     if diff:
         raise RuntimeError(f"uploaded {zp.name} does not verify: {diff}")
-    return rec.remote
+    return r
 
 
 def publish(rec: DepositRecord, client: ZenodoClient) -> dict:
     """Publish the draft -- irreversible, so gated on its own approval."""
-    reasons = blockers(rec, for_publish=True)
+    r = remote_view(rec, host_of(client.base))
+    reasons = blockers(rec, for_publish=True, host=host_of(client.base))
     if reasons:
         raise GateError("not cleared for publishing:\n  " + "\n  ".join(reasons))
-    d = client.publish(rec.remote["deposition_id"])
-    rec.remote.update({"state": d.get("state"), "doi": d.get("doi", ""), "published_at": _now()})
-    rec._note("publish", deposition=rec.remote["deposition_id"], doi=rec.remote.get("doi"))
-    return rec.remote
+    d = client.publish(r["deposition_id"])
+    r.update({"state": d.get("state"), "doi": d.get("doi", ""), "published_at": _now()})
+    rec._note("publish", deposition=r["deposition_id"], doi=r.get("doi"))
+    return r

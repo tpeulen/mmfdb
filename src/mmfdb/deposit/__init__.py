@@ -28,8 +28,8 @@ from .record import (
     refresh_metadata_item,
     scan,
 )
-from .zenodo import (GateError, ZenodoClient, compare, publish, refresh_remote, record_status, reserve_doi, upload,
-                     upload_history, upload_kind, upload_plan)
+from .zenodo import (GateError, ZenodoClient, compare, host_of, publish, refresh_remote, record_status,
+                     remote_view, reserve_doi, upload, upload_history, upload_kind, upload_plan)
 
 __all__ = [
     "SCHEMA",
@@ -53,4 +53,6 @@ __all__ = [
     "upload_history",
     "upload_kind",
     "upload_plan",
+    "remote_view",
+    "host_of",
 ]

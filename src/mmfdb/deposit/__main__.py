@@ -129,6 +129,12 @@ def _client(sandbox: bool) -> ZenodoClient:
 
 
 _SANDBOX = click.option("--sandbox", is_flag=True, help="sandbox.zenodo.org instead of zenodo.org.")
+
+
+def _host(sandbox: bool) -> str:
+    """The repository a --sandbox flag points at (no client, no token read)."""
+    from .zenodo import host_of
+    return host_of("https://sandbox.zenodo.org/api" if sandbox else "https://zenodo.org/api")
 _COLUMNS = ("name", "approved", "gate", "upload", "state", "deposition", "reserved_doi", "doi",
             "last_upload")
 
@@ -136,11 +142,13 @@ _COLUMNS = ("name", "approved", "gate", "upload", "state", "deposition", "reserv
 @cli.command()
 @click.argument("root", type=click.Path(exists=True, file_okay=False))
 @click.option("--json", "as_json", is_flag=True, help="One JSON object per record.")
-def records(root: str, as_json: bool) -> None:
+@_SANDBOX
+def records(root: str, as_json: bool, sandbox: bool) -> None:
     """Every record under ROOT: review, gate, and what Zenodo holds of it.
 
     UPLOAD is what `upload` would do: new, update, new version, or current
-    (this package and metadata are on Zenodo already).
+    (this package and metadata are on Zenodo already). With --sandbox the
+    sandbox.zenodo.org state is shown instead of zenodo.org.
     """
     import json
 
@@ -149,7 +157,7 @@ def records(root: str, as_json: bool) -> None:
     rows = []
     for state in sorted(Path(root).glob("*.deposit.json")):
         folder = state.with_name(state.name.removesuffix(".deposit.json"))
-        rows.append(record_status(DepositRecord.load(folder)))
+        rows.append(record_status(DepositRecord.load(folder), _host(sandbox)))
     if as_json:
         for r in rows:
             click.echo(json.dumps(r, ensure_ascii=False))
@@ -176,7 +184,7 @@ def upload(folders: tuple[str, ...], sandbox: bool, dry_run: bool) -> None:
     failed = 0
     for folder in folders:
         rec = _load(folder)
-        kind = upload_kind(rec)
+        kind = upload_kind(rec, _host(sandbox))
         b = blockers(rec)
         if kind == "current":
             click.echo(f"{rec.name}: current -- skipped")
@@ -192,7 +200,7 @@ def upload(folders: tuple[str, ...], sandbox: bool, dry_run: bool) -> None:
         try:
             remote = _upload(rec, _client(sandbox))
             click.echo(f"{rec.name}: {kind} -> draft {remote['deposition_id']}, "
-                       + ("; ".join(compare(rec)) or "md5 verified"))
+                       + ("; ".join(compare(rec, _host(sandbox))) or "md5 verified"))
         except (GateError, RuntimeError) as exc:
             click.echo(f"{rec.name}: {kind} failed -- {exc}")
             failed += 1
@@ -224,17 +232,18 @@ def check(folder: str, sandbox: bool) -> None:
     rec = _load(folder)
     refresh_remote(rec, _client(sandbox))
     rec.save()
-    click.echo(compare(rec) or "remote matches the package")
+    click.echo(compare(rec, _host(sandbox)) or "remote matches the package")
 
 
 @cli.command()
 @click.argument("folder")
-def history(folder: str) -> None:
+@_SANDBOX
+def history(folder: str, sandbox: bool) -> None:
     """Every upload of the record and every published version."""
     from .zenodo import upload_history
 
     rec = _load(folder)
-    for u in upload_history(rec):
+    for u in upload_history(rec, _host(sandbox)):
         click.echo(f"{u['at'][:16]}  {u['kind']:12} {u['deposition_id']}  {u['md5']}  "
                    f"{'verified' if u.get('verified') else 'NOT verified'}")
     for v in rec.remote.get("published", []):

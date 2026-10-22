@@ -205,7 +205,7 @@ class DepositRecord:
             raise ValueError(f"{folder}: not a {SCHEMA} record ({d.get('schema')!r})")
         return cls(folder=folder, title=d.get("title", ""), metadata=d.get("metadata", {}),
                    items=[Item.from_dict(i) for i in d.get("items", [])],
-                   package=d.get("package", {}), remote=d.get("remote", {}),
+                   package=d.get("package", {}), remote=_migrate_remote(d.get("remote", {})),
                    publish=Review.from_dict(d.get("publish")), log=d.get("log", []),
                    sources=d.get("sources", {}))
 
@@ -432,7 +432,20 @@ def check_item(folder: Path, item: Item, rec: DepositRecord | None = None) -> li
     return [str(p) for p in problems]
 
 
-def blockers(rec: DepositRecord, for_publish: bool = False) -> list[str]:
+def _migrate_remote(remote: dict) -> dict:
+    """A legacy flat remote dict becomes the sandbox host's view.
+
+    Host-separated remote state (``{"hosts": {...}}``) arrived with the
+    sandbox support; every flat sidecar still holding a deposition was
+    written by a sandbox trial run (production deposits had not begun), so
+    its state belongs to sandbox.zenodo.org.
+    """
+    if "hosts" in remote or "deposition_id" not in remote:
+        return remote
+    return {"hosts": {"sandbox.zenodo.org": remote}}
+
+
+def blockers(rec: DepositRecord, for_publish: bool = False, host: str = "zenodo.org") -> list[str]:
     """Everything that stands between this record and an upload (empty = go).
 
     Every item approved (at its current content), a package that exists and
@@ -459,8 +472,10 @@ def blockers(rec: DepositRecord, for_publish: bool = False) -> list[str]:
     elif pkg.get("items_digest") != items_digest(rec):
         out.append("package predates the current item content (rebuild it)")
     if for_publish:
-        files = {f.get("name"): f for f in rec.remote.get("files", [])}
-        if not rec.remote.get("deposition_id"):
+        from .zenodo import remote_view
+        r = remote_view(rec, host)
+        files = {f.get("name"): f for f in r.get("files", [])}
+        if not r.get("deposition_id"):
             out.append("not uploaded")
         elif zp is not None and files.get(zp.name, {}).get("md5") != pkg.get("md5"):
             out.append("remote file does not match the package")
