@@ -97,10 +97,10 @@ class ZenodoClient:
         if r.status_code not in (204, 404):
             self._check(r, "delete file")
 
-    def put_file(self, bucket: str, path: Path) -> dict:
+    def put_file(self, bucket: str, path: Path, name: str | None = None) -> dict:
         for attempt in range(self.retries):
             with open(path, "rb") as f:
-                r = self.s.put(f"{bucket}/{path.name}", data=f,
+                r = self.s.put(f"{bucket}/{name or path.name}", data=f,
                                headers=self._h({"Content-Type": "application/octet-stream"}))
             if r.status_code != 502 or attempt == self.retries - 1:
                 return self._check(r, f"upload {path.name}")
@@ -301,17 +301,19 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
     rec.remote["deposition_id"] = dep_id
     zp = Path(rec.package["path"])
     expected = expected_files(rec)
-    uploads = [zp] + [rec.folder / sc["name"] for sc in rec.package.get("sidecars", [])]
+    uploads = [(zp, zp.name)] + [
+        (Path(sc.get("path") or rec.folder / sc["name"]), sc["name"])
+        for sc in rec.package.get("sidecars", [])]
     for f in client.files(dep_id):
         if expected.get(f["name"]) == f["md5"]:
             continue  # already there, content-identical
         client.delete_file(dep_id, f["id"])
     remote_names = {f["name"] for f in client.files(dep_id)}
     sent = []
-    for path in uploads:
-        if path.name not in remote_names:
-            client.put_file(dep["links"]["bucket"], path)
-            sent.append(path.name)
+    for path, remote_name in uploads:
+        if remote_name not in remote_names:
+            client.put_file(dep["links"]["bucket"], path, name=remote_name)
+            sent.append(remote_name)
     refresh_remote(rec, client)
     diff = compare(rec)
     rec.remote.setdefault("uploads", []).append({

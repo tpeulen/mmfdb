@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 import zipfile
 from pathlib import Path
 
@@ -10,6 +11,101 @@ from .record import DepositRecord, _now, content_files, items_digest
 
 # uploaded next to the zip so the record is readable without downloading it
 SIDECAR_FILES = ("README.md", "metadata.cif")
+
+_MERMAID_HEADER = re.compile(r"^\s*graph\s+(TD|LR)\s*$", re.I)
+_MERMAID_NODE = re.compile(r'^(\w+)(?:\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\})?$')
+
+
+def _parse_mermaid(text: str):
+    """The subset the record layouts use: ``graph TD`` with ``A[Label] --> B``
+    and ``A -.label.-> B`` edges. ``None`` when the text is beyond it."""
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    if not lines or not _MERMAID_HEADER.match(lines[0]):
+        return None
+    edge_re = re.compile(
+        r"^(?P<a>\w+)(?P<as>\[[^\]]*\])?\s*"
+        r"(?:(?P<arrow>-->)|(?P<darrow>-\.\s*(?P<dlab>.*?)\s*\.->))\s*"
+        r"(?P<b>\w+)(?P<bs>\[[^\]]*\])?$")
+    nodes, by_id = [], {}
+
+    def node_of(nid, label=None):
+        label = (label or "").strip().strip('[](){}\"\' ').replace("<br/>", "\n").replace("<br>", "\n").strip()
+        if nid not in by_id:
+            by_id[nid] = [nid, label or nid]
+            nodes.append(by_id[nid])
+        elif label:
+            by_id[nid][1] = label
+        return nid
+
+    edges = []
+    for ln in lines[1:]:
+        m = edge_re.match(ln)
+        if m:
+            a = node_of(m.group("a"), m.group("as"))
+            b = node_of(m.group("b"), m.group("bs"))
+            edges.append((a, b, "dotted" if m.group("darrow") else "solid",
+                          (m.group("dlab") or "").strip()))
+            continue
+        n = _MERMAID_NODE.match(ln)
+        if n is None or (n.group(2) is None and n.group(3) is None and n.group(4) is None):
+            return None
+        node_of(n.group(1), n.group(2) or n.group(3) or n.group(4))
+    if not edges:
+        return None
+    return {n[0]: n[1] for n in nodes}, edges
+
+
+def _mermaid_ascii(text: str) -> str | None:
+    """A CLI-style box-drawing tree: solid edges as the tree, dotted edges as
+    ``└─▶ label: target`` cross-links. ``None`` when not renderable."""
+    parsed = _parse_mermaid(text)
+    if parsed is None:
+        return None
+    label_of, edges = parsed
+    label_of = {k: v.replace("\n", " · ") for k, v in label_of.items()}
+    children: dict[str, list[str]] = {}
+    parent_of: dict[str, str] = {}
+    cross: dict[str, list[tuple[str, str]]] = {}
+    for s, d, st, lab in edges:
+        if st == "dotted":
+            cross.setdefault(s, []).append((d, lab))
+        elif d not in parent_of:
+            parent_of[d] = s
+            children.setdefault(s, []).append(d)
+        else:
+            cross.setdefault(d, []).append((s, lab))
+    roots = [n for n in label_of if n not in parent_of]
+    if not roots:
+        return None
+    out: list[str] = []
+
+    def emit(nid: str, my_prefix: str, connector: str, kids_prefix: str) -> None:
+        out.append(my_prefix + connector + label_of.get(nid, nid))
+        for dst, lab in cross.get(nid, []):
+            tag = (lab or "uses").split(":")[0].strip()
+            target = label_of.get(dst, dst).split(" · ")[0]
+            out.append(kids_prefix + "└─▶ " + tag + ": " + target)
+        kids = children.get(nid, [])
+        for k, child in enumerate(kids):
+            last = k == len(kids) - 1
+            emit(child, kids_prefix, "└── " if last else "├── ",
+                 kids_prefix + ("    " if last else "│   "))
+
+    for k, r in enumerate(roots):
+        if k:
+            out.append("")
+        emit(r, "", "", "")
+    return "\n".join(out)
+
+
+def external_readme_text(source: str) -> str:
+    """The README as uploaded OUTSIDE the zip: repository pages do not render
+    mermaid, so every mermaid block becomes an ASCII tree (the zip's README
+    keeps the mermaid source)."""
+    def swap(m: "re.Match[str]") -> str:
+        tree = _mermaid_ascii(m.group(1))
+        return "```\n" + tree + "\n```" if tree else m.group(0)
+    return re.sub(r"```mermaid\n(.*?)```", swap, source, flags=re.S)
 
 
 def build_package(rec: DepositRecord, out_dir: str | Path) -> Path:
@@ -43,9 +139,17 @@ def build_package(rec: DepositRecord, out_dir: str | Path) -> Path:
     sidecars = []
     for name in SIDECAR_FILES:
         sc = rec.folder / name
-        if sc.is_file():
-            m = hashlib.md5(sc.read_bytes()).hexdigest()
-            sidecars.append({"name": name, "bytes": sc.stat().st_size, "md5": m})
+        if not sc.is_file():
+            continue
+        if name == "README.md":  # the external copy: ASCII layout, no mermaid
+            staged = out_dir / f"{rec.name}.README.md"
+            staged.write_text(external_readme_text(sc.read_text(encoding="utf-8")),
+                              encoding="utf-8")
+            data, path = staged.read_bytes(), staged
+        else:
+            data, path = sc.read_bytes(), sc
+        sidecars.append({"name": name, "bytes": len(data),
+                         "md5": hashlib.md5(data).hexdigest(), "path": str(path)})
     rec.package = {"path": str(target), "bytes": target.stat().st_size, "files": len(files),
                    "md5": md5.hexdigest(), "sha256": sha.hexdigest(),
                    "items_digest": items_digest(rec), "built_at": _now(),

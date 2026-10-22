@@ -34,7 +34,13 @@ def record(tmp_path: Path) -> Path:
         "measurements/2014-08-12_7.5M-urea/2014-08-12_7.5M-urea.mmfdb.pto": b"pto",
         "calibrations/2014-08-12_pq-hydraharp/h2o-scatter-irf/Split_irf-0000.ht3": b"irf",
         "calibrations/2014-08-12_pq-hydraharp/rho110/Split_rho110-0000.ht3": b"rh",
-        "README.md": b"# demo\n",
+        "README.md": ("# demo\n\n```mermaid\ngraph TD\n"
+                     '    R[Record] --> M[measurements/]\n'
+                     '    M0["2014-08-12_7.5M-urea<br/>1 raw files"]\n'
+                     "    M --> M0\n"
+                     "    M0 -.calibrated by.-> C_hh\n"
+                     '    C --> C_hh["2014-08-12_pq-hydraharp · h2o-scatter-irf · rho110"]\n'
+                     "```\n").encode(),
         "metadata.cif": b"data_demo\n",
     }.items():
         p = root / rel
@@ -426,6 +432,9 @@ def test_an_upload_updates_the_draft_and_is_tracked(record: Path, tmp_path: Path
     rec = _cleared(record, tmp_path)
     assert upload_kind(rec) == "new"
     upload(rec, client)
+    # the external README carries the layout as an ASCII tree, not mermaid
+    readme = fake.files["README.md"].decode()
+    assert "```mermaid" not in readme and "├──" in readme
     rec.save()
     assert upload_kind(rec) == "current"
     with pytest.raises(GateError, match="already holds"):
