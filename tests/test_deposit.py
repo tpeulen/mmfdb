@@ -36,6 +36,7 @@ def record(tmp_path: Path) -> Path:
         "calibrations/2014-08-12_pq-hydraharp/rho110/Split_rho110-0000.ht3": b"rh",
         "README.md": ("# demo\n\n```mermaid\ngraph TD\n"
                      '    R[Record] --> M[measurements/]\n'
+                     "    R --> C[calibrations/]\n"
                      '    M0["2014-08-12_7.5M-urea<br/>1 raw files"]\n'
                      "    M --> M0\n"
                      "    M0 -.calibrated by.-> C_hh\n"
