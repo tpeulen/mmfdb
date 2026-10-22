@@ -21,6 +21,8 @@ import urllib.parse
 from mmfdb.security import credentials as _store
 
 ENV = "ZENODO_TOKEN"
+#: The sandbox server has its own token; it is read from this variable.
+ENV_SANDBOX = "ZENODO_SANDBOX_TOKEN"
 _USER = "deposit"
 #: Source :func:`known_token` reports while the OS store has not been read.
 UNCHECKED = "unchecked"
@@ -56,24 +58,30 @@ def delete_token(base_url: str) -> bool:
     return ok
 
 
+def _env_name(base_url: str) -> str:
+    """The environment variable holding this host's token."""
+    host = urllib.parse.urlsplit(base_url).hostname or base_url
+    return ENV_SANDBOX if "sandbox" in host else ENV
+
+
 def load_token(base_url: str) -> tuple[str, str]:
-    """``(token, source)``: the stored token, else ``ZENODO_TOKEN``, else ``("", "")``."""
+    """``(token, source)``: the stored token, else the host's variable, else ``("", "")``."""
     tok = stored_token(base_url)
     if tok:
         return tok, "keychain"
-    tok = os.environ.get(ENV, "")
+    tok = os.environ.get(_env_name(base_url), "")
     return (tok, "environment") if tok else ("", "")
 
 
 def known_token(base_url: str) -> tuple[str, str]:
     """``(token, source)`` without reading the OS store -- safe to call every frame.
 
-    Answers like :func:`load_token` once this process has read, stored or deleted the token
-    for this host. Before that the source is :data:`UNCHECKED` (token ``""``) unless
-    ``ZENODO_TOKEN`` is set, which is reported as ``"environment"``.
+    Answers like :func:`load_token` once this process has read, stored or deleted
+    the token for this host. Before that the source is :data:`UNCHECKED`
+    (token ``""``) unless the host's variable is set, reported as ``"environment"``.
     """
     account = _account(base_url)
-    env = os.environ.get(ENV, "")
+    env = os.environ.get(_env_name(base_url), "")
     if account not in _KNOWN:
         return (env, "environment") if env else ("", UNCHECKED)
     tok = _KNOWN[account]
