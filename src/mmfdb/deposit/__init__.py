@@ -29,7 +29,7 @@ from .record import (
     scan,
 )
 from .zenodo import (GateError, ZenodoClient, compare, publish, refresh_remote, record_status, reserve_doi, upload,
-                     upload_history, upload_kind)
+                     upload_history, upload_kind, upload_plan)
 
 __all__ = [
     "SCHEMA",
@@ -52,4 +52,5 @@ __all__ = [
     "upload",
     "upload_history",
     "upload_kind",
+    "upload_plan",
 ]

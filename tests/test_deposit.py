@@ -453,6 +453,49 @@ def test_an_upload_updates_the_draft_and_is_tracked(record: Path, tmp_path: Path
     assert rec.remote["uploads"][-1]["md5"] == rec.package["md5"]
 
 
+def test_the_upload_plan_names_every_file_operation(record: Path, tmp_path: Path):
+    from mmfdb.deposit import upload, upload_kind, upload_plan
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rec = _cleared(record, tmp_path)
+
+    # nothing uploaded yet: the plan says what a first upload would send
+    plan = upload_plan(rec)
+    assert plan["kind"] == "new"
+    assert plan["metadata"] == "push"
+    assert plan["counts"] == {"upload": 3, "replace": 0, "keep": 0, "delete": 0}
+    assert {o["file"] for o in plan["ops"]} == {"t4l-demo.zip", "README.md", "metadata.cif"}
+    assert plan["bytes"] == sum(o["bytes"] for o in plan["ops"])
+
+    upload(rec, client)
+    rec.save()
+    # uploaded and unchanged: nothing to do
+    plan = upload_plan(rec)
+    assert plan["kind"] == "current"
+    assert plan["counts"] == {"upload": 0, "replace": 0, "keep": 3, "delete": 0}
+    assert plan["metadata"] == "keep" and plan["bytes"] == 0
+
+    # a changed record README: the zip and the derived external README are
+    # replaced, the cif sidecar is untouched
+    rec = _change(rec, record, tmp_path, b"# demo, corrected\n")
+    plan = upload_plan(rec)
+    assert plan["kind"] == "update"
+    by_file = {o["file"]: o for o in plan["ops"]}
+    assert by_file["t4l-demo.zip"]["action"] == "replace"
+    assert by_file["README.md"]["action"] == "replace"
+    assert by_file["metadata.cif"]["action"] == "keep"
+    assert plan["bytes"] == (by_file["t4l-demo.zip"]["bytes"]
+                             + by_file["README.md"]["bytes"])
+
+    # a file the package no longer has is deleted from the draft
+    rec.remote["files"].append({"name": "stale.txt", "md5": "x", "size": 3})
+    plan = upload_plan(rec)
+    assert plan["counts"]["delete"] == 1
+    stale = next(o for o in plan["ops"] if o["file"] == "stale.txt")
+    assert stale["action"] == "delete" and stale["remote_md5"] == "x"
+
+
 def test_a_published_record_is_updated_as_a_new_version(record: Path, tmp_path: Path):
     from mmfdb.deposit import upload_kind
 

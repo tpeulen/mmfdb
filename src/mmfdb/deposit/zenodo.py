@@ -161,6 +161,52 @@ def expected_files(rec: DepositRecord) -> dict[str, str]:
     return out
 
 
+def upload_plan(rec: DepositRecord) -> dict:
+    """Exactly what :func:`upload` would do now, file by file.
+
+    One operation per file -- ``upload`` (not on the remote), ``replace``
+    (different md5), ``keep`` (identical) or ``delete`` (on the remote, not
+    part of the package) -- plus whether the Zenodo metadata will be pushed.
+    Reads the review state only (the remote as last checked); call
+    :func:`refresh_remote` first for a live picture. ``kind`` is what
+    :func:`upload_kind` says the upload is, ``bytes`` the total to transfer.
+    """
+    def _size(name: str) -> int:
+        if rec.package.get("path") and name == Path(rec.package["path"]).name:
+            return int(rec.package.get("bytes", 0) or 0)
+        return next((int(sc.get("bytes", 0) or 0)
+                     for sc in rec.package.get("sidecars", []) if sc["name"] == name), 0)
+
+    remote = {f["name"]: f for f in rec.remote.get("files", [])}
+    expected = expected_files(rec)
+    ops, bytes_ = [], 0
+    for name, md5 in expected.items():
+        r = remote.get(name)
+        if r is None:
+            action = "upload"
+            bytes_ += _size(name)
+        elif r.get("md5") != md5:
+            action = "replace"
+            bytes_ += _size(name)
+        else:
+            action = "keep"
+        ops.append({"file": name, "action": action, "bytes": _size(name),
+                    "md5": md5, "remote_md5": str(r.get("md5", "")) if r else "",
+                    "remote_bytes": int(r.get("size", 0) or 0) if r else 0})
+    for name in remote:
+        if name not in expected:
+            ops.append({"file": name, "action": "delete", "bytes": 0, "md5": "",
+                        "remote_md5": str(remote[name].get("md5", "")),
+                        "remote_bytes": int(remote[name].get("size", 0) or 0)})
+    last = (rec.remote.get("uploads") or [{}])[-1]
+    return {"kind": upload_kind(rec), "ops": ops, "bytes": bytes_,
+            "metadata": "keep" if last.get("metadata_digest") == metadata_digest(rec)
+            else "push",
+            "deposition": rec.remote.get("deposition_id"),
+            "counts": {a: sum(1 for o in ops if o["action"] == a)
+                       for a in ("upload", "replace", "keep", "delete")}}
+
+
 def metadata_digest(rec: DepositRecord) -> str:
     """sha256 of the record's Zenodo metadata, as the review binds it."""
     import hashlib
