@@ -1,0 +1,1671 @@
+data_t4l_raw_2012_11_13_tcspc_12_4
+#
+# flrCIF / mmfdb metadata of t4l-raw-2012-11-13_tcspc-12-4: T4 lysozyme K60pAcF/I150C / K60pAcF/N132C / K60pAcF/P86C / K60pAcF/R119C / Q69pAcF/I150C / Q69pAcF/N132C / Q69pAcF/P86C / Q69pAcF/R119C.
+# Validated against the mmCIF, IHM, IHM-FLR and mmfdb dictionaries.
+#
+
+loop_
+_entity.id
+_entity.type
+_entity.src_method
+_entity.pdbx_description
+_entity.pdbx_mutation
+_entity.pdbx_number_of_molecules
+1 polymer man 'T4 lysozyme K60pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, K60(4AF), I150C' 1
+2 polymer man 'T4 lysozyme K60pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, K60(4AF), N132C' 1
+3 polymer man 'T4 lysozyme K60pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, K60(4AF), P86C' 1
+4 polymer man 'T4 lysozyme K60pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, K60(4AF), R119C' 1
+5 polymer man 'T4 lysozyme Q69pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, Q69(4AF), I150C' 1
+6 polymer man 'T4 lysozyme Q69pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, Q69(4AF), N132C' 1
+7 polymer man 'T4 lysozyme Q69pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, Q69(4AF), P86C' 1
+8 polymer man 'T4 lysozyme Q69pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)' 'C54T, C97A, Q69(4AF), R119C' 1
+
+loop_
+_entity_poly.entity_id
+_entity_poly.type
+_entity_poly.nstd_linkage
+_entity_poly.nstd_monomer
+_entity_poly.pdbx_seq_one_letter_code
+1 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVIT(4AF)DEAEKLFNQDVDAAVRGILRNAKLKPVYDSLDAVRRAALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVCTTFRTGTWDAYKNL
+2 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVIT(4AF)DEAEKLFNQDVDAAVRGILRNAKLKPVYDSLDAVRRAALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVCLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL
+3 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVIT(4AF)DEAEKLFNQDVDAAVRGILRNAKLKCVYDSLDAVRRAALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL
+4 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVIT(4AF)DEAEKLFNQDVDAAVRGILRNAKLKPVYDSLDAVRRAALINMVFQMGETGVAGFTNSLCMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL
+5 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVITKDEAEKLFN(4AF)DVDAAVRGILRNAKLKPVYDSLDAVRRAALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVCTTFRTGTWDAYKNL
+6 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVITKDEAEKLFN(4AF)DVDAAVRGILRNAKLKPVYDSLDAVRRAALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVCLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL
+7 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVITKDEAEKLFN(4AF)DVDAAVRGILRNAKLKCVYDSLDAVRRAALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL
+8 polypeptide(L) no yes MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNTNGVITKDEAEKLFN(4AF)DVDAAVRGILRNAKLKPVYDSLDAVRRAALINMVFQMGETGVAGFTNSLCMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL
+
+loop_
+_entity_poly_seq.entity_id
+_entity_poly_seq.num
+_entity_poly_seq.mon_id
+_entity_poly_seq.hetero
+1 1 MET n
+1 2 ASN n
+1 3 ILE n
+1 4 PHE n
+1 5 GLU n
+1 6 MET n
+1 7 LEU n
+1 8 ARG n
+1 9 ILE n
+1 10 ASP n
+1 11 GLU n
+1 12 GLY n
+1 13 LEU n
+1 14 ARG n
+1 15 LEU n
+1 16 LYS n
+1 17 ILE n
+1 18 TYR n
+1 19 LYS n
+1 20 ASP n
+1 21 THR n
+1 22 GLU n
+1 23 GLY n
+1 24 TYR n
+1 25 TYR n
+1 26 THR n
+1 27 ILE n
+1 28 GLY n
+1 29 ILE n
+1 30 GLY n
+1 31 HIS n
+1 32 LEU n
+1 33 LEU n
+1 34 THR n
+1 35 LYS n
+1 36 SER n
+1 37 PRO n
+1 38 SER n
+1 39 LEU n
+1 40 ASN n
+1 41 ALA n
+1 42 ALA n
+1 43 LYS n
+1 44 SER n
+1 45 GLU n
+1 46 LEU n
+1 47 ASP n
+1 48 LYS n
+1 49 ALA n
+1 50 ILE n
+1 51 GLY n
+1 52 ARG n
+1 53 ASN n
+1 54 THR n
+1 55 ASN n
+1 56 GLY n
+1 57 VAL n
+1 58 ILE n
+1 59 THR n
+1 60 4AF n
+1 61 ASP n
+1 62 GLU n
+1 63 ALA n
+1 64 GLU n
+1 65 LYS n
+1 66 LEU n
+1 67 PHE n
+1 68 ASN n
+1 69 GLN n
+1 70 ASP n
+1 71 VAL n
+1 72 ASP n
+1 73 ALA n
+1 74 ALA n
+1 75 VAL n
+1 76 ARG n
+1 77 GLY n
+1 78 ILE n
+1 79 LEU n
+1 80 ARG n
+1 81 ASN n
+1 82 ALA n
+1 83 LYS n
+1 84 LEU n
+1 85 LYS n
+1 86 PRO n
+1 87 VAL n
+1 88 TYR n
+1 89 ASP n
+1 90 SER n
+1 91 LEU n
+1 92 ASP n
+1 93 ALA n
+1 94 VAL n
+1 95 ARG n
+1 96 ARG n
+1 97 ALA n
+1 98 ALA n
+1 99 LEU n
+1 100 ILE n
+1 101 ASN n
+1 102 MET n
+1 103 VAL n
+1 104 PHE n
+1 105 GLN n
+1 106 MET n
+1 107 GLY n
+1 108 GLU n
+1 109 THR n
+1 110 GLY n
+1 111 VAL n
+1 112 ALA n
+1 113 GLY n
+1 114 PHE n
+1 115 THR n
+1 116 ASN n
+1 117 SER n
+1 118 LEU n
+1 119 ARG n
+1 120 MET n
+1 121 LEU n
+1 122 GLN n
+1 123 GLN n
+1 124 LYS n
+1 125 ARG n
+1 126 TRP n
+1 127 ASP n
+1 128 GLU n
+1 129 ALA n
+1 130 ALA n
+1 131 VAL n
+1 132 ASN n
+1 133 LEU n
+1 134 ALA n
+1 135 LYS n
+1 136 SER n
+1 137 ARG n
+1 138 TRP n
+1 139 TYR n
+1 140 ASN n
+1 141 GLN n
+1 142 THR n
+1 143 PRO n
+1 144 ASN n
+1 145 ARG n
+1 146 ALA n
+1 147 LYS n
+1 148 ARG n
+1 149 VAL n
+1 150 CYS n
+1 151 THR n
+1 152 THR n
+1 153 PHE n
+1 154 ARG n
+1 155 THR n
+1 156 GLY n
+1 157 THR n
+1 158 TRP n
+1 159 ASP n
+1 160 ALA n
+1 161 TYR n
+1 162 LYS n
+1 163 ASN n
+1 164 LEU n
+2 1 MET n
+2 2 ASN n
+2 3 ILE n
+2 4 PHE n
+2 5 GLU n
+2 6 MET n
+2 7 LEU n
+2 8 ARG n
+2 9 ILE n
+2 10 ASP n
+2 11 GLU n
+2 12 GLY n
+2 13 LEU n
+2 14 ARG n
+2 15 LEU n
+2 16 LYS n
+2 17 ILE n
+2 18 TYR n
+2 19 LYS n
+2 20 ASP n
+2 21 THR n
+2 22 GLU n
+2 23 GLY n
+2 24 TYR n
+2 25 TYR n
+2 26 THR n
+2 27 ILE n
+2 28 GLY n
+2 29 ILE n
+2 30 GLY n
+2 31 HIS n
+2 32 LEU n
+2 33 LEU n
+2 34 THR n
+2 35 LYS n
+2 36 SER n
+2 37 PRO n
+2 38 SER n
+2 39 LEU n
+2 40 ASN n
+2 41 ALA n
+2 42 ALA n
+2 43 LYS n
+2 44 SER n
+2 45 GLU n
+2 46 LEU n
+2 47 ASP n
+2 48 LYS n
+2 49 ALA n
+2 50 ILE n
+2 51 GLY n
+2 52 ARG n
+2 53 ASN n
+2 54 THR n
+2 55 ASN n
+2 56 GLY n
+2 57 VAL n
+2 58 ILE n
+2 59 THR n
+2 60 4AF n
+2 61 ASP n
+2 62 GLU n
+2 63 ALA n
+2 64 GLU n
+2 65 LYS n
+2 66 LEU n
+2 67 PHE n
+2 68 ASN n
+2 69 GLN n
+2 70 ASP n
+2 71 VAL n
+2 72 ASP n
+2 73 ALA n
+2 74 ALA n
+2 75 VAL n
+2 76 ARG n
+2 77 GLY n
+2 78 ILE n
+2 79 LEU n
+2 80 ARG n
+2 81 ASN n
+2 82 ALA n
+2 83 LYS n
+2 84 LEU n
+2 85 LYS n
+2 86 PRO n
+2 87 VAL n
+2 88 TYR n
+2 89 ASP n
+2 90 SER n
+2 91 LEU n
+2 92 ASP n
+2 93 ALA n
+2 94 VAL n
+2 95 ARG n
+2 96 ARG n
+2 97 ALA n
+2 98 ALA n
+2 99 LEU n
+2 100 ILE n
+2 101 ASN n
+2 102 MET n
+2 103 VAL n
+2 104 PHE n
+2 105 GLN n
+2 106 MET n
+2 107 GLY n
+2 108 GLU n
+2 109 THR n
+2 110 GLY n
+2 111 VAL n
+2 112 ALA n
+2 113 GLY n
+2 114 PHE n
+2 115 THR n
+2 116 ASN n
+2 117 SER n
+2 118 LEU n
+2 119 ARG n
+2 120 MET n
+2 121 LEU n
+2 122 GLN n
+2 123 GLN n
+2 124 LYS n
+2 125 ARG n
+2 126 TRP n
+2 127 ASP n
+2 128 GLU n
+2 129 ALA n
+2 130 ALA n
+2 131 VAL n
+2 132 CYS n
+2 133 LEU n
+2 134 ALA n
+2 135 LYS n
+2 136 SER n
+2 137 ARG n
+2 138 TRP n
+2 139 TYR n
+2 140 ASN n
+2 141 GLN n
+2 142 THR n
+2 143 PRO n
+2 144 ASN n
+2 145 ARG n
+2 146 ALA n
+2 147 LYS n
+2 148 ARG n
+2 149 VAL n
+2 150 ILE n
+2 151 THR n
+2 152 THR n
+2 153 PHE n
+2 154 ARG n
+2 155 THR n
+2 156 GLY n
+2 157 THR n
+2 158 TRP n
+2 159 ASP n
+2 160 ALA n
+2 161 TYR n
+2 162 LYS n
+2 163 ASN n
+2 164 LEU n
+3 1 MET n
+3 2 ASN n
+3 3 ILE n
+3 4 PHE n
+3 5 GLU n
+3 6 MET n
+3 7 LEU n
+3 8 ARG n
+3 9 ILE n
+3 10 ASP n
+3 11 GLU n
+3 12 GLY n
+3 13 LEU n
+3 14 ARG n
+3 15 LEU n
+3 16 LYS n
+3 17 ILE n
+3 18 TYR n
+3 19 LYS n
+3 20 ASP n
+3 21 THR n
+3 22 GLU n
+3 23 GLY n
+3 24 TYR n
+3 25 TYR n
+3 26 THR n
+3 27 ILE n
+3 28 GLY n
+3 29 ILE n
+3 30 GLY n
+3 31 HIS n
+3 32 LEU n
+3 33 LEU n
+3 34 THR n
+3 35 LYS n
+3 36 SER n
+3 37 PRO n
+3 38 SER n
+3 39 LEU n
+3 40 ASN n
+3 41 ALA n
+3 42 ALA n
+3 43 LYS n
+3 44 SER n
+3 45 GLU n
+3 46 LEU n
+3 47 ASP n
+3 48 LYS n
+3 49 ALA n
+3 50 ILE n
+3 51 GLY n
+3 52 ARG n
+3 53 ASN n
+3 54 THR n
+3 55 ASN n
+3 56 GLY n
+3 57 VAL n
+3 58 ILE n
+3 59 THR n
+3 60 4AF n
+3 61 ASP n
+3 62 GLU n
+3 63 ALA n
+3 64 GLU n
+3 65 LYS n
+3 66 LEU n
+3 67 PHE n
+3 68 ASN n
+3 69 GLN n
+3 70 ASP n
+3 71 VAL n
+3 72 ASP n
+3 73 ALA n
+3 74 ALA n
+3 75 VAL n
+3 76 ARG n
+3 77 GLY n
+3 78 ILE n
+3 79 LEU n
+3 80 ARG n
+3 81 ASN n
+3 82 ALA n
+3 83 LYS n
+3 84 LEU n
+3 85 LYS n
+3 86 CYS n
+3 87 VAL n
+3 88 TYR n
+3 89 ASP n
+3 90 SER n
+3 91 LEU n
+3 92 ASP n
+3 93 ALA n
+3 94 VAL n
+3 95 ARG n
+3 96 ARG n
+3 97 ALA n
+3 98 ALA n
+3 99 LEU n
+3 100 ILE n
+3 101 ASN n
+3 102 MET n
+3 103 VAL n
+3 104 PHE n
+3 105 GLN n
+3 106 MET n
+3 107 GLY n
+3 108 GLU n
+3 109 THR n
+3 110 GLY n
+3 111 VAL n
+3 112 ALA n
+3 113 GLY n
+3 114 PHE n
+3 115 THR n
+3 116 ASN n
+3 117 SER n
+3 118 LEU n
+3 119 ARG n
+3 120 MET n
+3 121 LEU n
+3 122 GLN n
+3 123 GLN n
+3 124 LYS n
+3 125 ARG n
+3 126 TRP n
+3 127 ASP n
+3 128 GLU n
+3 129 ALA n
+3 130 ALA n
+3 131 VAL n
+3 132 ASN n
+3 133 LEU n
+3 134 ALA n
+3 135 LYS n
+3 136 SER n
+3 137 ARG n
+3 138 TRP n
+3 139 TYR n
+3 140 ASN n
+3 141 GLN n
+3 142 THR n
+3 143 PRO n
+3 144 ASN n
+3 145 ARG n
+3 146 ALA n
+3 147 LYS n
+3 148 ARG n
+3 149 VAL n
+3 150 ILE n
+3 151 THR n
+3 152 THR n
+3 153 PHE n
+3 154 ARG n
+3 155 THR n
+3 156 GLY n
+3 157 THR n
+3 158 TRP n
+3 159 ASP n
+3 160 ALA n
+3 161 TYR n
+3 162 LYS n
+3 163 ASN n
+3 164 LEU n
+4 1 MET n
+4 2 ASN n
+4 3 ILE n
+4 4 PHE n
+4 5 GLU n
+4 6 MET n
+4 7 LEU n
+4 8 ARG n
+4 9 ILE n
+4 10 ASP n
+4 11 GLU n
+4 12 GLY n
+4 13 LEU n
+4 14 ARG n
+4 15 LEU n
+4 16 LYS n
+4 17 ILE n
+4 18 TYR n
+4 19 LYS n
+4 20 ASP n
+4 21 THR n
+4 22 GLU n
+4 23 GLY n
+4 24 TYR n
+4 25 TYR n
+4 26 THR n
+4 27 ILE n
+4 28 GLY n
+4 29 ILE n
+4 30 GLY n
+4 31 HIS n
+4 32 LEU n
+4 33 LEU n
+4 34 THR n
+4 35 LYS n
+4 36 SER n
+4 37 PRO n
+4 38 SER n
+4 39 LEU n
+4 40 ASN n
+4 41 ALA n
+4 42 ALA n
+4 43 LYS n
+4 44 SER n
+4 45 GLU n
+4 46 LEU n
+4 47 ASP n
+4 48 LYS n
+4 49 ALA n
+4 50 ILE n
+4 51 GLY n
+4 52 ARG n
+4 53 ASN n
+4 54 THR n
+4 55 ASN n
+4 56 GLY n
+4 57 VAL n
+4 58 ILE n
+4 59 THR n
+4 60 4AF n
+4 61 ASP n
+4 62 GLU n
+4 63 ALA n
+4 64 GLU n
+4 65 LYS n
+4 66 LEU n
+4 67 PHE n
+4 68 ASN n
+4 69 GLN n
+4 70 ASP n
+4 71 VAL n
+4 72 ASP n
+4 73 ALA n
+4 74 ALA n
+4 75 VAL n
+4 76 ARG n
+4 77 GLY n
+4 78 ILE n
+4 79 LEU n
+4 80 ARG n
+4 81 ASN n
+4 82 ALA n
+4 83 LYS n
+4 84 LEU n
+4 85 LYS n
+4 86 PRO n
+4 87 VAL n
+4 88 TYR n
+4 89 ASP n
+4 90 SER n
+4 91 LEU n
+4 92 ASP n
+4 93 ALA n
+4 94 VAL n
+4 95 ARG n
+4 96 ARG n
+4 97 ALA n
+4 98 ALA n
+4 99 LEU n
+4 100 ILE n
+4 101 ASN n
+4 102 MET n
+4 103 VAL n
+4 104 PHE n
+4 105 GLN n
+4 106 MET n
+4 107 GLY n
+4 108 GLU n
+4 109 THR n
+4 110 GLY n
+4 111 VAL n
+4 112 ALA n
+4 113 GLY n
+4 114 PHE n
+4 115 THR n
+4 116 ASN n
+4 117 SER n
+4 118 LEU n
+4 119 CYS n
+4 120 MET n
+4 121 LEU n
+4 122 GLN n
+4 123 GLN n
+4 124 LYS n
+4 125 ARG n
+4 126 TRP n
+4 127 ASP n
+4 128 GLU n
+4 129 ALA n
+4 130 ALA n
+4 131 VAL n
+4 132 ASN n
+4 133 LEU n
+4 134 ALA n
+4 135 LYS n
+4 136 SER n
+4 137 ARG n
+4 138 TRP n
+4 139 TYR n
+4 140 ASN n
+4 141 GLN n
+4 142 THR n
+4 143 PRO n
+4 144 ASN n
+4 145 ARG n
+4 146 ALA n
+4 147 LYS n
+4 148 ARG n
+4 149 VAL n
+4 150 ILE n
+4 151 THR n
+4 152 THR n
+4 153 PHE n
+4 154 ARG n
+4 155 THR n
+4 156 GLY n
+4 157 THR n
+4 158 TRP n
+4 159 ASP n
+4 160 ALA n
+4 161 TYR n
+4 162 LYS n
+4 163 ASN n
+4 164 LEU n
+5 1 MET n
+5 2 ASN n
+5 3 ILE n
+5 4 PHE n
+5 5 GLU n
+5 6 MET n
+5 7 LEU n
+5 8 ARG n
+5 9 ILE n
+5 10 ASP n
+5 11 GLU n
+5 12 GLY n
+5 13 LEU n
+5 14 ARG n
+5 15 LEU n
+5 16 LYS n
+5 17 ILE n
+5 18 TYR n
+5 19 LYS n
+5 20 ASP n
+5 21 THR n
+5 22 GLU n
+5 23 GLY n
+5 24 TYR n
+5 25 TYR n
+5 26 THR n
+5 27 ILE n
+5 28 GLY n
+5 29 ILE n
+5 30 GLY n
+5 31 HIS n
+5 32 LEU n
+5 33 LEU n
+5 34 THR n
+5 35 LYS n
+5 36 SER n
+5 37 PRO n
+5 38 SER n
+5 39 LEU n
+5 40 ASN n
+5 41 ALA n
+5 42 ALA n
+5 43 LYS n
+5 44 SER n
+5 45 GLU n
+5 46 LEU n
+5 47 ASP n
+5 48 LYS n
+5 49 ALA n
+5 50 ILE n
+5 51 GLY n
+5 52 ARG n
+5 53 ASN n
+5 54 THR n
+5 55 ASN n
+5 56 GLY n
+5 57 VAL n
+5 58 ILE n
+5 59 THR n
+5 60 LYS n
+5 61 ASP n
+5 62 GLU n
+5 63 ALA n
+5 64 GLU n
+5 65 LYS n
+5 66 LEU n
+5 67 PHE n
+5 68 ASN n
+5 69 4AF n
+5 70 ASP n
+5 71 VAL n
+5 72 ASP n
+5 73 ALA n
+5 74 ALA n
+5 75 VAL n
+5 76 ARG n
+5 77 GLY n
+5 78 ILE n
+5 79 LEU n
+5 80 ARG n
+5 81 ASN n
+5 82 ALA n
+5 83 LYS n
+5 84 LEU n
+5 85 LYS n
+5 86 PRO n
+5 87 VAL n
+5 88 TYR n
+5 89 ASP n
+5 90 SER n
+5 91 LEU n
+5 92 ASP n
+5 93 ALA n
+5 94 VAL n
+5 95 ARG n
+5 96 ARG n
+5 97 ALA n
+5 98 ALA n
+5 99 LEU n
+5 100 ILE n
+5 101 ASN n
+5 102 MET n
+5 103 VAL n
+5 104 PHE n
+5 105 GLN n
+5 106 MET n
+5 107 GLY n
+5 108 GLU n
+5 109 THR n
+5 110 GLY n
+5 111 VAL n
+5 112 ALA n
+5 113 GLY n
+5 114 PHE n
+5 115 THR n
+5 116 ASN n
+5 117 SER n
+5 118 LEU n
+5 119 ARG n
+5 120 MET n
+5 121 LEU n
+5 122 GLN n
+5 123 GLN n
+5 124 LYS n
+5 125 ARG n
+5 126 TRP n
+5 127 ASP n
+5 128 GLU n
+5 129 ALA n
+5 130 ALA n
+5 131 VAL n
+5 132 ASN n
+5 133 LEU n
+5 134 ALA n
+5 135 LYS n
+5 136 SER n
+5 137 ARG n
+5 138 TRP n
+5 139 TYR n
+5 140 ASN n
+5 141 GLN n
+5 142 THR n
+5 143 PRO n
+5 144 ASN n
+5 145 ARG n
+5 146 ALA n
+5 147 LYS n
+5 148 ARG n
+5 149 VAL n
+5 150 CYS n
+5 151 THR n
+5 152 THR n
+5 153 PHE n
+5 154 ARG n
+5 155 THR n
+5 156 GLY n
+5 157 THR n
+5 158 TRP n
+5 159 ASP n
+5 160 ALA n
+5 161 TYR n
+5 162 LYS n
+5 163 ASN n
+5 164 LEU n
+6 1 MET n
+6 2 ASN n
+6 3 ILE n
+6 4 PHE n
+6 5 GLU n
+6 6 MET n
+6 7 LEU n
+6 8 ARG n
+6 9 ILE n
+6 10 ASP n
+6 11 GLU n
+6 12 GLY n
+6 13 LEU n
+6 14 ARG n
+6 15 LEU n
+6 16 LYS n
+6 17 ILE n
+6 18 TYR n
+6 19 LYS n
+6 20 ASP n
+6 21 THR n
+6 22 GLU n
+6 23 GLY n
+6 24 TYR n
+6 25 TYR n
+6 26 THR n
+6 27 ILE n
+6 28 GLY n
+6 29 ILE n
+6 30 GLY n
+6 31 HIS n
+6 32 LEU n
+6 33 LEU n
+6 34 THR n
+6 35 LYS n
+6 36 SER n
+6 37 PRO n
+6 38 SER n
+6 39 LEU n
+6 40 ASN n
+6 41 ALA n
+6 42 ALA n
+6 43 LYS n
+6 44 SER n
+6 45 GLU n
+6 46 LEU n
+6 47 ASP n
+6 48 LYS n
+6 49 ALA n
+6 50 ILE n
+6 51 GLY n
+6 52 ARG n
+6 53 ASN n
+6 54 THR n
+6 55 ASN n
+6 56 GLY n
+6 57 VAL n
+6 58 ILE n
+6 59 THR n
+6 60 LYS n
+6 61 ASP n
+6 62 GLU n
+6 63 ALA n
+6 64 GLU n
+6 65 LYS n
+6 66 LEU n
+6 67 PHE n
+6 68 ASN n
+6 69 4AF n
+6 70 ASP n
+6 71 VAL n
+6 72 ASP n
+6 73 ALA n
+6 74 ALA n
+6 75 VAL n
+6 76 ARG n
+6 77 GLY n
+6 78 ILE n
+6 79 LEU n
+6 80 ARG n
+6 81 ASN n
+6 82 ALA n
+6 83 LYS n
+6 84 LEU n
+6 85 LYS n
+6 86 PRO n
+6 87 VAL n
+6 88 TYR n
+6 89 ASP n
+6 90 SER n
+6 91 LEU n
+6 92 ASP n
+6 93 ALA n
+6 94 VAL n
+6 95 ARG n
+6 96 ARG n
+6 97 ALA n
+6 98 ALA n
+6 99 LEU n
+6 100 ILE n
+6 101 ASN n
+6 102 MET n
+6 103 VAL n
+6 104 PHE n
+6 105 GLN n
+6 106 MET n
+6 107 GLY n
+6 108 GLU n
+6 109 THR n
+6 110 GLY n
+6 111 VAL n
+6 112 ALA n
+6 113 GLY n
+6 114 PHE n
+6 115 THR n
+6 116 ASN n
+6 117 SER n
+6 118 LEU n
+6 119 ARG n
+6 120 MET n
+6 121 LEU n
+6 122 GLN n
+6 123 GLN n
+6 124 LYS n
+6 125 ARG n
+6 126 TRP n
+6 127 ASP n
+6 128 GLU n
+6 129 ALA n
+6 130 ALA n
+6 131 VAL n
+6 132 CYS n
+6 133 LEU n
+6 134 ALA n
+6 135 LYS n
+6 136 SER n
+6 137 ARG n
+6 138 TRP n
+6 139 TYR n
+6 140 ASN n
+6 141 GLN n
+6 142 THR n
+6 143 PRO n
+6 144 ASN n
+6 145 ARG n
+6 146 ALA n
+6 147 LYS n
+6 148 ARG n
+6 149 VAL n
+6 150 ILE n
+6 151 THR n
+6 152 THR n
+6 153 PHE n
+6 154 ARG n
+6 155 THR n
+6 156 GLY n
+6 157 THR n
+6 158 TRP n
+6 159 ASP n
+6 160 ALA n
+6 161 TYR n
+6 162 LYS n
+6 163 ASN n
+6 164 LEU n
+7 1 MET n
+7 2 ASN n
+7 3 ILE n
+7 4 PHE n
+7 5 GLU n
+7 6 MET n
+7 7 LEU n
+7 8 ARG n
+7 9 ILE n
+7 10 ASP n
+7 11 GLU n
+7 12 GLY n
+7 13 LEU n
+7 14 ARG n
+7 15 LEU n
+7 16 LYS n
+7 17 ILE n
+7 18 TYR n
+7 19 LYS n
+7 20 ASP n
+7 21 THR n
+7 22 GLU n
+7 23 GLY n
+7 24 TYR n
+7 25 TYR n
+7 26 THR n
+7 27 ILE n
+7 28 GLY n
+7 29 ILE n
+7 30 GLY n
+7 31 HIS n
+7 32 LEU n
+7 33 LEU n
+7 34 THR n
+7 35 LYS n
+7 36 SER n
+7 37 PRO n
+7 38 SER n
+7 39 LEU n
+7 40 ASN n
+7 41 ALA n
+7 42 ALA n
+7 43 LYS n
+7 44 SER n
+7 45 GLU n
+7 46 LEU n
+7 47 ASP n
+7 48 LYS n
+7 49 ALA n
+7 50 ILE n
+7 51 GLY n
+7 52 ARG n
+7 53 ASN n
+7 54 THR n
+7 55 ASN n
+7 56 GLY n
+7 57 VAL n
+7 58 ILE n
+7 59 THR n
+7 60 LYS n
+7 61 ASP n
+7 62 GLU n
+7 63 ALA n
+7 64 GLU n
+7 65 LYS n
+7 66 LEU n
+7 67 PHE n
+7 68 ASN n
+7 69 4AF n
+7 70 ASP n
+7 71 VAL n
+7 72 ASP n
+7 73 ALA n
+7 74 ALA n
+7 75 VAL n
+7 76 ARG n
+7 77 GLY n
+7 78 ILE n
+7 79 LEU n
+7 80 ARG n
+7 81 ASN n
+7 82 ALA n
+7 83 LYS n
+7 84 LEU n
+7 85 LYS n
+7 86 CYS n
+7 87 VAL n
+7 88 TYR n
+7 89 ASP n
+7 90 SER n
+7 91 LEU n
+7 92 ASP n
+7 93 ALA n
+7 94 VAL n
+7 95 ARG n
+7 96 ARG n
+7 97 ALA n
+7 98 ALA n
+7 99 LEU n
+7 100 ILE n
+7 101 ASN n
+7 102 MET n
+7 103 VAL n
+7 104 PHE n
+7 105 GLN n
+7 106 MET n
+7 107 GLY n
+7 108 GLU n
+7 109 THR n
+7 110 GLY n
+7 111 VAL n
+7 112 ALA n
+7 113 GLY n
+7 114 PHE n
+7 115 THR n
+7 116 ASN n
+7 117 SER n
+7 118 LEU n
+7 119 ARG n
+7 120 MET n
+7 121 LEU n
+7 122 GLN n
+7 123 GLN n
+7 124 LYS n
+7 125 ARG n
+7 126 TRP n
+7 127 ASP n
+7 128 GLU n
+7 129 ALA n
+7 130 ALA n
+7 131 VAL n
+7 132 ASN n
+7 133 LEU n
+7 134 ALA n
+7 135 LYS n
+7 136 SER n
+7 137 ARG n
+7 138 TRP n
+7 139 TYR n
+7 140 ASN n
+7 141 GLN n
+7 142 THR n
+7 143 PRO n
+7 144 ASN n
+7 145 ARG n
+7 146 ALA n
+7 147 LYS n
+7 148 ARG n
+7 149 VAL n
+7 150 ILE n
+7 151 THR n
+7 152 THR n
+7 153 PHE n
+7 154 ARG n
+7 155 THR n
+7 156 GLY n
+7 157 THR n
+7 158 TRP n
+7 159 ASP n
+7 160 ALA n
+7 161 TYR n
+7 162 LYS n
+7 163 ASN n
+7 164 LEU n
+8 1 MET n
+8 2 ASN n
+8 3 ILE n
+8 4 PHE n
+8 5 GLU n
+8 6 MET n
+8 7 LEU n
+8 8 ARG n
+8 9 ILE n
+8 10 ASP n
+8 11 GLU n
+8 12 GLY n
+8 13 LEU n
+8 14 ARG n
+8 15 LEU n
+8 16 LYS n
+8 17 ILE n
+8 18 TYR n
+8 19 LYS n
+8 20 ASP n
+8 21 THR n
+8 22 GLU n
+8 23 GLY n
+8 24 TYR n
+8 25 TYR n
+8 26 THR n
+8 27 ILE n
+8 28 GLY n
+8 29 ILE n
+8 30 GLY n
+8 31 HIS n
+8 32 LEU n
+8 33 LEU n
+8 34 THR n
+8 35 LYS n
+8 36 SER n
+8 37 PRO n
+8 38 SER n
+8 39 LEU n
+8 40 ASN n
+8 41 ALA n
+8 42 ALA n
+8 43 LYS n
+8 44 SER n
+8 45 GLU n
+8 46 LEU n
+8 47 ASP n
+8 48 LYS n
+8 49 ALA n
+8 50 ILE n
+8 51 GLY n
+8 52 ARG n
+8 53 ASN n
+8 54 THR n
+8 55 ASN n
+8 56 GLY n
+8 57 VAL n
+8 58 ILE n
+8 59 THR n
+8 60 LYS n
+8 61 ASP n
+8 62 GLU n
+8 63 ALA n
+8 64 GLU n
+8 65 LYS n
+8 66 LEU n
+8 67 PHE n
+8 68 ASN n
+8 69 4AF n
+8 70 ASP n
+8 71 VAL n
+8 72 ASP n
+8 73 ALA n
+8 74 ALA n
+8 75 VAL n
+8 76 ARG n
+8 77 GLY n
+8 78 ILE n
+8 79 LEU n
+8 80 ARG n
+8 81 ASN n
+8 82 ALA n
+8 83 LYS n
+8 84 LEU n
+8 85 LYS n
+8 86 PRO n
+8 87 VAL n
+8 88 TYR n
+8 89 ASP n
+8 90 SER n
+8 91 LEU n
+8 92 ASP n
+8 93 ALA n
+8 94 VAL n
+8 95 ARG n
+8 96 ARG n
+8 97 ALA n
+8 98 ALA n
+8 99 LEU n
+8 100 ILE n
+8 101 ASN n
+8 102 MET n
+8 103 VAL n
+8 104 PHE n
+8 105 GLN n
+8 106 MET n
+8 107 GLY n
+8 108 GLU n
+8 109 THR n
+8 110 GLY n
+8 111 VAL n
+8 112 ALA n
+8 113 GLY n
+8 114 PHE n
+8 115 THR n
+8 116 ASN n
+8 117 SER n
+8 118 LEU n
+8 119 CYS n
+8 120 MET n
+8 121 LEU n
+8 122 GLN n
+8 123 GLN n
+8 124 LYS n
+8 125 ARG n
+8 126 TRP n
+8 127 ASP n
+8 128 GLU n
+8 129 ALA n
+8 130 ALA n
+8 131 VAL n
+8 132 ASN n
+8 133 LEU n
+8 134 ALA n
+8 135 LYS n
+8 136 SER n
+8 137 ARG n
+8 138 TRP n
+8 139 TYR n
+8 140 ASN n
+8 141 GLN n
+8 142 THR n
+8 143 PRO n
+8 144 ASN n
+8 145 ARG n
+8 146 ALA n
+8 147 LYS n
+8 148 ARG n
+8 149 VAL n
+8 150 ILE n
+8 151 THR n
+8 152 THR n
+8 153 PHE n
+8 154 ARG n
+8 155 THR n
+8 156 GLY n
+8 157 THR n
+8 158 TRP n
+8 159 ASP n
+8 160 ALA n
+8 161 TYR n
+8 162 LYS n
+8 163 ASN n
+8 164 LEU n
+
+loop_
+_chem_comp.id
+_chem_comp.type
+_chem_comp.name
+_chem_comp.mon_nstd_flag
+4AF 'L-peptide linking' 4-ACETYL-L-PHENYLALANINE n
+ALA 'L-peptide linking' ALANINE y
+ARG 'L-peptide linking' ARGININE y
+ASN 'L-peptide linking' ASPARAGINE y
+ASP 'L-peptide linking' 'ASPARTIC ACID' y
+CYS 'L-peptide linking' CYSTEINE y
+GLN 'L-peptide linking' GLUTAMINE y
+GLU 'L-peptide linking' 'GLUTAMIC ACID' y
+GLY 'L-peptide linking' GLYCINE y
+HIS 'L-peptide linking' HISTIDINE y
+ILE 'L-peptide linking' ISOLEUCINE y
+LEU 'L-peptide linking' LEUCINE y
+LYS 'L-peptide linking' LYSINE y
+MET 'L-peptide linking' METHIONINE y
+PHE 'L-peptide linking' PHENYLALANINE y
+PRO 'L-peptide linking' PROLINE y
+SER 'L-peptide linking' SERINE y
+THR 'L-peptide linking' THREONINE y
+TRP 'L-peptide linking' TRYPTOPHAN y
+TYR 'L-peptide linking' TYROSINE y
+VAL 'L-peptide linking' VALINE y
+
+loop_
+_flr_entity_assembly.ordinal_id
+_flr_entity_assembly.assembly_id
+_flr_entity_assembly.entity_id
+_flr_entity_assembly.num_copies
+_flr_entity_assembly.entity_description
+1 1 1 1 'T4 lysozyme K60pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)'
+2 2 2 1 'T4 lysozyme K60pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)'
+3 3 3 1 'T4 lysozyme K60pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)'
+4 4 4 1 'T4 lysozyme K60pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)'
+5 5 5 1 'T4 lysozyme Q69pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)'
+6 6 6 1 'T4 lysozyme Q69pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)'
+7 7 7 1 'T4 lysozyme Q69pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)'
+8 8 8 1 'T4 lysozyme Q69pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)'
+
+loop_
+_flr_sample_condition.id
+_flr_sample_condition.details
+1 '0.0 M urea; buffer not recorded'
+
+loop_
+_flr_sample.id
+_flr_sample.entity_assembly_id
+_flr_sample.num_of_probes
+_flr_sample.sample_condition_id
+_flr_sample.sample_description
+_flr_sample.sample_details
+_flr_sample.solvent_phase
+1 1 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/I150C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/I150C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 150 (I150 replaced by cysteine).' liquid
+2 1 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/I150C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF), acceptor Alexa Fluor 647 on cysteine 150 (I150C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/I150C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 150 (I150 replaced by cysteine).' liquid
+3 2 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/N132C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/N132C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 132 (N132 replaced by cysteine).' liquid
+4 2 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/N132C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF), acceptor Alexa Fluor 647 on cysteine 132 (N132C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/N132C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 132 (N132 replaced by cysteine).' liquid
+5 3 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/P86C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/P86C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 86 (P86 replaced by cysteine).' liquid
+6 3 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/P86C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF), acceptor Alexa Fluor 647 on cysteine 86 (P86C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/P86C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 86 (P86 replaced by cysteine).' liquid
+7 4 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/R119C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/R119C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 119 (R119 replaced by cysteine).' liquid
+8 4 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct K60pAcF/R119C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 60 (K60pAcF), acceptor Alexa Fluor 647 on cysteine 119 (R119C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) K60pAcF/R119C. Donor: Alexa Fluor 488 hydroxylamine on position 60 (K60 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 119 (R119 replaced by cysteine).' liquid
+9 5 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/I150C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/I150C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 150 (I150 replaced by cysteine).' liquid
+10 5 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/I150C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF), acceptor Alexa Fluor 647 on cysteine 150 (I150C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/I150C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 150 (I150 replaced by cysteine).' liquid
+11 6 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/N132C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/N132C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 132 (N132 replaced by cysteine).' liquid
+12 6 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/N132C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF), acceptor Alexa Fluor 647 on cysteine 132 (N132C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/N132C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 132 (N132 replaced by cysteine).' liquid
+13 7 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/P86C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/P86C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 86 (P86 replaced by cysteine).' liquid
+14 7 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/P86C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF), acceptor Alexa Fluor 647 on cysteine 86 (P86C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/P86C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 86 (P86 replaced by cysteine).' liquid
+15 8 1 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/R119C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF); donor-only (D0) reference sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/R119C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 119 (R119 replaced by cysteine).' liquid
+16 8 2 1 'T4 lysozyme (cysteine-free pseudo-wild type C54T/C97A) construct Q69pAcF/R119C: donor Alexa Fluor 488 on p-acetyl-L-phenylalanine 69 (Q69pAcF), acceptor Alexa Fluor 647 on cysteine 119 (R119C); donor-acceptor (DA) sample, 0.0 M urea' 'T4L (C54T/C97A) Q69pAcF/R119C. Donor: Alexa Fluor 488 hydroxylamine on position 69 (Q69 replaced by p-acetyl-L-phenylalanine, amber suppression). Acceptor: Alexa Fluor 647 C2-maleimide on cysteine 119 (R119 replaced by cysteine).' liquid
+
+loop_
+_flr_probe_list.probe_id
+_flr_probe_list.chromophore_name
+_flr_probe_list.reactive_probe_flag
+_flr_probe_list.reactive_probe_name
+_flr_probe_list.probe_origin
+_flr_probe_list.probe_link_type
+1 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+2 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+3 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+4 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+5 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+6 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+7 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+8 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+9 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+10 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+11 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+12 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+13 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+14 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+15 'Alexa Fluor 488' yes 'Alexa Fluor 488 hydroxylamine' extrinsic covalent
+16 'Alexa Fluor 647' yes 'Alexa Fluor 647 C2-maleimide' extrinsic covalent
+
+loop_
+_flr_poly_probe_position.id
+_flr_poly_probe_position.entity_id
+_flr_poly_probe_position.entity_description
+_flr_poly_probe_position.seq_id
+_flr_poly_probe_position.comp_id
+_flr_poly_probe_position.mutation_flag
+_flr_poly_probe_position.modification_flag
+1 1 'T4 lysozyme K60pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)' 60 4AF yes yes
+2 1 'T4 lysozyme K60pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)' 150 CYS yes yes
+3 2 'T4 lysozyme K60pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)' 60 4AF yes yes
+4 2 'T4 lysozyme K60pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)' 132 CYS yes yes
+5 3 'T4 lysozyme K60pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)' 60 4AF yes yes
+6 3 'T4 lysozyme K60pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)' 86 CYS yes yes
+7 4 'T4 lysozyme K60pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)' 60 4AF yes yes
+8 4 'T4 lysozyme K60pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)' 119 CYS yes yes
+9 5 'T4 lysozyme Q69pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)' 69 4AF yes yes
+10 5 'T4 lysozyme Q69pAcF/I150C (cysteine-free pseudo-wild type C54T/C97A)' 150 CYS yes yes
+11 6 'T4 lysozyme Q69pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)' 69 4AF yes yes
+12 6 'T4 lysozyme Q69pAcF/N132C (cysteine-free pseudo-wild type C54T/C97A)' 132 CYS yes yes
+13 7 'T4 lysozyme Q69pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)' 69 4AF yes yes
+14 7 'T4 lysozyme Q69pAcF/P86C (cysteine-free pseudo-wild type C54T/C97A)' 86 CYS yes yes
+15 8 'T4 lysozyme Q69pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)' 69 4AF yes yes
+16 8 'T4 lysozyme Q69pAcF/R119C (cysteine-free pseudo-wild type C54T/C97A)' 119 CYS yes yes
+
+loop_
+_flr_sample_probe_details.sample_probe_id
+_flr_sample_probe_details.sample_id
+_flr_sample_probe_details.probe_id
+_flr_sample_probe_details.poly_probe_position_id
+_flr_sample_probe_details.fluorophore_type
+_flr_sample_probe_details.description
+1 1 1 1 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+2 2 1 1 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+3 2 2 2 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 150 (thioether); labeling residue introduced by mutation I150C (site-directed mutagenesis introducing the cysteine)'
+4 3 3 3 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+5 4 3 3 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+6 4 4 4 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 132 (thioether); labeling residue introduced by mutation N132C (site-directed mutagenesis introducing the cysteine)'
+7 5 5 5 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+8 6 5 5 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+9 6 6 6 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 86 (thioether); labeling residue introduced by mutation P86C (site-directed mutagenesis introducing the cysteine)'
+10 7 7 7 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+11 8 7 7 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 60 (oxime); labeling residue introduced by mutation K60pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+12 8 8 8 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 119 (thioether); labeling residue introduced by mutation R119C (site-directed mutagenesis introducing the cysteine)'
+13 9 9 9 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+14 10 9 9 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+15 10 10 10 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 150 (thioether); labeling residue introduced by mutation I150C (site-directed mutagenesis introducing the cysteine)'
+16 11 11 11 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+17 12 11 11 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+18 12 12 12 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 132 (thioether); labeling residue introduced by mutation N132C (site-directed mutagenesis introducing the cysteine)'
+19 13 13 13 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+20 14 13 13 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+21 14 14 14 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 86 (thioether); labeling residue introduced by mutation P86C (site-directed mutagenesis introducing the cysteine)'
+22 15 15 15 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+23 16 15 15 donor 'Alexa Fluor 488 hydroxylamine conjugated to the keto group of 4-acetyl-L-phenylalanine 69 (oxime); labeling residue introduced by mutation Q69pAcF (genetic code expansion (amber stop codon suppression) introducing the non-natural amino acid)'
+24 16 16 16 acceptor 'Alexa Fluor 647 C2-maleimide conjugated to cysteine 119 (thioether); labeling residue introduced by mutation R119C (site-directed mutagenesis introducing the cysteine)'
+
+loop_
+_flr_exp_condition.id
+_flr_exp_condition.details
+1 '0.0 M urea; buffer not recorded'
+
+loop_
+_flr_instrument.id
+_flr_instrument.details
+1 "Ensemble time-correlated single-photon counting (eTCSPC), cuvette, on the lab's TCSPC setup (old setup). The instrument details of this day are not recorded. Data: the instrument's decay exports as text (.txt; header with Item name, Real time, Live time, Comment, then Chan/Data lines, 4096 channels); detector, laser power, repetition rate and channel width are not recorded."
+
+loop_
+_flr_inst_setting.id
+_flr_inst_setting.details
+1 'Acquisition settings of 2012-11-13; the exported decays carry acquisition headers (item name, excitation/detection, real/live time).'
+2 'Acquisition settings of 2012-11-14; the exported decays carry acquisition headers (item name, excitation/detection, real/live time).'
+
+loop_
+_flr_experiment.ordinal_id
+_flr_experiment.id
+_flr_experiment.instrument_id
+_flr_experiment.inst_setting_id
+_flr_experiment.exp_condition_id
+_flr_experiment.sample_id
+_flr_experiment.details
+1 1 1 1 1 1 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-I150C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+2 2 1 1 1 2 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-I150C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+3 3 1 1 1 3 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-N132C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+4 4 1 1 1 4 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-N132C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+5 5 1 1 1 5 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-P86C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+6 6 1 1 1 6 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-P86C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+7 7 1 1 1 7 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-R119C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+8 8 1 1 1 8 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-13, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH. Record folder: measurements/2012-11-13_K60-R119C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+9 9 1 2 1 9 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-I150C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+10 10 1 2 1 10 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-I150C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+11 11 1 2 1 11 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-N132C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+12 12 1 2 1 12 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-N132C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+13 13 1 2 1 13 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-P86C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+14 14 1 2 1 14 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-P86C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+15 15 1 2 1 15 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, D0. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-R119C_D0_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+16 16 1 2 1 16 'Ensemble TCSPC fluorescence decay measurement (exported decays), 2012-11-14, 0.0 M urea; buffer not recorded, DA. Original location: peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH. Record folder: measurements/2012-11-14_Q69-R119C_DA_0.0M_etcspc (1 files). Calibrations: calibrations/2012-11-13_TCSPC-12-4/ (same setup and date).'
+
+loop_
+_mmfdb_setup.setup_id
+_mmfdb_setup.name
+tcspc-2012-11-13 'eTCSPC cuvette TCSPC, decay exports as text (TCSPC)'
+
+loop_
+_mmfdb_setup_detector_channel.id
+_mmfdb_setup_detector_channel.setup_id
+_mmfdb_setup_detector_channel.name
+_mmfdb_setup_detector_channel.channels
+1 tcspc-2012-11-13 'emission polarization decays' 'one decay export each for the recorded emission polarization/channel (VM magic angle, VV parallel, VH perpendicular, or a single decay per sample where the polarization is not stated)'
+
+loop_
+_ihm_external_reference_info.reference_id
+_ihm_external_reference_info.reference_provider
+_ihm_external_reference_info.reference_type
+_ihm_external_reference_info.reference
+_ihm_external_reference_info.refers_to
+_ihm_external_reference_info.details
+1 Zenodo 'Supplementary Files' t4l-raw-2012-11-13_tcspc-12-4.zip Archive 'The deposited archive; every path below is relative to its top folder.'
+
+loop_
+_ihm_external_files.id
+_ihm_external_files.reference_id
+_ihm_external_files.file_path
+_ihm_external_files.content_type
+_ihm_external_files.details
+_ihm_external_files.file_size_bytes
+1 1 calibrations/2012-11-13_TCSPC-12-4/irf 'Input data or restraints' "calibration folder (2 raw files): prompt / instrument response of the day; scatterer not stated: 'Prompt.txt' ('Item name: Prompt', with header) and 'prompt_new.dat' (header-less pair table); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 110752
+2 1 calibrations/2012-11-13_TCSPC-12-4/lintable 'Input data or restraints' "calibration folder (2 raw files): white light of the day: 'white lamp.txt' (white-lamp decay histogram with header) and 'lintable(whitelight).txt' (header-less linearization table); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 124727
+3 1 measurements/2012-11-13_K60-I150C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/I150C donor-only decay (D0), 0.0 M urea; original file 'K60 I150C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 40365
+4 1 measurements/2012-11-13_K60-I150C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/I150C DA decay (donor+acceptor), 0.0 M urea; original file 'K60 I150C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 39178
+5 1 measurements/2012-11-13_K60-N132C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/N132C donor-only decay (D0), 0.0 M urea; original file 'K60 N132C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 40379
+6 1 measurements/2012-11-13_K60-N132C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/N132C DA decay (donor+acceptor), 0.0 M urea; original file 'K60 N132C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 39073
+7 1 measurements/2012-11-13_K60-P86C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/P86C donor-only decay (D0), 0.0 M urea; original file 'K60 P86C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 40492
+8 1 measurements/2012-11-13_K60-P86C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/P86C DA decay (donor+acceptor), 0.0 M urea; original file 'K60 P86C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 39652
+9 1 measurements/2012-11-13_K60-R119C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/R119C donor-only decay (D0), 0.0 M urea; original file 'K60 R119C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 40305
+10 1 measurements/2012-11-13_K60-R119C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): K60pAcF/R119C DA decay (donor+acceptor), 0.0 M urea; original file 'K60 R119C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/13_T4L_HS_KH" 39510
+11 1 measurements/2012-11-14_Q69-I150C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/I150C donor-only decay (D0), 0.0 M urea; original file 'Q69 I150C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 40408
+12 1 measurements/2012-11-14_Q69-I150C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/I150C DA decay (donor+acceptor), 0.0 M urea; original file 'Q69 I150C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 39642
+13 1 measurements/2012-11-14_Q69-N132C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/N132C donor-only decay (D0), 0.0 M urea; original file 'Q69 N132C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 40242
+14 1 measurements/2012-11-14_Q69-N132C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/N132C DA decay (donor+acceptor), 0.0 M urea; original file 'Q69 N132C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 39261
+15 1 measurements/2012-11-14_Q69-P86C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/P86C donor-only decay (D0), 0.0 M urea; original file 'Q69 P86C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 40372
+16 1 measurements/2012-11-14_Q69-P86C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/P86C DA decay (donor+acceptor), 0.0 M urea; original file 'Q69 P86C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 39802
+17 1 measurements/2012-11-14_Q69-R119C_D0_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/R119C donor-only decay (D0), 0.0 M urea; original file 'Q69 R119C Donly.txt'. D0 = donor-only reference for the corresponding DA measurements (owner rule 2026-10-21: D0 is the reference for DA in eTCSPC and smFRET); original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 40343
+18 1 measurements/2012-11-14_Q69-R119C_DA_0.0M_etcspc 'Input data or restraints' "measurement folder (1 raw files): Q69pAcF/R119C DA decay (donor+acceptor), 0.0 M urea; original file 'Q69 R119C DA.txt'; original peulen.xyz:/mnt/user/Science/Measurements/TCSPC/TCSPC-12-4/November/14_T4L_HS_KH" 39416
+
+loop_
+_mmfdb_artifact.artifact_id
+_mmfdb_artifact.artifact_kind
+_mmfdb_artifact.data_format
+_mmfdb_artifact.storage_mode
+_mmfdb_artifact.file_path
+_mmfdb_artifact.size_bytes
+_mmfdb_artifact.license
+_mmfdb_artifact.checksum
+_mmfdb_artifact.checksum_algorithm
+t4l-raw-2012-11-13_tcspc-12-4:calibrations/2012-11-13_TCSPC-12-4/irf calibration_data text local_directory calibrations/2012-11-13_TCSPC-12-4/irf 110752 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:calibrations/2012-11-13_TCSPC-12-4/lintable calibration_data text local_directory calibrations/2012-11-13_TCSPC-12-4/lintable 124727 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-I150C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-I150C_D0_0.0M_etcspc 40365 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-I150C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-I150C_DA_0.0M_etcspc 39178 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-N132C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-N132C_D0_0.0M_etcspc 40379 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-N132C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-N132C_DA_0.0M_etcspc 39073 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-P86C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-P86C_D0_0.0M_etcspc 40492 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-P86C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-P86C_DA_0.0M_etcspc 39652 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-R119C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-R119C_D0_0.0M_etcspc 40305 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-13_K60-R119C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-13_K60-R119C_DA_0.0M_etcspc 39510 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-I150C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-I150C_D0_0.0M_etcspc 40408 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-I150C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-I150C_DA_0.0M_etcspc 39642 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-N132C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-N132C_D0_0.0M_etcspc 40242 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-N132C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-N132C_DA_0.0M_etcspc 39261 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-P86C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-P86C_D0_0.0M_etcspc 40372 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-P86C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-P86C_DA_0.0M_etcspc 39802 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-R119C_D0_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-R119C_D0_0.0M_etcspc 40343 CC-BY-4.0 ? ?
+t4l-raw-2012-11-13_tcspc-12-4:measurements/2012-11-14_Q69-R119C_DA_0.0M_etcspc raw_measurement text local_directory measurements/2012-11-14_Q69-R119C_DA_0.0M_etcspc 39416 CC-BY-4.0 ? ?
+
+loop_
+_mmfdb_file_dependency.id
+_mmfdb_file_dependency.file_id
+_mmfdb_file_dependency.depends_on_file_id
+_mmfdb_file_dependency.dependency_type
+_mmfdb_file_dependency.details
+1 3 1 instrument_calibration 'measurements/2012-11-13_K60-I150C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+2 3 2 instrument_calibration 'measurements/2012-11-13_K60-I150C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+3 4 1 instrument_calibration 'measurements/2012-11-13_K60-I150C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+4 4 2 instrument_calibration 'measurements/2012-11-13_K60-I150C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+5 4 3 donor_only_D0_reference 'measurements/2012-11-13_K60-I150C_DA_0.0M_etcspc (DA) references measurements/2012-11-13_K60-I150C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
+6 5 1 instrument_calibration 'measurements/2012-11-13_K60-N132C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+7 5 2 instrument_calibration 'measurements/2012-11-13_K60-N132C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+8 6 1 instrument_calibration 'measurements/2012-11-13_K60-N132C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+9 6 2 instrument_calibration 'measurements/2012-11-13_K60-N132C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+10 6 5 donor_only_D0_reference 'measurements/2012-11-13_K60-N132C_DA_0.0M_etcspc (DA) references measurements/2012-11-13_K60-N132C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
+11 7 1 instrument_calibration 'measurements/2012-11-13_K60-P86C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+12 7 2 instrument_calibration 'measurements/2012-11-13_K60-P86C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+13 8 1 instrument_calibration 'measurements/2012-11-13_K60-P86C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+14 8 2 instrument_calibration 'measurements/2012-11-13_K60-P86C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+15 8 7 donor_only_D0_reference 'measurements/2012-11-13_K60-P86C_DA_0.0M_etcspc (DA) references measurements/2012-11-13_K60-P86C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
+16 9 1 instrument_calibration 'measurements/2012-11-13_K60-R119C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+17 9 2 instrument_calibration 'measurements/2012-11-13_K60-R119C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+18 10 1 instrument_calibration 'measurements/2012-11-13_K60-R119C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+19 10 2 instrument_calibration 'measurements/2012-11-13_K60-R119C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+20 10 9 donor_only_D0_reference 'measurements/2012-11-13_K60-R119C_DA_0.0M_etcspc (DA) references measurements/2012-11-13_K60-R119C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
+21 11 1 instrument_calibration 'measurements/2012-11-14_Q69-I150C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+22 11 2 instrument_calibration 'measurements/2012-11-14_Q69-I150C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+23 12 1 instrument_calibration 'measurements/2012-11-14_Q69-I150C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+24 12 2 instrument_calibration 'measurements/2012-11-14_Q69-I150C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+25 12 11 donor_only_D0_reference 'measurements/2012-11-14_Q69-I150C_DA_0.0M_etcspc (DA) references measurements/2012-11-14_Q69-I150C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
+26 13 1 instrument_calibration 'measurements/2012-11-14_Q69-N132C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+27 13 2 instrument_calibration 'measurements/2012-11-14_Q69-N132C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+28 14 1 instrument_calibration 'measurements/2012-11-14_Q69-N132C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+29 14 2 instrument_calibration 'measurements/2012-11-14_Q69-N132C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+30 14 13 donor_only_D0_reference 'measurements/2012-11-14_Q69-N132C_DA_0.0M_etcspc (DA) references measurements/2012-11-14_Q69-N132C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
+31 15 1 instrument_calibration 'measurements/2012-11-14_Q69-P86C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+32 15 2 instrument_calibration 'measurements/2012-11-14_Q69-P86C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+33 16 1 instrument_calibration 'measurements/2012-11-14_Q69-P86C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+34 16 2 instrument_calibration 'measurements/2012-11-14_Q69-P86C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+35 16 15 donor_only_D0_reference 'measurements/2012-11-14_Q69-P86C_DA_0.0M_etcspc (DA) references measurements/2012-11-14_Q69-P86C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
+36 17 1 instrument_calibration 'measurements/2012-11-14_Q69-R119C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+37 17 2 instrument_calibration 'measurements/2012-11-14_Q69-R119C_D0_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+38 18 1 instrument_calibration 'measurements/2012-11-14_Q69-R119C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/irf'
+39 18 2 instrument_calibration 'measurements/2012-11-14_Q69-R119C_DA_0.0M_etcspc uses calibrations/2012-11-13_TCSPC-12-4/lintable'
+40 18 17 donor_only_D0_reference 'measurements/2012-11-14_Q69-R119C_DA_0.0M_etcspc (DA) references measurements/2012-11-14_Q69-R119C_D0_0.0M_etcspc (D0; D0 is the reference for DA, owner rule 2026-10-21)'
