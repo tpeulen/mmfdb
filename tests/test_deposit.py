@@ -215,16 +215,18 @@ def test_the_token_comes_from_the_keychain_before_the_environment(monkeypatch):
                         lambda h, p, u: vault.get((h, u)))
     monkeypatch.setattr(credentials._store, "delete_session_token",
                         lambda h, p, u: vault.pop((h, u), None) is not None)
-    monkeypatch.setenv("ZENODO_TOKEN", "from-env")
+    monkeypatch.setenv("ZENODO_SANDBOX_TOKEN", "from-env")
     base = "https://sandbox.zenodo.org/api"
     assert credentials.load_token(base) == ("from-env", "environment")
     assert credentials.store_token(base, " stored \n")
     assert credentials.load_token(base) == ("stored", "keychain")
-    # one token per host: production does not see the sandbox token
+    # one token per host: production reads ZENODO_TOKEN, not the sandbox variable
+    monkeypatch.setenv("ZENODO_TOKEN", "from-env")
     assert credentials.load_token("https://zenodo.org/api") == ("from-env", "environment")
     assert ZenodoClient(base=base, session=FakeZenodo()).token == "stored"
     credentials.delete_token(base)
-    monkeypatch.delenv("ZENODO_TOKEN")
+    monkeypatch.delenv("ZENODO_TOKEN", raising=False)
+    monkeypatch.delenv("ZENODO_SANDBOX_TOKEN", raising=False)
     with pytest.raises(RuntimeError, match="no Zenodo token"):
         ZenodoClient(base=base, session=FakeZenodo())
 
@@ -247,12 +249,13 @@ def test_showing_the_token_source_never_reads_the_os_store(monkeypatch):
     monkeypatch.setattr(credentials._store, "delete_session_token",
                         lambda h, p, u: vault.pop((h, u), None) is not None or True)
     monkeypatch.delenv("ZENODO_TOKEN", raising=False)
+    monkeypatch.delenv("ZENODO_SANDBOX_TOKEN", raising=False)
     base = "https://sandbox.zenodo.org/api"
     vault[("zenodo-sandbox.zenodo.org", "deposit")] = "kept"
     for _ in range(100):
         assert credentials.known_token(base) == ("", credentials.UNCHECKED)
     assert reads == []
-    monkeypatch.setenv("ZENODO_TOKEN", "from-env")
+    monkeypatch.setenv("ZENODO_SANDBOX_TOKEN", "from-env")
     assert credentials.known_token(base) == ("from-env", "environment")
     assert reads == []
     # the first real need reads the store once; afterwards the answer is known
@@ -261,7 +264,8 @@ def test_showing_the_token_source_never_reads_the_os_store(monkeypatch):
     assert len(reads) == 1
     credentials.delete_token(base)
     assert credentials.known_token(base) == ("from-env", "environment")
-    monkeypatch.delenv("ZENODO_TOKEN")
+    monkeypatch.delenv("ZENODO_TOKEN", raising=False)
+    monkeypatch.delenv("ZENODO_SANDBOX_TOKEN", raising=False)
     assert credentials.known_token(base) == ("", "")
     credentials.store_token(base, "new")
     assert credentials.known_token(base) == ("new", "keychain")
@@ -429,8 +433,11 @@ def test_an_upload_updates_the_draft_and_is_tracked(record: Path, tmp_path: Path
     rec = _change(rec, record, tmp_path, b"# demo, corrected\n")
     assert upload_kind(rec) == "update"
     upload(rec, client)
-    assert list(fake.files) == ["t4l-demo.zip"]
+    assert sorted(fake.files) == ["README.md", "metadata.cif", "t4l-demo.zip"]
     assert hashlib.md5(fake.files["t4l-demo.zip"]).hexdigest() == rec.package["md5"]
+    sc = {x["name"]: x["md5"] for x in rec.package["sidecars"]}
+    assert sc["README.md"] == hashlib.md5(fake.files["README.md"]).hexdigest()
+    assert sc["metadata.cif"] == hashlib.md5(fake.files["metadata.cif"]).hexdigest()
     assert [(u["kind"], u["deposition_id"], u["verified"]) for u in rec.remote["uploads"]] == [
         ("new", 7, True), ("update", 7, True)]
     assert rec.remote["uploads"][-1]["md5"] == rec.package["md5"]

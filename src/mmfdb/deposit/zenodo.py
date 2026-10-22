@@ -137,15 +137,27 @@ def refresh_remote(rec: DepositRecord, client: ZenodoClient) -> dict:
 
 def compare(rec: DepositRecord) -> list[str]:
     """Differences between the package and the remote draft (empty = identical)."""
-    pkg, files = rec.package, {f["name"]: f for f in rec.remote.get("files", [])}
+    files = {f["name"]: f for f in rec.remote.get("files", [])}
     if not rec.remote.get("deposition_id"):
         return ["not uploaded"]
-    name = Path(pkg.get("path", "")).name
-    out = [f"remote has an extra file {n}" for n in files if n != name]
-    if name not in files:
-        out.append(f"remote lacks {name}")
-    elif files[name]["md5"] != pkg.get("md5"):
-        out.append(f"{name}: remote md5 {files[name]['md5']} != local {pkg.get('md5')}")
+    expected = expected_files(rec)
+    out = [f"remote has an extra file {n}" for n in files if n not in expected]
+    for name, md5 in expected.items():
+        if name not in files:
+            out.append(f"remote lacks {name}")
+        elif files[name]["md5"] != md5:
+            out.append(f"{name}: remote md5 {files[name]['md5']} != local {md5}")
+    return out
+
+
+def expected_files(rec: DepositRecord) -> dict[str, str]:
+    """Every file the draft must hold: the package zip plus its sidecars
+    (README.md, metadata.cif) that are readable without downloading the zip."""
+    out = {}
+    if rec.package.get("path"):
+        out[Path(rec.package["path"]).name] = rec.package["md5"]
+    for sc in rec.package.get("sidecars", []):
+        out[sc["name"]] = sc["md5"]
     return out
 
 
@@ -288,20 +300,25 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
     dep_id = dep["id"]
     rec.remote["deposition_id"] = dep_id
     zp = Path(rec.package["path"])
-    present = False
+    expected = expected_files(rec)
+    uploads = [zp] + [rec.folder / sc["name"] for sc in rec.package.get("sidecars", [])]
     for f in client.files(dep_id):
-        if f["name"] == zp.name and f["md5"] == rec.package["md5"]:
-            present = True  # a metadata-only update: the package is there already
-        else:
-            client.delete_file(dep_id, f["id"])
-    if not present:
-        client.put_file(dep["links"]["bucket"], zp)
+        if expected.get(f["name"]) == f["md5"]:
+            continue  # already there, content-identical
+        client.delete_file(dep_id, f["id"])
+    remote_names = {f["name"] for f in client.files(dep_id)}
+    sent = []
+    for path in uploads:
+        if path.name not in remote_names:
+            client.put_file(dep["links"]["bucket"], path)
+            sent.append(path.name)
     refresh_remote(rec, client)
     diff = compare(rec)
     rec.remote.setdefault("uploads", []).append({
         "at": _now(), "kind": kind, "deposition_id": dep_id, "name": zp.name,
         "bytes": rec.package.get("bytes", zp.stat().st_size), "md5": rec.package["md5"],
-        "metadata_digest": metadata_digest(rec), "package_sent": not present,
+        "metadata_digest": metadata_digest(rec), "package_sent": zp.name in sent,
+        "sent": sent,
         "verified": not diff})
     rec._note("upload", deposition=dep_id, kind=kind, md5=rec.package["md5"], differences=diff)
     if diff:

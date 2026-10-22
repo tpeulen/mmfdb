@@ -8,6 +8,9 @@ from pathlib import Path
 
 from .record import DepositRecord, _now, content_files, items_digest
 
+# uploaded next to the zip so the record is readable without downloading it
+SIDECAR_FILES = ("README.md", "metadata.cif")
+
 
 def build_package(rec: DepositRecord, out_dir: str | Path) -> Path:
     """Write ``<out_dir>/<record>.zip`` (stored, one top folder) and record it.
@@ -37,8 +40,15 @@ def build_package(rec: DepositRecord, out_dir: str | Path) -> Path:
         for block in iter(lambda: f.read(1 << 20), b""):
             md5.update(block)
             sha.update(block)
+    sidecars = []
+    for name in SIDECAR_FILES:
+        sc = rec.folder / name
+        if sc.is_file():
+            m = hashlib.md5(sc.read_bytes()).hexdigest()
+            sidecars.append({"name": name, "bytes": sc.stat().st_size, "md5": m})
     rec.package = {"path": str(target), "bytes": target.stat().st_size, "files": len(files),
                    "md5": md5.hexdigest(), "sha256": sha.hexdigest(),
-                   "items_digest": items_digest(rec), "built_at": _now()}
+                   "items_digest": items_digest(rec), "built_at": _now(),
+                   "sidecars": sidecars}
     rec._note("package", path=str(target), md5=rec.package["md5"])
     return target
