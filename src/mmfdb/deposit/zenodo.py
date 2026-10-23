@@ -193,8 +193,9 @@ def compare(rec: DepositRecord, host: str = PRODUCTION_HOST) -> list[str]:
 
 
 def expected_files(rec: DepositRecord) -> dict[str, str]:
-    """Every file the draft must hold: the package zip plus its sidecars
-    (README.md, metadata.cif) that are readable without downloading the zip."""
+    """Every file the draft must hold: the package zip plus its sidecars --
+    the readable metadata; in the metadata-separate mode also the provenance
+    (origins.json) and the checksum manifest."""
     out = {}
     if rec.package.get("path"):
         out[Path(rec.package["path"]).name] = rec.package["md5"]
@@ -482,9 +483,10 @@ def upload_metadata(rec: DepositRecord, client: ZenodoClient) -> dict:
 
     The metadata-only counterpart of :func:`upload` for a record whose package
     was built with ``separate_metadata``: it pushes the reviewed Zenodo
-    metadata and the sidecars whose content changed (README.md,
-    metadata.cif), and leaves the archive on the draft exactly as it is --
-    verified afterwards by its MD5. Refused (:class:`GateError`)
+    metadata and the sidecars whose content changed (README.md, metadata.cif
+    -- and, when the regeneration rewrote them, origins.json and
+    manifest_sha256.csv), and leaves the archive on the draft exactly as it
+    is -- verified afterwards by its MD5. Refused (:class:`GateError`)
 
     * while :func:`~mmfdb.deposit.record.blockers` is not empty: the edited
       metadata must be reviewed again first, like before any upload;

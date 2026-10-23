@@ -20,6 +20,7 @@ from mmfdb.deposit import (
     blockers,
     build_package,
     compare,
+    items_digest,
     publish,
     scan,
     upload,
@@ -886,10 +887,12 @@ def _separate(rec: DepositRecord, tmp_path: Path) -> Path:
     return build_package(rec, tmp_path / "zips", separate_metadata=True)
 
 
-def test_a_metadata_separate_package_excludes_the_editable_metadata(record: Path, tmp_path: Path):
-    """The opt-in mode keeps the raw archive immutable: README.md and
-    metadata.cif ride beside it as sidecars; provenance (origins.json) and the
-    checksum manifest stay IN the archive, so the record stays self-describing."""
+def test_a_metadata_separate_package_excludes_every_metadata_file(record: Path, tmp_path: Path):
+    """The opt-in mode keeps the raw archive immutable: README.md,
+    metadata.cif, origins.json and manifest_sha256.csv ALL ride beside it as
+    sidecars. The manifest hashes the editable files, so a regeneration
+    rewrites it -- inside the archive that would re-send the raw data on every
+    metadata correction; beside it, the archive's bytes never move."""
     import zipfile
 
     (record / "origins.json").write_text('{"original_locations": {}}')
@@ -900,14 +903,15 @@ def test_a_metadata_separate_package_excludes_the_editable_metadata(record: Path
     assert rec.package["mode"] == "metadata-separate"
     names = [n.split("/", 1)[1] for n in zipfile.ZipFile(zp).namelist()]
     assert any(n.startswith("measurements/") for n in names)
-    assert "origins.json" in names and "manifest_sha256.csv" in names  # provenance/manifest stay recoverable
-    assert "README.md" not in names and "metadata.cif" not in names
-    sc = {s["name"] for s in rec.package["sidecars"]}
-    assert sc == {"README.md", "metadata.cif"}
+    for name in ("README.md", "metadata.cif", "origins.json", "manifest_sha256.csv"):
+        assert name not in names  # every metadata file is a sidecar
+    assert {s["name"] for s in rec.package["sidecars"]} == {
+        "README.md", "metadata.cif", "origins.json", "manifest_sha256.csv"}
+    assert len(rec.package["sidecars"]) == 4
     # the default build is unchanged: everything in one archive
     zp = build_package(rec, tmp_path / "zips2")
     names = [n.split("/", 1)[1] for n in zipfile.ZipFile(zp).namelist()]
-    assert "README.md" in names and "metadata.cif" in names
+    assert "README.md" in names and "origins.json" in names
     assert rec.package["mode"] == "bundled"
 
 
@@ -929,6 +933,71 @@ def test_editing_a_metadata_file_does_not_void_a_separate_package(record: Path, 
     assert zp.read_bytes() == raw and rec.package["md5"] == md5
 
 
+def test_regenerating_provenance_does_not_void_a_separate_package(
+        record: Path, tmp_path: Path):
+    """A metadata-only regeneration the way a builder writes it: the README
+    edit changes the manifest (it hashes the README) and origins.json is
+    rewritten -- every metadata item is pending again, the archive is not."""
+    import hashlib
+
+    (record / "origins.json").write_text('{"original_locations": {"a": {}}}')
+    manifest = record / "manifest_sha256.csv"
+    manifest.write_text("x" * 32 + "  ./README.md\n")
+    rec = scan(record)
+    _approve_all(rec)
+    zp = _separate(rec, tmp_path)
+    raw, md5 = zp.read_bytes(), rec.package["md5"]
+    rec.save()
+    (record / "README.md").write_text("# corrected\\n")
+    (record / "origins.json").write_text('{"original_locations": {"a": {}, "b": {}}}')
+    manifest.write_text("y" * 32 + "  ./README.md\n")  # e.g. regenerated
+    rec = scan(record)
+    for name in ("README.md", "origins.json", "manifest_sha256.csv"):
+        assert rec.item(name).status == "pending"
+        rec.approve(name, by="tester")
+    assert blockers(rec) == []  # provenance is sidecar content, not archive content
+    assert zp.read_bytes() == raw and rec.package["md5"] == md5
+    assert hashlib.sha256(raw).hexdigest() == rec.package["sha256"]
+
+
+def test_the_external_manifest_is_deterministic_and_verified(record: Path, tmp_path: Path):
+    """The sidecar manifest describes the complete record: one sorted
+    ``sha256  ./path`` line per content file (itself excepted), so the same
+    record content rebuilds it byte-identically and every line checks against
+    the folder."""
+    from mmfdb.deposit import refresh_sidecars
+    from mmfdb.deposit.record import content_files, file_digest
+
+    def write_manifest(rec_dir: Path) -> None:
+        files = [p for p in content_files(rec_dir) if p.name != "manifest_sha256.csv"]
+        (rec_dir / "manifest_sha256.csv").write_text(
+            "".join(f"{file_digest(p)}  ./{p.relative_to(rec_dir).as_posix()}\n"
+                    for p in files))
+
+    write_manifest(record)
+    rec = scan(record)
+    _approve_all(rec)
+    _separate(rec, tmp_path)
+    first = (record / "manifest_sha256.csv").read_bytes()
+    write_manifest(record)
+    assert (record / "manifest_sha256.csv").read_bytes() == first  # deterministic
+    lines = {}
+    for line in first.decode().splitlines():
+        digest, rel = line.strip().split("  ", 1)
+        lines[rel] = digest
+    for p in content_files(record):
+        if p.name == "manifest_sha256.csv":
+            assert f"./{p.relative_to(record).as_posix()}" not in lines
+            continue
+        assert lines[f"./{p.relative_to(record).as_posix()}"] == file_digest(p)
+    assert len(lines) == len(content_files(record)) - 1
+    # a scan keeps the sidecars' staged md5s in step with an edited manifest
+    write_manifest(record)  # unchanged content -> same bytes, same md5
+    sc = {s["name"]: s["md5"] for s in refresh_sidecars(rec, tmp_path / "zips",
+                                                        separate=True)}
+    assert sc["manifest_sha256.csv"] == hashlib.md5(first).hexdigest()
+
+
 def test_editing_raw_content_still_forces_a_rebuild(record: Path, tmp_path: Path):
     rec = scan(record)
     _approve_all(rec)
@@ -938,11 +1007,29 @@ def test_editing_raw_content_still_forces_a_rebuild(record: Path, tmp_path: Path
     rec = scan(record)
     _approve_all(rec)
     assert "package predates the current item content (rebuild it)" in blockers(rec)
-    # provenance is archive content: changing it invalidates the archive too
-    (record / "origins.json").write_text('{"original_locations": {"a": 1}}')
+
+
+def test_a_separate_package_built_by_the_old_rule_is_rebuilt_not_reused(
+        record: Path, tmp_path: Path):
+    """A package recorded while provenance was still archive content (the
+    digest binding covered origins.json and the manifest) does not silently
+    pass the new gate: the binding mismatch demands one rebuild, and only the
+    rebuilt -- provenance-free -- archive is uploaded."""
+    import zipfile
+
+    (record / "origins.json").write_text('{"original_locations": {}}')
+    (record / "manifest_sha256.csv").write_text("legacy\n")
     rec = scan(record)
     _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    rec.package["items_digest"] = items_digest(rec)  # the old binding: metadata included
+    rec.save()
     assert "package predates the current item content (rebuild it)" in blockers(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)  # rebuilt under the new rule
+    assert blockers(rec) == []
+    names = [n.split("/", 1)[1] for n in
+             zipfile.ZipFile(rec.package["path"]).namelist()]
+    assert "origins.json" not in names and "manifest_sha256.csv" not in names
 
 
 def test_a_metadata_only_swap_sends_no_raw_archive(record: Path, tmp_path: Path):

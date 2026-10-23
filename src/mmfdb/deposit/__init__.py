@@ -8,10 +8,12 @@ leaves the machine::
                                (the Zenodo metadata is one of them; compose.py
                                makes a record by hand: new -> add data -> metadata)
     build_package(rec, out) -> the single archive, bound to the item content
-                               (separate_metadata=True keeps the editable
-                               metadata OUT of the archive: README.md and
-                               metadata.cif ride beside it as sidecars, so
-                               correcting them later never re-sends the raw data)
+                               (separate_metadata=True keeps every metadata
+                               file OUT of the archive: README.md,
+                               metadata.cif, origins.json and the checksum
+                               manifest ride beside it as sidecars, so
+                               correcting or regenerating them later never
+                               re-sends the raw data)
     upload(rec, client)     -> a DRAFT, refused while anything blocks; md5 checked
     upload_metadata(rec, c) -> a metadata-only swap of the DRAFT: the changed
                                sidecars and the reviewed Zenodo metadata, never
@@ -25,12 +27,13 @@ leaves the machine::
 ``python -m mmfdb.deposit``; chisurf's *Zenodo deposit* tool is the GUI.
 """
 
-from .package import build_package
+from .package import build_package, refresh_sidecars, sidecar_names
 from .record import (
     SCHEMA,
     DepositRecord,
     Item,
     METADATA_SEPARATE,
+    PROVENANCE_METADATA_FILES,
     Review,
     archive_digest,
     blockers,
@@ -50,6 +53,7 @@ __all__ = [
     "GateError",
     "Item",
     "METADATA_SEPARATE",
+    "PROVENANCE_METADATA_FILES",
     "Review",
     "ZenodoClient",
     "archive_digest",
@@ -60,6 +64,8 @@ __all__ = [
     "migrate_remote",
     "metadata_plan",
     "refresh_metadata_item",
+    "refresh_sidecars",
+    "sidecar_names",
     "origins_describer",
     "publish",
     "refresh_remote",

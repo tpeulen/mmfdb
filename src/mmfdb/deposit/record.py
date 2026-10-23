@@ -51,12 +51,25 @@ METADATA_ITEM = "Zenodo metadata"
 #: invalidates (or re-sends) the raw archive.
 EDITABLE_METADATA_FILES = ("README.md", "metadata.cif")
 
+#: The provenance beside the data: where every unit came from
+#: (``origins.json``) and the checksum manifest that verifies the record
+#: (``manifest_sha256.csv``). The manifest hashes the editable files too, so
+#: regenerating metadata changes it; the metadata-separate mode therefore
+#: externalizes these beside the editable files: provenance stays editable
+#: after the raw data is frozen, the external manifest stays deterministic
+#: (sorted ``sha256  ./path`` lines) and verifiable against the record folder,
+#: and a metadata-only regeneration never invalidates (or re-sends) the raw
+#: archive. The record folder keeps every file, so the manifest still
+#: describes the complete record once archive and sidecars are combined.
+PROVENANCE_METADATA_FILES = ("origins.json", "manifest_sha256.csv")
+
 #: How the upload archive is built (``rec.package["mode"]``). ``"bundled"`` --
 #: the default, also for packages recorded before modes existed -- packs every
 #: file, the editable metadata included. ``"metadata-separate"`` packs the raw
-#: record content (measurements, calibrations, provenance, manifest) and leaves
-#: the editable metadata to the sidecars: a metadata-only swap then never
-#: touches the raw archive.
+#: record content (measurements, calibrations) and leaves every metadata file
+#: to the sidecars -- the editable files AND the provenance (origins.json,
+#: manifest_sha256.csv): a metadata-only regeneration then never touches the
+#: raw archive.
 BUNDLED = "bundled"
 METADATA_SEPARATE = "metadata-separate"
 
@@ -568,13 +581,14 @@ def archive_digest(rec: DepositRecord) -> str:
     """One digest over the items whose content the archive packs.
 
     In the bundled package mode that is every item but the Zenodo metadata
-    (== :func:`items_digest`). In the metadata-separate mode the editable
-    metadata files are left out as well -- they ride beside the archive as
-    sidecars, so editing them cannot invalidate (or re-send) the raw archive.
+    (== :func:`items_digest`). In the metadata-separate mode every metadata
+    file is left out as well -- the editable files and the provenance ride
+    beside the archive as sidecars, so editing (or regenerating) them cannot
+    invalidate (or re-send) the raw archive.
     """
     if package_mode(rec) != METADATA_SEPARATE:
         return items_digest(rec)
-    skip = {METADATA_ITEM, *EDITABLE_METADATA_FILES}
+    skip = {METADATA_ITEM, *METADATA_FILES}
     h = hashlib.sha256()
     for i in sorted((i for i in rec.items if i.id not in skip), key=lambda i: i.id):
         h.update(f"{i.id}\0{i.digest}\n".encode())

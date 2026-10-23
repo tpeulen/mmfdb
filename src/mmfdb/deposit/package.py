@@ -10,15 +10,25 @@ from pathlib import Path
 from .record import (
     BUNDLED,
     EDITABLE_METADATA_FILES,
+    METADATA_FILES,
     METADATA_SEPARATE,
     DepositRecord,
     _now,
     archive_digest,
     content_files,
+    package_mode,
 )
 
 # uploaded next to the zip so the record is readable without downloading it
 SIDECAR_FILES = ("README.md", "metadata.cif")
+
+
+def sidecar_names(separate: bool) -> tuple[str, ...]:
+    """The files uploaded BESIDE the zip: the editable metadata -- plus, in
+    the metadata-separate mode, the provenance and the checksum manifest
+    (:data:`~mmfdb.deposit.record.PROVENANCE_METADATA_FILES`), so provenance
+    stays editable and a regeneration never re-sends the raw archive."""
+    return tuple(METADATA_FILES) if separate else SIDECAR_FILES
 
 _MERMAID_HEADER = re.compile(r"^\s*graph\s+(TD|LR)\s*$", re.I)
 _MERMAID_NODE = re.compile(r'^(\w+)(?:\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\})?$')
@@ -106,24 +116,32 @@ def _mermaid_ascii(text: str) -> str | None:
     return "\n".join(out)
 
 
-def refresh_sidecars(rec: DepositRecord, out_dir: str | Path | None = None) -> list[dict]:
+def refresh_sidecars(rec: DepositRecord, out_dir: str | Path | None = None,
+                     separate: bool | None = None) -> list[dict]:
     """Re-read the sidecar files (their staged copies, bytes and md5s) without
     touching the archive.
 
     The sidecars are what is uploaded BESIDE the zip; in the metadata-separate
-    package mode they carry the editable metadata, so a corrected README.md
-    must reach the plan (and the draft) without a rebuild. Derived state only:
-    the archive's own checksums and digest binding are unchanged. A sidecar
-    whose file is gone is dropped; the external README is re-staged beside the
-    archive (ASCII layout, no mermaid).
+    package mode they carry the editable metadata AND the provenance
+    (origins.json, manifest_sha256.csv), so a corrected README.md -- or a
+    regeneration that rewrites provenance and manifest -- must reach the plan
+    (and the draft) without a rebuild. Derived state only: the archive's own
+    checksums and digest binding are unchanged. A sidecar whose file is gone
+    is dropped; the external README is re-staged beside the archive (ASCII
+    layout, no mermaid).
+
+    *separate* selects the sidecar set (all metadata files vs. the editable
+    two); ``None`` derives it from the package's recorded mode.
     """
+    if separate is None:
+        separate = package_mode(rec) == METADATA_SEPARATE
     if out_dir is None:
         out_dir = Path(rec.package["path"]).parent if rec.package.get("path") else None
         if out_dir is None:
             return []
     out_dir = Path(out_dir)
     sidecars = []
-    for name in SIDECAR_FILES:
+    for name in sidecar_names(separate):
         sc = rec.folder / name
         if not sc.is_file():
             continue
@@ -162,20 +180,23 @@ def build_package(rec: DepositRecord, out_dir: str | Path,
     later change to any item invalidates it.
 
     With *separate_metadata* the archive is built in the
-    :data:`~mmfdb.deposit.record.METADATA_SEPARATE` mode: the editable
-    metadata files (:data:`~mmfdb.deposit.record.EDITABLE_METADATA_FILES`,
-    README.md and metadata.cif) stay OUT of the archive -- they are uploaded
-    beside it as sidecars -- while provenance (``origins.json``) and the
-    checksum manifest stay in. Correcting a typo in the README then never
-    invalidates (or re-sends) the raw archive: the package's digest binding
-    covers the archive content only. The default builds the ``"bundled"``
-    archive every file goes into, as records always have.
+    :data:`~mmfdb.deposit.record.METADATA_SEPARATE` mode: every metadata file
+    stays OUT of the archive -- the editable metadata
+    (:data:`~mmfdb.deposit.record.EDITABLE_METADATA_FILES`, README.md and
+    metadata.cif) AND the provenance (``origins.json`` and the checksum
+    manifest, :data:`~mmfdb.deposit.record.PROVENANCE_METADATA_FILES`) are
+    uploaded beside it as sidecars. The manifest hashes the editable files, so
+    regenerating metadata rewrites it; keeping it out of the archive is what
+    makes a metadata-only regeneration never invalidate (or re-send) the raw
+    archive: the package's digest binding covers the archive content only,
+    the record's measurements and calibrations. The default builds the
+    ``"bundled"`` archive every file goes into, as records always have.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"{rec.name}.zip"
     tmp = target.with_suffix(".zip.tmp")
-    skip = set(EDITABLE_METADATA_FILES) if separate_metadata else set()
+    skip = set(METADATA_FILES) if separate_metadata else set()
     files = [p for p in content_files(rec.folder)
              if p.relative_to(rec.folder).as_posix() not in skip]
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
@@ -191,7 +212,7 @@ def build_package(rec: DepositRecord, out_dir: str | Path,
         for block in iter(lambda: f.read(1 << 20), b""):
             md5.update(block)
             sha.update(block)
-    sidecars = refresh_sidecars(rec, out_dir)
+    sidecars = refresh_sidecars(rec, out_dir, separate=separate_metadata)
     mode = METADATA_SEPARATE if separate_metadata else BUNDLED
     rec.package = {"path": str(target), "bytes": target.stat().st_size, "files": len(files),
                    "md5": md5.hexdigest(), "sha256": sha.hexdigest(),
