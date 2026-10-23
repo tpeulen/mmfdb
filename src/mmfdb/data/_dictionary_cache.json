@@ -180095,6 +180095,23 @@
           "schema_status": "",
           "schema_foreign_key": ""
         },
+        "quench_decay_length": {
+          "name": "_flr_fit_parameter.quench_decay_length",
+          "category": "flr_fit_parameter",
+          "attribute": "quench_decay_length",
+          "description": " Decay length of a distance-continuous dye-quencher rate kernel beyond the contact distance: a quencher u angstroms beyond contact quenches at kQ exp(-u / decay_length), angstroms.",
+          "type_code": "float",
+          "mandatory": false,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "flr_fit_parameter",
+          "schema_column": "quench_decay_length",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
         "rotamer_weight": {
           "name": "_flr_fit_parameter.rotamer_weight",
           "category": "flr_fit_parameter",
@@ -181207,6 +181224,99 @@
           "child": null,
           "schema_table": "mmfdb_label_score",
           "schema_column": "status",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        }
+      }
+    },
+    "mmfdb_file_dependency": {
+      "name": "mmfdb_file_dependency",
+      "description": "One row is one directed dependency between two deposited files. A raw-data record is not a bag of files. A measurement was taken with the calibration files of its day (the prompt response, the white-light linearization table, a G-factor or dye reference), and a donor-acceptor measurement is referenced to the donor-only measurement of the same sample state. Which file belongs to which is a decision of the deposition -- it is not recoverable from file names -- so it is written here, in the metadata, where a reader and a downloader can follow it. The files are rows of _ihm_external_files: file_id depends on depends_on_file_id.",
+      "mandatory": false,
+      "key_item": "_mmfdb_file_dependency.id",
+      "items": {
+        "id": {
+          "name": "_mmfdb_file_dependency.id",
+          "category": "mmfdb_file_dependency",
+          "attribute": "id",
+          "description": " The row's id, unique within the file.",
+          "type_code": "int",
+          "mandatory": true,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_file_dependency",
+          "schema_column": "id",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "file_id": {
+          "name": "_mmfdb_file_dependency.file_id",
+          "category": "mmfdb_file_dependency",
+          "attribute": "file_id",
+          "description": " The depending file: a row of _ihm_external_files.id.",
+          "type_code": "int",
+          "mandatory": true,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_file_dependency",
+          "schema_column": "file_id",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "depends_on_file_id": {
+          "name": "_mmfdb_file_dependency.depends_on_file_id",
+          "category": "mmfdb_file_dependency",
+          "attribute": "depends_on_file_id",
+          "description": " The file depended on: a row of _ihm_external_files.id.",
+          "type_code": "int",
+          "mandatory": true,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_file_dependency",
+          "schema_column": "depends_on_file_id",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "dependency_type": {
+          "name": "_mmfdb_file_dependency.dependency_type",
+          "category": "mmfdb_file_dependency",
+          "attribute": "dependency_type",
+          "description": " The kind of dependency. instrument_calibration: the measurement was taken with this calibration file of its setup (prompt/instrument response, white-light linearization, G-factor or dye reference). donor_only_D0_reference: the donor-acceptor measurement is referenced to this donor-only measurement, which carries the donor properties of the same sample state.",
+          "type_code": "code",
+          "mandatory": true,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_file_dependency",
+          "schema_column": "dependency_type",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "details": {
+          "name": "_mmfdb_file_dependency.details",
+          "category": "mmfdb_file_dependency",
+          "attribute": "details",
+          "description": " Free-form context of the dependency, written by the deposition (which measurement uses which calibration, and why a donor-only measurement is the reference of a donor-acceptor one).",
+          "type_code": "text",
+          "mandatory": false,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_file_dependency",
+          "schema_column": "details",
           "schema_status": "",
           "schema_foreign_key": ""
         }
@@ -182533,6 +182643,7 @@
             "moments",
             "bayesian",
             "sliding_window",
+            "time_window",
             "cusum_sprt",
             "maxtree",
             "bayesian_blocks",
@@ -182560,6 +182671,7 @@
             "moments": "moment-derived, e.g. a mean micro time as a lifetime proxy",
             "bayesian": "posterior sampling or MAP with priors",
             "sliding_window": "fixed-rate threshold over a sliding photon window",
+            "time_window": "fixed-duration time windows cut on the macro-time clock (every window is a burst boundary)",
             "cusum_sprt": "cumulative-sum / sequential probability ratio change detection",
             "maxtree": "max-tree / component-tree over the rate signal",
             "bayesian_blocks": "Bayesian blocks segmentation",
@@ -361443,6 +361555,91 @@
       "schema_status": "",
       "schema_foreign_key": ""
     },
+    "_mmfdb_file_dependency.id": {
+      "name": "_mmfdb_file_dependency.id",
+      "category": "mmfdb_file_dependency",
+      "attribute": "id",
+      "description": " The row's id, unique within the file.",
+      "type_code": "int",
+      "mandatory": true,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_file_dependency",
+      "schema_column": "id",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_file_dependency.file_id": {
+      "name": "_mmfdb_file_dependency.file_id",
+      "category": "mmfdb_file_dependency",
+      "attribute": "file_id",
+      "description": " The depending file: a row of _ihm_external_files.id.",
+      "type_code": "int",
+      "mandatory": true,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_file_dependency",
+      "schema_column": "file_id",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_file_dependency.depends_on_file_id": {
+      "name": "_mmfdb_file_dependency.depends_on_file_id",
+      "category": "mmfdb_file_dependency",
+      "attribute": "depends_on_file_id",
+      "description": " The file depended on: a row of _ihm_external_files.id.",
+      "type_code": "int",
+      "mandatory": true,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_file_dependency",
+      "schema_column": "depends_on_file_id",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_file_dependency.dependency_type": {
+      "name": "_mmfdb_file_dependency.dependency_type",
+      "category": "mmfdb_file_dependency",
+      "attribute": "dependency_type",
+      "description": " The kind of dependency. instrument_calibration: the measurement was taken with this calibration file of its setup (prompt/instrument response, white-light linearization, G-factor or dye reference). donor_only_D0_reference: the donor-acceptor measurement is referenced to this donor-only measurement, which carries the donor properties of the same sample state.",
+      "type_code": "code",
+      "mandatory": true,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_file_dependency",
+      "schema_column": "dependency_type",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_file_dependency.details": {
+      "name": "_mmfdb_file_dependency.details",
+      "category": "mmfdb_file_dependency",
+      "attribute": "details",
+      "description": " Free-form context of the dependency, written by the deposition (which measurement uses which calibration, and why a donor-only measurement is the reference of a donor-acceptor one).",
+      "type_code": "text",
+      "mandatory": false,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_file_dependency",
+      "schema_column": "details",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
     "_mmfdb_optical_property.id": {
       "name": "_mmfdb_optical_property.id",
       "category": "mmfdb_optical_property",
@@ -362438,6 +362635,7 @@
         "moments",
         "bayesian",
         "sliding_window",
+        "time_window",
         "cusum_sprt",
         "maxtree",
         "bayesian_blocks",
@@ -362465,6 +362663,7 @@
         "moments": "moment-derived, e.g. a mean micro time as a lifetime proxy",
         "bayesian": "posterior sampling or MAP with priors",
         "sliding_window": "fixed-rate threshold over a sliding photon window",
+        "time_window": "fixed-duration time windows cut on the macro-time clock (every window is a burst boundary)",
         "cusum_sprt": "cumulative-sum / sequential probability ratio change detection",
         "maxtree": "max-tree / component-tree over the rate signal",
         "bayesian_blocks": "Bayesian blocks segmentation",
@@ -368457,6 +368656,23 @@
       "schema_status": "",
       "schema_foreign_key": ""
     },
+    "_flr_fit_parameter.quench_decay_length": {
+      "name": "_flr_fit_parameter.quench_decay_length",
+      "category": "flr_fit_parameter",
+      "attribute": "quench_decay_length",
+      "description": " Decay length of a distance-continuous dye-quencher rate kernel beyond the contact distance: a quencher u angstroms beyond contact quenches at kQ exp(-u / decay_length), angstroms.",
+      "type_code": "float",
+      "mandatory": false,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "flr_fit_parameter",
+      "schema_column": "quench_decay_length",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
     "_flr_fit_parameter.rotamer_weight": {
       "name": "_flr_fit_parameter.rotamer_weight",
       "category": "flr_fit_parameter",
@@ -368534,7 +368750,7 @@
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ma.dic": 1781724428.0,
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ihm_ext.dic": 1781724426.0,
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ihm_flr_ext.dic": 1781724457.0,
-    "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic": 1792503888.5438886
+    "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic": 1792784992.3555603
   },
   "hashes": {
     "mmcif_ddl.dic": "fbf02316948dfbab7f1261a13c31e892de3648a0dbdae0864c6314bba63e8768",
@@ -368544,7 +368760,7 @@
     "mmcif_ma.dic": "aeb205bbf23d459089c694eec004978c78497e5f5d3dd5642120dd0d62e9b844",
     "mmcif_ihm_ext.dic": "9d2d5ba4a1e683b572cb35b473b3d81312912beb9cd62d1a450b3c36c0fb4f55",
     "mmcif_ihm_flr_ext.dic": "92ac155d1225e7c45484d04747744f8d9548f6b5bfc3fbba98cea365db7ffcb2",
-    "mmfdb_flr_ext.dic": "2df15d382fc83d44ba8ef11653fb22f9b04861e1ab5e8b8f62f44a330c2de7fa"
+    "mmfdb_flr_ext.dic": "61bf2583e5a11abae945b2b695f166b6361fb36fa16f4221664d2190fe18f964"
   },
   "dictionary_meta": {
     "mmcif_ddl.dic": {
@@ -368585,7 +368801,7 @@
     "mmfdb_flr_ext.dic": {
       "title": "mmfdb_flr_ext.dic",
       "datablock_id": "mmfdb_flr_ext.dic",
-      "version": "1.13"
+      "version": "1.15"
     }
   }
 }

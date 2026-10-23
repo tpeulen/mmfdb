@@ -5002,6 +5002,7 @@ save__mmfdb_operation.algorithm
       moments            "moment-derived, e.g. a mean micro time as a lifetime proxy"
       bayesian           "posterior sampling or MAP with priors"
       sliding_window     "fixed-rate threshold over a sliding photon window"
+      time_window        "fixed-duration time windows cut on the macro-time clock (every window is a burst boundary)"
       cusum_sprt         "cumulative-sum / sequential probability ratio change detection"
       maxtree            "max-tree / component-tree over the rate signal"
       bayesian_blocks    "Bayesian blocks segmentation"
