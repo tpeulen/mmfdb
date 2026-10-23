@@ -878,3 +878,217 @@ def test_the_cli_migrates_a_legacy_sidecar_only_when_a_host_is_named(
     assert any(e["event"] == "remote migrated" for e in rec.log)
     r = run(cli_mod.cli, ["migrate-remote", str(record), "--production"])
     assert r.exit_code != 0 and "no legacy remote state" in r.output
+
+
+# -- metadata-separate packages: the raw archive never carries editable metadata --
+
+def _separate(rec: DepositRecord, tmp_path: Path) -> Path:
+    return build_package(rec, tmp_path / "zips", separate_metadata=True)
+
+
+def test_a_metadata_separate_package_excludes_the_editable_metadata(record: Path, tmp_path: Path):
+    """The opt-in mode keeps the raw archive immutable: README.md and
+    metadata.cif ride beside it as sidecars; provenance (origins.json) and the
+    checksum manifest stay IN the archive, so the record stays self-describing."""
+    import zipfile
+
+    (record / "origins.json").write_text('{"original_locations": {}}')
+    (record / "manifest_sha256.csv").write_text("file,sha256\n")
+    rec = scan(record)
+    _approve_all(rec)
+    zp = _separate(rec, tmp_path)
+    assert rec.package["mode"] == "metadata-separate"
+    names = [n.split("/", 1)[1] for n in zipfile.ZipFile(zp).namelist()]
+    assert any(n.startswith("measurements/") for n in names)
+    assert "origins.json" in names and "manifest_sha256.csv" in names  # provenance/manifest stay recoverable
+    assert "README.md" not in names and "metadata.cif" not in names
+    sc = {s["name"] for s in rec.package["sidecars"]}
+    assert sc == {"README.md", "metadata.cif"}
+    # the default build is unchanged: everything in one archive
+    zp = build_package(rec, tmp_path / "zips2")
+    names = [n.split("/", 1)[1] for n in zipfile.ZipFile(zp).namelist()]
+    assert "README.md" in names and "metadata.cif" in names
+    assert rec.package["mode"] == "bundled"
+
+
+def test_editing_a_metadata_file_does_not_void_a_separate_package(record: Path, tmp_path: Path):
+    """A metadata edit needs a fresh review -- never a new archive: the zip's
+    bytes and md5 are retained, and the gate opens again after re-approval."""
+    rec = scan(record)
+    _approve_all(rec)
+    zp = _separate(rec, tmp_path)
+    raw, md5 = zp.read_bytes(), rec.package["md5"]
+    rec.save()
+    (record / "README.md").write_text("# corrected\\n")
+    (record / "metadata.cif").write_bytes(b"data_corrected\\n")
+    rec = scan(record)
+    assert rec.item("README.md").status == "pending"  # fresh review required
+    rec.approve("README.md", by="tester")
+    rec.approve("metadata.cif", by="tester")
+    assert blockers(rec) == []  # no "package predates ..." -- no rebuild asked
+    assert zp.read_bytes() == raw and rec.package["md5"] == md5
+
+
+def test_editing_raw_content_still_forces_a_rebuild(record: Path, tmp_path: Path):
+    rec = scan(record)
+    _approve_all(rec)
+    _separate(rec, tmp_path)
+    rec.save()
+    (record / "measurements/2014-08-12_7.5M-urea/Split-0000.ht3").write_bytes(b"new photons")
+    rec = scan(record)
+    _approve_all(rec)
+    assert "package predates the current item content (rebuild it)" in blockers(rec)
+    # provenance is archive content: changing it invalidates the archive too
+    (record / "origins.json").write_text('{"original_locations": {"a": 1}}')
+    rec = scan(record)
+    _approve_all(rec)
+    assert "package predates the current item content (rebuild it)" in blockers(rec)
+
+
+def test_a_metadata_only_swap_sends_no_raw_archive(record: Path, tmp_path: Path):
+    """The swap: fresh metadata review, same raw digest, only sidecars sent."""
+    from mmfdb.deposit import metadata_plan, upload_kind, upload_metadata
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rec = scan(record)
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    upload(rec, client)
+    zip_on_zenodo = fake.files["t4l-demo.zip"]
+    rec.save()
+    (record / "README.md").write_text("# demo, corrected\\n")
+    rec = scan(record)
+    rec.approve("README.md", by="tester")
+    plan = metadata_plan(rec)
+    assert plan["refused"] == [] and plan["kind"] == "metadata-only"
+    by_file = {o["file"]: o for o in plan["ops"]}
+    assert by_file["README.md"]["action"] == "replace"
+    assert "t4l-demo.zip" not in by_file  # the raw archive is not part of the swap
+    assert plan["bytes"] == by_file["README.md"]["bytes"]
+    puts = [c[1].rsplit("/", 1)[-1] for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    upload_metadata(rec, client)
+    puts_after = [c[1].rsplit("/", 1)[-1] for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    assert puts_after == puts + ["README.md"]  # the zip was never PUT again
+    assert fake.files["t4l-demo.zip"] == zip_on_zenodo  # byte-identical raw archive
+    assert hashlib.md5(fake.files["t4l-demo.zip"]).hexdigest() == rec.package["md5"]
+    assert compare(rec) == []
+    last = _prod(rec)["uploads"][-1]
+    assert (last["kind"], last["package_sent"], last["sent"]) == ("metadata-only", False, ["README.md"])
+    assert upload_kind(rec) == "current"
+
+
+def test_a_metadata_swap_refuses_a_changed_raw_archive(record: Path, tmp_path: Path):
+    from mmfdb.deposit import metadata_plan, upload_metadata
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rec = scan(record)
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    upload(rec, client)
+    rec.save()
+    (record / "measurements/2014-08-12_7.5M-urea/Split-0000.ht3").write_bytes(b"new photons")
+    rec = scan(record)
+    _approve_all(rec)
+    assert "rebuild it" in blockers(rec)[0]  # changed raw forces a rebuild
+    with pytest.raises(GateError, match="rebuild"):
+        upload_metadata(rec, client)
+    # rebuilt: the gate opens, but the swap still refuses -- the draft holds the
+    # OLD archive, and a metadata-only swap never sends raw bytes
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    assert blockers(rec) == []
+    assert any("raw archive" in r for r in metadata_plan(rec)["refused"])
+    puts = [c for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    with pytest.raises(GateError, match="raw archive"):
+        upload_metadata(rec, client)
+    assert [c for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]] == puts
+
+
+def test_a_metadata_swap_is_refused_for_a_published_record(record: Path, tmp_path: Path):
+    """Draft-only safety: a published version is immutable; corrections are a
+    new version, which goes through the full upload."""
+    from mmfdb.deposit import metadata_plan, upload_metadata
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rec = scan(record)
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    upload(rec, client)
+    rec.approve_publish(by="tester")
+    publish(rec, client)
+    rec.save()
+    (record / "README.md").write_text("# corrected\\n")
+    rec = scan(record)
+    rec.approve("README.md", by="tester")
+    assert any("published" in r for r in metadata_plan(rec)["refused"])
+    with pytest.raises(GateError, match="published"):
+        upload_metadata(rec, client)
+
+
+def test_a_metadata_swap_needs_the_fresh_metadata_review(record: Path, tmp_path: Path):
+    from mmfdb.deposit import upload_metadata
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rec = scan(record)
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    upload(rec, client)
+    puts = [c for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    rec.save()
+    (record / "README.md").write_text("# corrected\\n")
+    rec = scan(record)  # the edit is NOT re-approved
+    with pytest.raises(GateError, match="README.md"):
+        upload_metadata(rec, client)
+    assert [c for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]] == puts
+
+
+def test_the_metadata_swap_keeps_the_hosts_apart(record: Path, tmp_path: Path):
+    from mmfdb.deposit import metadata_plan, upload_metadata
+
+    fake = FakeZenodo()
+    sandbox = ZenodoClient(token="t", session=fake, base="https://sandbox.zenodo.org/api")
+    rec = scan(record)
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    upload(rec, sandbox)
+    rec.save()
+    (record / "README.md").write_text("# corrected\\n")
+    rec = scan(record)
+    rec.approve("README.md", by="tester")
+    assert metadata_plan(rec, "sandbox.zenodo.org")["refused"] == []
+    assert any("no draft on zenodo.org" in r for r in metadata_plan(rec)["refused"])
+    with pytest.raises(GateError, match="no draft on zenodo.org"):
+        upload_metadata(rec, ZenodoClient(token="t", session=fake))
+    assert _prod(rec) == {}  # production was never touched
+
+
+def test_the_cli_builds_metadata_separate_and_swaps_metadata_only(record: Path, tmp_path: Path,
+                                                                  monkeypatch):
+    from click.testing import CliRunner
+
+    from mmfdb.deposit import __main__ as cli_mod
+
+    fake = FakeZenodo()
+    monkeypatch.setattr(cli_mod, "_client", lambda sandbox: ZenodoClient(token="t", session=fake))
+    rec = scan(record)
+    _approve_all(rec)
+    rec.save()
+    run = CliRunner().invoke
+    r = run(cli_mod.cli, ["package", str(record), str(tmp_path / "zips"),
+                          "--separate-metadata"])
+    assert r.exit_code == 0 and "metadata-separate" in r.output, r.output
+    r = run(cli_mod.cli, ["upload", str(record)])
+    assert r.exit_code == 0 and "new -> draft 7" in r.output, r.output
+    (record / "README.md").write_text("# demo, corrected\\n")
+    run(cli_mod.cli, ["scan", str(record)])
+    run(cli_mod.cli, ["review", str(record), "README.md"])
+    puts = [c[1].rsplit("/", 1)[-1] for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    r = run(cli_mod.cli, ["upload", "--metadata-only", "--dry-run", str(record)])
+    assert r.exit_code == 0 and "would swap metadata" in r.output and "raw archive" in r.output
+    r = run(cli_mod.cli, ["upload", "--metadata-only", str(record)])
+    assert r.exit_code == 0 and "metadata swapped" in r.output, r.output
+    puts_after = [c[1].rsplit("/", 1)[-1] for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    assert puts_after == puts + ["README.md"]

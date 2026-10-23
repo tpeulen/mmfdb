@@ -45,6 +45,21 @@ METADATA_FILES = ("README.md", "metadata.cif", "origins.json", "manifest_sha256.
 #: reviewed like a file: it is what the world reads first about the data.
 METADATA_ITEM = "Zenodo metadata"
 
+#: The metadata a person keeps editing after the raw data is frozen. In the
+#: metadata-separate package mode these files are NOT packed into the raw
+#: archive -- they travel beside it as sidecars -- so correcting them never
+#: invalidates (or re-sends) the raw archive.
+EDITABLE_METADATA_FILES = ("README.md", "metadata.cif")
+
+#: How the upload archive is built (``rec.package["mode"]``). ``"bundled"`` --
+#: the default, also for packages recorded before modes existed -- packs every
+#: file, the editable metadata included. ``"metadata-separate"`` packs the raw
+#: record content (measurements, calibrations, provenance, manifest) and leaves
+#: the editable metadata to the sidecars: a metadata-only swap then never
+#: touches the raw archive.
+BUNDLED = "bundled"
+METADATA_SEPARATE = "metadata-separate"
+
 
 #: Files an operating system leaves in folders it shows (Finder, Explorer,
 #: Spotlight). Browsing a record to check it must not change what is
@@ -391,6 +406,12 @@ def scan(folder: str | Path, describe: Callable[[str], dict] | None = None,
         rec._note("item removed", item=gone)
     rec.items = items
     refresh_metadata_item(rec)
+    if rec.package.get("path"):
+        # the sidecars ride beside the archive: a metadata edit must reach the
+        # upload plan without a rebuild (their bytes and md5s are derived state)
+        from .package import refresh_sidecars
+
+        refresh_sidecars(rec)
     rec._note("scan", items=len(items))
     return rec
 
@@ -510,7 +531,7 @@ def blockers(rec: DepositRecord, for_publish: bool = False, host: str = "zenodo.
         out.append(f"package missing: {zp}")
     elif zp.stat().st_size != int(pkg.get("bytes", -1)):
         out.append("package changed since it was built")
-    elif pkg.get("items_digest") != items_digest(rec):
+    elif pkg.get("items_digest") != archive_digest(rec):
         out.append("package predates the current item content (rebuild it)")
     if for_publish:
         from .zenodo import remote_view
@@ -533,5 +554,28 @@ def items_digest(rec: DepositRecord) -> str:
     """
     h = hashlib.sha256()
     for i in sorted((i for i in rec.items if i.id != METADATA_ITEM), key=lambda i: i.id):
+        h.update(f"{i.id}\0{i.digest}\n".encode())
+    return h.hexdigest()
+
+
+def package_mode(rec: DepositRecord) -> str:
+    """How this record's archive is built: :data:`BUNDLED` unless the package
+    says otherwise (a package recorded before modes existed is bundled)."""
+    return rec.package.get("mode") or BUNDLED
+
+
+def archive_digest(rec: DepositRecord) -> str:
+    """One digest over the items whose content the archive packs.
+
+    In the bundled package mode that is every item but the Zenodo metadata
+    (== :func:`items_digest`). In the metadata-separate mode the editable
+    metadata files are left out as well -- they ride beside the archive as
+    sidecars, so editing them cannot invalidate (or re-send) the raw archive.
+    """
+    if package_mode(rec) != METADATA_SEPARATE:
+        return items_digest(rec)
+    skip = {METADATA_ITEM, *EDITABLE_METADATA_FILES}
+    h = hashlib.sha256()
+    for i in sorted((i for i in rec.items if i.id not in skip), key=lambda i: i.id):
         h.update(f"{i.id}\0{i.digest}\n".encode())
     return h.hexdigest()

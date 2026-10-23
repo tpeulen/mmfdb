@@ -113,12 +113,17 @@ def review(folder: str, item_ids: tuple[str, ...], reject: bool, note: str) -> N
 @cli.command()
 @click.argument("folder")
 @click.argument("out_dir")
-def package(folder: str, out_dir: str) -> None:
+@click.option("--separate-metadata", is_flag=True,
+              help="Keep the editable metadata (README.md, metadata.cif) out of the archive: "
+                   "they are uploaded beside it as sidecars, so correcting them later never "
+                   "re-sends the raw data (`upload --metadata-only`).")
+def package(folder: str, out_dir: str, separate_metadata: bool) -> None:
     """Build the upload archive from the current content."""
     rec = _load(folder)
-    p = build_package(rec, out_dir)
+    p = build_package(rec, out_dir, separate_metadata=separate_metadata)
     rec.save()
-    click.echo(f"{p}: {rec.package['bytes']:,} B md5 {rec.package['md5']}")
+    mode = rec.package.get("mode", "bundled")
+    click.echo(f"{p}: {rec.package['bytes']:,} B md5 {rec.package['md5']} ({mode})")
 
 
 def _client(sandbox: bool) -> ZenodoClient:
@@ -173,18 +178,45 @@ def records(root: str, as_json: bool, sandbox: bool) -> None:
 @click.argument("folders", nargs=-1, required=True)
 @_SANDBOX
 @click.option("--dry-run", is_flag=True, help="Say what would be uploaded; send nothing.")
-def upload(folders: tuple[str, ...], sandbox: bool, dry_run: bool) -> None:
+@click.option("--metadata-only", is_flag=True,
+              help="Swap the metadata of an unpublished draft without sending the raw archive: "
+                   "the changed sidecars and the reviewed Zenodo metadata only. Refused while "
+                   "anything blocks (the edited metadata must be reviewed again), for a "
+                   "published record (immutable; a correction is a new version), and when the "
+                   "draft does not hold the raw archive unchanged.")
+def upload(folders: tuple[str, ...], sandbox: bool, dry_run: bool, metadata_only: bool) -> None:
     """Upload records: a new draft, an update of the draft, or a new version.
 
     A record whose package and metadata are on Zenodo already is skipped; one
     that is not cleared (anything pending, rejected or failing a check) is
     refused and named. Nothing is published.
     """
-    from .zenodo import GateError, upload_kind
+    from .zenodo import GateError, metadata_plan, upload_kind, upload_metadata
 
     failed = 0
     for folder in folders:
         rec = _load(folder)
+        if metadata_only:
+            plan = metadata_plan(rec, _host(sandbox))
+            if plan["refused"]:
+                click.echo(f"{rec.name}: metadata-only refused -- {plan['refused'][0]}")
+                failed += 1
+                continue
+            if dry_run:
+                names = ", ".join(o["file"] for o in plan["ops"] if o["action"] != "keep")
+                click.echo(f"{rec.name}: would swap metadata on draft {plan['deposition']} "
+                           f"({names or 'the Zenodo metadata only'}); the raw archive stays")
+                continue
+            try:
+                remote = upload_metadata(rec, _client(sandbox))
+                click.echo(f"{rec.name}: metadata swapped on draft {remote['deposition_id']}, "
+                           + ("; ".join(compare(rec, _host(sandbox))) or "md5 verified"))
+            except (GateError, RuntimeError) as exc:
+                click.echo(f"{rec.name}: metadata-only failed -- {exc}")
+                failed += 1
+            finally:
+                rec.save()
+            continue
         kind = upload_kind(rec, _host(sandbox))
         b = blockers(rec)
         if kind == "current":

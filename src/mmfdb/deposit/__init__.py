@@ -8,7 +8,16 @@ leaves the machine::
                                (the Zenodo metadata is one of them; compose.py
                                makes a record by hand: new -> add data -> metadata)
     build_package(rec, out) -> the single archive, bound to the item content
+                               (separate_metadata=True keeps the editable
+                               metadata OUT of the archive: README.md and
+                               metadata.cif ride beside it as sidecars, so
+                               correcting them later never re-sends the raw data)
     upload(rec, client)     -> a DRAFT, refused while anything blocks; md5 checked
+    upload_metadata(rec, c) -> a metadata-only swap of the DRAFT: the changed
+                               sidecars and the reviewed Zenodo metadata, never
+                               the raw archive (metadata_plan says what it
+                               would send; refused for a published record and
+                               when the draft does not hold the archive unchanged)
     approve_publish(...)    -> bound to the package md5
     publish(rec, client)    -> refused unless the draft matches and publish is approved
 
@@ -21,7 +30,9 @@ from .record import (
     SCHEMA,
     DepositRecord,
     Item,
+    METADATA_SEPARATE,
     Review,
+    archive_digest,
     blockers,
     items_digest,
     migrate_remote,
@@ -29,21 +40,25 @@ from .record import (
     refresh_metadata_item,
     scan,
 )
-from .zenodo import (GateError, ZenodoClient, compare, host_of, publish, refresh_remote, record_status,
-                     remote_view, reserve_doi, upload, upload_history, upload_kind, upload_plan)
+from .zenodo import (GateError, ZenodoClient, compare, host_of, metadata_plan, publish,
+                     refresh_remote, record_status, remote_view, reserve_doi, upload,
+                     upload_history, upload_kind, upload_metadata, upload_plan)
 
 __all__ = [
     "SCHEMA",
     "DepositRecord",
     "GateError",
     "Item",
+    "METADATA_SEPARATE",
     "Review",
     "ZenodoClient",
+    "archive_digest",
     "blockers",
     "build_package",
     "compare",
     "items_digest",
     "migrate_remote",
+    "metadata_plan",
     "refresh_metadata_item",
     "origins_describer",
     "publish",
@@ -54,6 +69,7 @@ __all__ = [
     "upload",
     "upload_history",
     "upload_kind",
+    "upload_metadata",
     "upload_plan",
     "remote_view",
     "host_of",

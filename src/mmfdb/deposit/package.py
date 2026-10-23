@@ -7,7 +7,15 @@ import re
 import zipfile
 from pathlib import Path
 
-from .record import DepositRecord, _now, content_files, items_digest
+from .record import (
+    BUNDLED,
+    EDITABLE_METADATA_FILES,
+    METADATA_SEPARATE,
+    DepositRecord,
+    _now,
+    archive_digest,
+    content_files,
+)
 
 # uploaded next to the zip so the record is readable without downloading it
 SIDECAR_FILES = ("README.md", "metadata.cif")
@@ -98,6 +106,40 @@ def _mermaid_ascii(text: str) -> str | None:
     return "\n".join(out)
 
 
+def refresh_sidecars(rec: DepositRecord, out_dir: str | Path | None = None) -> list[dict]:
+    """Re-read the sidecar files (their staged copies, bytes and md5s) without
+    touching the archive.
+
+    The sidecars are what is uploaded BESIDE the zip; in the metadata-separate
+    package mode they carry the editable metadata, so a corrected README.md
+    must reach the plan (and the draft) without a rebuild. Derived state only:
+    the archive's own checksums and digest binding are unchanged. A sidecar
+    whose file is gone is dropped; the external README is re-staged beside the
+    archive (ASCII layout, no mermaid).
+    """
+    if out_dir is None:
+        out_dir = Path(rec.package["path"]).parent if rec.package.get("path") else None
+        if out_dir is None:
+            return []
+    out_dir = Path(out_dir)
+    sidecars = []
+    for name in SIDECAR_FILES:
+        sc = rec.folder / name
+        if not sc.is_file():
+            continue
+        if name == "README.md" and out_dir is not None:
+            staged = out_dir / f"{rec.name}.README.md"
+            staged.write_text(external_readme_text(sc.read_text(encoding="utf-8")),
+                              encoding="utf-8")
+            data, path = staged.read_bytes(), staged
+        else:
+            data, path = sc.read_bytes(), sc
+        sidecars.append({"name": name, "bytes": len(data),
+                         "md5": hashlib.md5(data).hexdigest(), "path": str(path)})
+    rec.package["sidecars"] = sidecars
+    return sidecars
+
+
 def external_readme_text(source: str) -> str:
     """The README as uploaded OUTSIDE the zip: repository pages do not render
     mermaid, so every mermaid block becomes an ASCII tree (the zip's README
@@ -108,7 +150,8 @@ def external_readme_text(source: str) -> str:
     return re.sub(r"```mermaid\n(.*?)```", swap, source, flags=re.S)
 
 
-def build_package(rec: DepositRecord, out_dir: str | Path) -> Path:
+def build_package(rec: DepositRecord, out_dir: str | Path,
+                  separate_metadata: bool = False) -> Path:
     """Write ``<out_dir>/<record>.zip`` (stored, one top folder) and record it.
 
     Stored rather than deflated: the payload is photon data that does not
@@ -117,12 +160,24 @@ def build_package(rec: DepositRecord, out_dir: str | Path) -> Path:
     CRC); its size, MD5 (what the repository reports) and SHA-256 go into
     ``rec.package`` together with the item digest it was built from, so a
     later change to any item invalidates it.
+
+    With *separate_metadata* the archive is built in the
+    :data:`~mmfdb.deposit.record.METADATA_SEPARATE` mode: the editable
+    metadata files (:data:`~mmfdb.deposit.record.EDITABLE_METADATA_FILES`,
+    README.md and metadata.cif) stay OUT of the archive -- they are uploaded
+    beside it as sidecars -- while provenance (``origins.json``) and the
+    checksum manifest stay in. Correcting a typo in the README then never
+    invalidates (or re-sends) the raw archive: the package's digest binding
+    covers the archive content only. The default builds the ``"bundled"``
+    archive every file goes into, as records always have.
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"{rec.name}.zip"
     tmp = target.with_suffix(".zip.tmp")
-    files = content_files(rec.folder)
+    skip = set(EDITABLE_METADATA_FILES) if separate_metadata else set()
+    files = [p for p in content_files(rec.folder)
+             if p.relative_to(rec.folder).as_posix() not in skip]
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
         for p in files:
             z.write(p, f"{rec.name}/{p.relative_to(rec.folder).as_posix()}")
@@ -136,23 +191,11 @@ def build_package(rec: DepositRecord, out_dir: str | Path) -> Path:
         for block in iter(lambda: f.read(1 << 20), b""):
             md5.update(block)
             sha.update(block)
-    sidecars = []
-    for name in SIDECAR_FILES:
-        sc = rec.folder / name
-        if not sc.is_file():
-            continue
-        if name == "README.md":  # the external copy: ASCII layout, no mermaid
-            staged = out_dir / f"{rec.name}.README.md"
-            staged.write_text(external_readme_text(sc.read_text(encoding="utf-8")),
-                              encoding="utf-8")
-            data, path = staged.read_bytes(), staged
-        else:
-            data, path = sc.read_bytes(), sc
-        sidecars.append({"name": name, "bytes": len(data),
-                         "md5": hashlib.md5(data).hexdigest(), "path": str(path)})
+    sidecars = refresh_sidecars(rec, out_dir)
+    mode = METADATA_SEPARATE if separate_metadata else BUNDLED
     rec.package = {"path": str(target), "bytes": target.stat().st_size, "files": len(files),
                    "md5": md5.hexdigest(), "sha256": sha.hexdigest(),
-                   "items_digest": items_digest(rec), "built_at": _now(),
-                   "sidecars": sidecars}
+                   "built_at": _now(), "mode": mode, "sidecars": sidecars}
+    rec.package["items_digest"] = archive_digest(rec)  # the mode counts: what the archive holds
     rec._note("package", path=str(target), md5=rec.package["md5"])
     return target

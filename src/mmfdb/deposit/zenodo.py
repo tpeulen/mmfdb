@@ -440,6 +440,105 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
     return r
 
 
+def metadata_plan(rec: DepositRecord, host: str = PRODUCTION_HOST) -> dict:
+    """Exactly what :func:`upload_metadata` would send now, without a network.
+
+    The metadata-only swap of an unpublished draft: the sidecars whose content
+    changed plus the Zenodo metadata -- never the raw archive. ``refused``
+    names every reason the swap is not possible right now (the record not
+    cleared -- the edited metadata must be reviewed again, a published record,
+    no draft on this host, a raw archive that no longer matches the draft).
+    ``ops`` holds the non-archive file operations, ``bytes`` what they would
+    transfer, ``metadata`` whether the reviewed Zenodo metadata would be pushed.
+    """
+    r = remote_view(rec, host)
+    refused = []
+    reasons = blockers(rec)
+    if reasons:
+        refused.append("not cleared: " + reasons[0])
+    if r.get("doi") and r.get("state") == "done":
+        refused.append(f"published on {host}: a published version is immutable; "
+                       "upload a new version instead")
+    elif not r.get("deposition_id"):
+        refused.append(f"no draft on {host}: upload the record first")
+    plan = upload_plan(rec, host)
+    zp = Path(rec.package["path"]).name if rec.package.get("path") else ""
+    ops = [o for o in plan["ops"] if o["file"] != zp]
+    zip_op = next((o for o in plan["ops"] if o["file"] == zp), None)
+    if zip_op is not None and zip_op["action"] != "keep":
+        refused.append(f"the draft does not hold the raw archive unchanged "
+                       f"({zip_op['action']}): rebuild it and upload it -- a metadata-only "
+                       "swap never sends the raw archive")
+    return {"kind": "metadata-only", "ops": ops,
+            "bytes": sum(int(o["bytes"]) for o in ops if o["action"] != "keep"),
+            "metadata": plan["metadata"], "deposition": r.get("deposition_id"),
+            "counts": {a: sum(1 for o in ops if o["action"] == a)
+                       for a in ("upload", "replace", "keep", "delete")},
+            "refused": refused}
+
+
+def upload_metadata(rec: DepositRecord, client: ZenodoClient) -> dict:
+    """Swap the metadata of an unpublished draft -- without sending the raw archive.
+
+    The metadata-only counterpart of :func:`upload` for a record whose package
+    was built with ``separate_metadata``: it pushes the reviewed Zenodo
+    metadata and the sidecars whose content changed (README.md,
+    metadata.cif), and leaves the archive on the draft exactly as it is --
+    verified afterwards by its MD5. Refused (:class:`GateError`)
+
+    * while :func:`~mmfdb.deposit.record.blockers` is not empty: the edited
+      metadata must be reviewed again first, like before any upload;
+    * for a record already **published** on this host: a published version is
+      immutable, a correction is a new version (the full upload);
+    * with no draft on this host (upload the record first);
+    * when the draft does not hold the raw archive unchanged: the archive must
+      be rebuilt and uploaded -- this call never sends raw bytes.
+
+    The upload is tracked in ``rec.remote["uploads"]`` like any other
+    (``kind == "metadata-only"``, ``package_sent`` False).
+    """
+    host = host_of(client.base)
+    r = remote_view(rec, host)
+    reasons = blockers(rec)
+    if reasons:
+        raise GateError("not cleared for a metadata-only upload:\n  " + "\n  ".join(reasons))
+    if r.get("doi") and r.get("state") == "done":
+        raise GateError("published already: a published version is immutable; "
+                        "upload a new version instead")
+    dep_id = r.get("deposition_id")
+    if not dep_id:
+        raise GateError(f"no draft on {host}: upload the record first")
+    plan = metadata_plan(rec, host)
+    if plan["refused"]:
+        raise GateError(";\n  ".join(plan["refused"]))
+    if plan["metadata"] == "keep" and not plan["counts"]["upload"] and not plan["counts"]["replace"]:
+        raise GateError("the draft already holds this package and metadata: nothing to upload")
+    meta = _sent_metadata(rec, host)
+    dep = client.update_metadata(dep_id, meta) if plan["metadata"] == "push" \
+        else client.deposition(dep_id)
+    remote = {f["name"]: f for f in client.files(dep_id)}
+    sent = []
+    for sc in rec.package.get("sidecars", []):
+        f = remote.get(sc["name"])
+        if f is not None and f["md5"] == sc["md5"]:
+            continue
+        client.put_file(dep["links"]["bucket"],
+                        Path(sc.get("path") or rec.folder / sc["name"]), name=sc["name"])
+        sent.append(sc["name"])
+    refresh_remote(rec, client)
+    diff = compare(rec, host)
+    r.setdefault("uploads", []).append({
+        "at": _now(), "kind": "metadata-only", "deposition_id": dep_id,
+        "name": Path(rec.package["path"]).name, "bytes": int(rec.package.get("bytes", 0) or 0),
+        "md5": rec.package["md5"], "metadata_digest": metadata_digest(rec),
+        "package_sent": False, "sent": sent, "verified": not diff})
+    rec._note("upload", deposition=dep_id, kind="metadata-only", md5=rec.package["md5"],
+              differences=diff, host=host, sent=sent)
+    if diff:
+        raise RuntimeError(f"the swapped draft does not verify: {diff}")
+    return r
+
+
 def publish(rec: DepositRecord, client: ZenodoClient) -> dict:
     """Publish the draft -- irreversible, so gated on its own approval."""
     r = remote_view(rec, host_of(client.base))

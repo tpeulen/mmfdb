@@ -26,6 +26,9 @@ mmfdb-admin = "mmfdb.admin.cli:cli"
 
 [project.optional-dependencies]
 admin = []
+deposit = [
+    "requests>=2.20",
+]
 orm = [
     "sqlalchemy>=2.0",
 ]
