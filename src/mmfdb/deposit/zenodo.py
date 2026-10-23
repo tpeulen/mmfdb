@@ -34,10 +34,21 @@ PRODUCTION_HOST = "zenodo.org"
 SANDBOX_HOST = "sandbox.zenodo.org"
 
 
+_KNOWN_HOSTS = (PRODUCTION_HOST, SANDBOX_HOST)
+
+
 def host_of(base_url: str) -> str:
-    """Which repository a base URL points at."""
+    """Which repository a base URL points at.
+
+    Only the two Zenodo repositories are known; anything else raises instead
+    of silently counting as production (a mistyped or look-alike base URL
+    must never put a deposition on the wrong server).
+    """
     host = urllib.parse.urlsplit(base_url).hostname or base_url
-    return SANDBOX_HOST if "sandbox" in host else PRODUCTION_HOST
+    if host not in _KNOWN_HOSTS:
+        raise ValueError(f"unknown Zenodo host {host!r} in {base_url!r}: "
+                         f"expected one of {', '.join(_KNOWN_HOSTS)}")
+    return host
 
 
 def remote_view(rec: "DepositRecord", host: str = PRODUCTION_HOST) -> dict:
@@ -46,7 +57,8 @@ def remote_view(rec: "DepositRecord", host: str = PRODUCTION_HOST) -> dict:
     ``rec.remote`` is ``{"hosts": {"sandbox.zenodo.org": {...}, "zenodo.org":
     {...}}}``; each view holds what that repository knows of the record
     (deposition id, files, uploads, DOIs). Legacy sidecars with a flat remote
-    dict are migrated on load (see :meth:`DepositRecord.load`).
+    dict are quarantined under ``remote["_legacy"]`` on load and attached to
+    a host only by an explicit :func:`mmfdb.deposit.migrate_remote`.
     """
     return rec.remote.setdefault("hosts", {}).setdefault(host, {})
 
@@ -62,11 +74,14 @@ class ZenodoClient:
 
     def __init__(self, token: str | None = None, base: str = API, session: Any = None,
                  retries: int = 3) -> None:
+        from .credentials import env_name
+
         self.base = base.rstrip("/")
         self.token, self.token_source = (token, "given") if token else load_token(self.base)
         if not self.token:
             raise RuntimeError(f"no Zenodo token for {self.base}: enter it in the deposit "
-                               "tool (stored in the system keychain) or set ZENODO_TOKEN")
+                               "tool (stored in the system keychain) or set "
+                               f"{env_name(self.base)}")
         if session is None:
             import requests
 
@@ -245,10 +260,15 @@ def metadata_digest(rec: DepositRecord) -> str:
 
 
 def upload_history(rec: DepositRecord, host: str = PRODUCTION_HOST) -> list[dict]:
-    """Every upload of the record, oldest first: ``rec.remote["uploads"]``, preceded by the
-    uploads only the record's log knows (made before uploads were tracked)."""
+    """Every upload of the record *on this host*, oldest first: the host's
+    tracked uploads, preceded by the uploads only the record's log knows
+    (made before uploads were tracked). A log entry whose deposition is
+    tracked on ANY host counts as accounted for, so one host's history never
+    lists another host's deposition."""
     tracked = list(remote_view(rec, host).get("uploads", []))
     known = {(u["deposition_id"], u["md5"]) for u in tracked}
+    for other in rec.remote.get("hosts", {}).values():
+        known |= {(u.get("deposition_id"), u.get("md5")) for u in other.get("uploads", [])}
     older = [{"at": e["at"], "kind": "upload", "deposition_id": e.get("deposition"),
               "name": "", "bytes": 0, "md5": e.get("md5", ""),
               "verified": not e.get("differences")}
@@ -324,22 +344,32 @@ def record_status(rec: DepositRecord, host: str = PRODUCTION_HOST) -> dict:
     ``upload`` is what an upload would do now (:func:`upload_kind`), so
     ``current`` means: this package and this metadata are on Zenodo already.
     Read from the review state only -- no network; *Check* refreshes it.
+    A record whose legacy remote state is not attached to a host yet reports
+    ``state == "legacy remote"`` and ``legacy == True``: nothing is claimed
+    for either repository until the state is migrated to one.
     """
     c = rec.counts()
     b = blockers(rec)
+    legacy = "_legacy" in rec.remote
     r = remote_view(rec, host)
     hist = upload_history(rec, host)
     last = hist[-1] if hist else {}
+    if r.get("doi") and r.get("state") == "done":
+        state = "published"
+    elif r.get("deposition_id"):
+        state = "draft"
+    else:
+        state = "legacy remote" if legacy else "not uploaded"
     return {"name": rec.name, "approved": f"{c.get('approved', 0)}/{len(rec.items)}",
             "gate": "cleared" if not b else f"{len(b)} blocking",
             "upload": upload_kind(rec, host) if rec.package.get("md5") or r.get("deposition_id")
             else "no package",
             "deposition": str(r.get("deposition_id") or ""),
-            "state": "published" if r.get("doi") and r.get("state") == "done"
-            else ("draft" if r.get("deposition_id") else "not uploaded"),
+            "state": state,
             "reserved_doi": str(r.get("reserved_doi") or ""), "doi": str(r.get("doi") or ""),
             "last_upload": str(last.get("at", ""))[:16].replace("T", " "),
-            "uploads": len(hist), "md5": str(rec.package.get("md5") or "")}
+            "uploads": len(hist), "md5": str(rec.package.get("md5") or ""),
+            "legacy": legacy}
 
 
 def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = None) -> dict:
@@ -371,6 +401,9 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
         for key in ("doi", "published_at", "reserved_doi", "reserved_at"):
             r.pop(key, None)  # the new version has a DOI of its own
         dep = client.update_metadata(dep["id"], meta) if meta else dep
+        doi = _reserved(dep) or _reserved(client.deposition(dep["id"]))
+        if doi:  # the new draft mints its own DOI reservation: keep it in view
+            r["reserved_doi"], r["reserved_at"] = doi, _now()
     elif kind == "update":
         dep = client.update_metadata(dep_id, meta) if meta else client.deposition(dep_id)
     else:
@@ -400,7 +433,8 @@ def upload(rec: DepositRecord, client: ZenodoClient, metadata: dict | None = Non
         "metadata_digest": metadata_digest(rec), "package_sent": zp.name in sent,
         "sent": sent,
         "verified": not diff})
-    rec._note("upload", deposition=dep_id, kind=kind, md5=rec.package["md5"], differences=diff)
+    rec._note("upload", deposition=dep_id, kind=kind, md5=rec.package["md5"],
+              differences=diff, host=host)
     if diff:
         raise RuntimeError(f"uploaded {zp.name} does not verify: {diff}")
     return r

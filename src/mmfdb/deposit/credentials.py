@@ -64,6 +64,10 @@ def _env_name(base_url: str) -> str:
     return ENV_SANDBOX if "sandbox" in host else ENV
 
 
+#: Public alias: error messages name the variable a user can actually set.
+env_name = _env_name
+
+
 def load_token(base_url: str) -> tuple[str, str]:
     """``(token, source)``: the stored token, else the host's variable, else ``("", "")``."""
     tok = stored_token(base_url)

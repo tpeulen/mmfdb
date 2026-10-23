@@ -123,7 +123,8 @@ def package(folder: str, out_dir: str) -> None:
 
 def _client(sandbox: bool) -> ZenodoClient:
     """The client of zenodo.org or the sandbox; the token comes from the keychain or
-    ``ZENODO_TOKEN``, never from the command line."""
+    the host's environment variable (``ZENODO_TOKEN`` / ``ZENODO_SANDBOX_TOKEN``),
+    never from the command line."""
     return ZenodoClient(base="https://sandbox.zenodo.org/api" if sandbox else
                         "https://zenodo.org/api")
 
@@ -235,23 +236,56 @@ def check(folder: str, sandbox: bool) -> None:
     click.echo(compare(rec, _host(sandbox)) or "remote matches the package")
 
 
+@cli.command("migrate-remote")
+@click.argument("folder")
+@_SANDBOX
+@click.option("--production", is_flag=True,
+              help="Attach the legacy state to zenodo.org instead of the sandbox.")
+def migrate_remote_cmd(folder: str, sandbox: bool, production: bool) -> None:
+    """Attach a legacy flat remote state to ONE repository, explicitly.
+
+    A sidecar written before the remote state was kept per host does not say
+    which repository its deposition ids belong to; nothing acts on them until
+    this command names the host (--sandbox or --production, exactly one).
+    """
+    from .record import migrate_remote
+
+    if sandbox == production:  # neither, or both: ambiguous by definition
+        raise click.ClickException("name one repository: --sandbox or --production")
+    rec = _load(folder)
+    try:
+        legacy = migrate_remote(rec, _host(sandbox))
+    except ValueError as exc:
+        raise click.ClickException(str(exc))
+    rec.save()
+    click.echo(f"{rec.name}: legacy remote state (deposition "
+               f"{legacy.get('deposition_id')}) attached to {_host(sandbox)}; "
+               "the decision is in the record's log")
+
+
 @cli.command()
 @click.argument("folder")
 @_SANDBOX
 def history(folder: str, sandbox: bool) -> None:
-    """Every upload of the record and every published version."""
-    from .zenodo import upload_history
+    """Every upload of the record and every published version, for one repository."""
+    from .zenodo import remote_view, upload_history
 
     rec = _load(folder)
-    for u in upload_history(rec, _host(sandbox)):
+    host = _host(sandbox)
+    if rec.remote.get("_legacy"):
+        click.echo(f"legacy remote state, host not recorded -- "
+                   f"`python -m mmfdb.deposit migrate-remote {rec.folder} "
+                   "--sandbox|--production` attaches it")
+    for u in upload_history(rec, host):
         click.echo(f"{u['at'][:16]}  {u['kind']:12} {u['deposition_id']}  {u['md5']}  "
                    f"{'verified' if u.get('verified') else 'NOT verified'}")
-    for v in rec.remote.get("published", []):
+    r = remote_view(rec, host)
+    for v in r.get("published", []):
         click.echo(f"{str(v.get('published_at', ''))[:16]}  published    {v['deposition_id']}  "
                    f"DOI {v['doi']}")
-    if rec.remote.get("doi"):
-        click.echo(f"{str(rec.remote.get('published_at', ''))[:16]}  published    "
-                   f"{rec.remote['deposition_id']}  DOI {rec.remote['doi']}")
+    if r.get("doi"):
+        click.echo(f"{str(r.get('published_at', ''))[:16]}  published    "
+                   f"{r['deposition_id']}  DOI {r['doi']}")
 
 
 @cli.command("approve-publish")
@@ -274,10 +308,10 @@ def publish(folder: str, sandbox: bool) -> None:
     Refused unless the draft matches the package and publishing is approved.
     """
     rec = _load(folder)
-    b = blockers(rec, for_publish=True)
+    host = _host(sandbox)
+    b = blockers(rec, for_publish=True, host=host)
     if b:
-        raise click.ClickException(f"not cleared for publishing: {b[0]}")
-    host = "sandbox.zenodo.org" if sandbox else "zenodo.org"
+        raise click.ClickException(f"not cleared for publishing on {host}: {b[0]}")
     click.confirm(f"Publish {rec.name} on {host}? Publishing is irreversible: the record gets "
                   "a DOI and can never be deleted.", abort=True)
     click.confirm(f"Are you sure? The published files ({rec.package['bytes']:,} B, md5 "

@@ -477,25 +477,118 @@ def test_a_sandbox_trial_run_never_touches_the_production_state(record: Path, tm
     assert upload_plan(rec, "zenodo.org")["kind"] == "new"
 
 
-def test_a_legacy_flat_remote_state_becomes_the_sandbox_host(record: Path, tmp_path: Path):
-    """Sidecars written before host-separated state migrate to the sandbox
-    (every populated one was a sandbox trial run)."""
-    import json
-
-    from mmfdb.deposit.record import DepositRecord
-
-    flat = {"deposition_id": 624694, "state": "unsubmitted", "files": [],
+def _flat_remote(deposition_id: int = 624694) -> dict:
+    """A sidecar's remote state as the pre-sandbox-support writes left it."""
+    return {"deposition_id": deposition_id, "state": "unsubmitted",
+            "files": [{"name": "t4l-demo.zip", "md5": "x", "size": 3}],
             "uploads": [{"at": "2026-10-22T10:00:00", "kind": "new",
-                         "deposition_id": 624694, "md5": "x", "verified": True}]}
-    state = rec_path = record.parent / f"{record.name}.deposit.json"
+                         "deposition_id": deposition_id, "md5": "x", "verified": True}],
+            "reserved_doi": f"10.5281/zenodo.{deposition_id}"}
+
+
+def _write_flat_remote(record: Path, flat: dict) -> None:
+    state = record.parent / f"{record.name}.deposit.json"
     d = json.loads(state.read_text())
     d["remote"] = flat
     state.write_text(json.dumps(d))
+
+
+def test_a_legacy_flat_remote_is_quarantined_until_a_host_names_it(record: Path):
+    """A flat sidecar does not say which repository its deposition ids belong
+    to, and guessing (the sandbox, because every flat sidecar so far was a
+    sandbox run) would replay production ids against the sandbox and the other
+    way round. So the load keeps the state verbatim under ``remote["_legacy"]``
+    and no host view sees it: an upload starts a fresh draft, publishing is
+    refused, until the state is attached to an explicit host."""
+    from mmfdb.deposit import compare, upload_kind
+
+    flat = _flat_remote()
+    _write_flat_remote(record, flat)
+    rec = DepositRecord.load(record)
+    assert rec.remote["_legacy"] == flat  # verbatim, nothing dropped
+    assert rec.remote["hosts"] == {}  # no host was guessed
+    # both hosts refuse to act on it: the ids are unusable until migrated
+    assert upload_kind(rec, "sandbox.zenodo.org") == "new"
+    assert upload_kind(rec, "zenodo.org") == "new"
+    assert compare(rec, "sandbox.zenodo.org") == ["not uploaded"]
+    # the quarantine survives a save/reload: the legacy data is never lost
+    rec.save()
+    assert DepositRecord.load(record).remote["_legacy"] == flat
+
+
+def test_migrate_remote_attaches_the_legacy_state_to_one_named_host(record: Path):
+    """The explicit migration: names the host, moves the state verbatim, and
+    writes the decision into the record's log."""
+    from mmfdb.deposit import migrate_remote, upload_history, upload_kind
+
+    flat = _flat_remote()
+    _write_flat_remote(record, flat)
+    rec = DepositRecord.load(record)
+    rec._note("upload", deposition=624694, md5="x", differences=[])  # a pre-tracking log entry
+    migrate_remote(rec, "sandbox.zenodo.org", note="was a sandbox trial run")
+    assert rec.remote["hosts"]["sandbox.zenodo.org"] == flat
+    assert "_legacy" not in rec.remote
+    moved = rec.log[-1]
+    assert moved["event"] == "remote migrated" and moved["host"] == "sandbox.zenodo.org"
+    assert moved["deposition_id"] == 624694 and moved["note"] == "was a sandbox trial run"
+    assert upload_kind(rec, "sandbox.zenodo.org") == "update"  # package differs
+    # the pre-tracking log entry is now accounted for -- and only on its host
+    assert upload_history(rec, "sandbox.zenodo.org")
+    assert upload_history(rec, "zenodo.org") == []
+    rec.save()
     rec = DepositRecord.load(record)
     assert rec.remote["hosts"]["sandbox.zenodo.org"]["deposition_id"] == 624694
-    assert "zenodo.org" not in rec.remote["hosts"]
-    from mmfdb.deposit import upload_kind
-    assert upload_kind(rec, "sandbox.zenodo.org") == "update"  # package differs
+
+
+def test_migrate_remote_refuses_ambiguity_and_overwrites(record: Path):
+    """No legacy state, two hosts named, an unknown host, or a host that
+    already holds state: refused, the record is left as it was."""
+    from mmfdb.deposit import migrate_remote
+
+    _write_flat_remote(record, _flat_remote())
+    rec = DepositRecord.load(record)
+    with pytest.raises(ValueError, match="--sandbox|--production|migrate"):
+        migrate_remote(rec, "")  # no host named
+    with pytest.raises(ValueError, match="unknown host"):
+        migrate_remote(rec, "example.org")
+    migrate_remote(rec, "sandbox.zenodo.org")
+    with pytest.raises(ValueError, match="no legacy remote state"):
+        migrate_remote(rec, "zenodo.org")
+    # a host that already holds state is never overwritten
+    _write_flat_remote(record, _flat_remote(111))
+    rec2 = DepositRecord.load(record)
+    rec2.remote["hosts"]["zenodo.org"] = {"deposition_id": 42}
+    with pytest.raises(ValueError, match="already holds"):
+        migrate_remote(rec2, "zenodo.org")
+    assert rec2.remote["_legacy"]["deposition_id"] == 111  # untouched
+    assert rec2.remote["hosts"]["zenodo.org"] == {"deposition_id": 42}
+
+
+def test_a_flat_production_sidecar_is_never_replayed_against_the_sandbox(
+        record: Path, tmp_path: Path):
+    """The audit hazard: upload() with a quarantined legacy id starts a fresh
+    draft on the server it talks to -- it never PUTs to, or deletes files of,
+    the deposition the flat sidecar happened to name."""
+    _write_flat_remote(record, _flat_remote(12345))
+    rec = _cleared(record, tmp_path)
+    rec.save()  # the cleared review state on disk, then the legacy flat remote beside it
+    _write_flat_remote(record, _flat_remote(12345))
+    rec = DepositRecord.load(record)
+    fake = FakeZenodo()
+    sandbox = ZenodoClient(token="t", session=fake, base="https://sandbox.zenodo.org/api")
+    upload(rec, sandbox)
+    assert rec.remote["hosts"]["sandbox.zenodo.org"]["deposition_id"] == 7  # a fresh draft
+    assert all("12345" not in c[1] for c in fake.calls)  # the legacy id unused
+
+
+def test_record_status_says_the_legacy_state_is_waiting(record: Path):
+    from mmfdb.deposit import record_status
+
+    _write_flat_remote(record, _flat_remote())
+    rec = DepositRecord.load(record)
+    st = record_status(rec, "zenodo.org")
+    assert st["legacy"] is True and st["state"] == "legacy remote"
+    assert st["deposition"] == ""  # no host may claim the quarantined ids
 
 
 def test_the_upload_plan_names_every_file_operation(record: Path, tmp_path: Path):
@@ -653,3 +746,135 @@ def test_the_cli_lists_uploads_and_publishes_after_three_answers(record: Path, t
     assert r.exit_code != 0 and not fake.published
     r = run(cli_mod.cli, ["publish", str(record)], input="y\ny\nt4l-demo\n")
     assert r.exit_code == 0 and fake.published and "10.5281/zenodo.7" in r.output
+
+
+def test_the_cli_publish_gate_checks_the_host_it_publishes_on(record: Path, tmp_path: Path,
+                                                              monkeypatch):
+    """`publish --sandbox` gates on the sandbox's draft, not on production's
+    (a sandbox trial draft used to read "not uploaded" here -- or, the other
+    way round, a production draft waved a sandbox publish through)."""
+    from click.testing import CliRunner
+
+    from mmfdb.deposit import __main__ as cli_mod
+    from mmfdb.deposit.zenodo import SANDBOX_HOST
+
+    fake = FakeZenodo()
+    monkeypatch.setattr(cli_mod, "_client",
+                        lambda sandbox: ZenodoClient(token="t", session=fake, base=(
+                            "https://sandbox.zenodo.org/api" if sandbox
+                            else "https://zenodo.org/api")))
+    rec = _cleared(record, tmp_path)
+    upload(rec, ZenodoClient(token="t", session=fake, base="https://sandbox.zenodo.org/api"))
+    rec.approve_publish(by="tester")
+    rec.save()
+    run = CliRunner().invoke
+    r = run(cli_mod.cli, ["publish", str(record), "--sandbox"],
+            input="y\ny\n" + rec.name + "\n")
+    assert r.exit_code == 0, r.output
+    assert fake.published and SANDBOX_HOST in r.output
+
+
+def test_the_cli_refuses_to_publish_the_sandbox_when_only_production_matches(
+        record: Path, tmp_path: Path, monkeypatch):
+    """A production draft and a publish approval must not wave a `publish
+    --sandbox` through: the gate reads the sandbox's own (stale) draft."""
+    from click.testing import CliRunner
+
+    from mmfdb.deposit import __main__ as cli_mod
+    from mmfdb.deposit.zenodo import SANDBOX_HOST
+
+    fake = FakeZenodo()
+    monkeypatch.setattr(cli_mod, "_client",
+                        lambda sandbox: ZenodoClient(token="t", session=fake, base=(
+                            "https://sandbox.zenodo.org/api" if sandbox
+                            else "https://zenodo.org/api")))
+    rec = _cleared(record, tmp_path)
+    upload(rec, ZenodoClient(token="t", session=fake))  # production draft, matching
+    rec.remote["hosts"][SANDBOX_HOST] = {"deposition_id": 999, "files": [
+        {"name": "stale.zip", "md5": "deadbeef", "size": 1}]}
+    rec.approve_publish(by="tester")
+    rec.save()
+    r = CliRunner().invoke(cli_mod.cli, ["publish", str(record), "--sandbox"],
+                           input="y\ny\n" + rec.name + "\n")
+    assert r.exit_code != 0 and not fake.published
+    assert "not cleared for publishing on sandbox.zenodo.org" in r.output  # refused at the gate
+    assert "Publish " + rec.name not in r.output  # no confirmation was even asked
+
+
+def test_the_cli_history_shows_each_host_s_state(record: Path, tmp_path: Path, monkeypatch):
+    """Published versions and DOIs come from the host's view -- `history`
+    used to read the flat fields migration empties and never showed any."""
+    from click.testing import CliRunner
+
+    from mmfdb.deposit import __main__ as cli_mod
+
+    fake = FakeZenodo()
+    monkeypatch.setattr(cli_mod, "_client", lambda sandbox: ZenodoClient(token="t", session=fake))
+    rec = _cleared(record, tmp_path)
+    upload(rec, ZenodoClient(token="t", session=fake))
+    rec.approve_publish(by="tester")
+    publish(rec, ZenodoClient(token="t", session=fake))
+    rec.save()
+    run = CliRunner().invoke
+    out = run(cli_mod.cli, ["history", str(record)]).output
+    assert "published" in out and "10.5281/zenodo.7" in out
+    # the sandbox history shows none of it: nothing was ever uploaded there
+    out = run(cli_mod.cli, ["history", str(record), "--sandbox"]).output
+    assert "published" not in out and "10.5281" not in out
+
+
+def test_a_new_version_gets_its_own_reserved_doi(record: Path, tmp_path: Path):
+    """The new-version draft mints a fresh DOI reservation; the published
+    version's DOI stays with the version that owns it."""
+    from mmfdb.deposit import reserve_doi, upload_kind
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rec = _cleared(record, tmp_path)
+    doi = reserve_doi(rec, client)
+    assert doi == "10.5281/zenodo.7"
+    upload(rec, client)
+    rec.approve_publish(by="tester")
+    publish(rec, client)
+    rec.save()
+    assert _prod(rec)["doi"] == doi
+    rec = _change(rec, record, tmp_path, b"# demo v2\n")
+    assert upload_kind(rec) == "new version"
+    upload(rec, client)
+    assert _prod(rec)["deposition_id"] == 8 and "doi" not in _prod(rec)
+    assert _prod(rec)["reserved_doi"] == "10.5281/zenodo.8"  # the new draft's own DOI
+    assert _prod(rec)["published"][-1]["doi"] == doi  # v1 keeps the DOI it published under
+
+
+def test_host_of_knows_only_the_two_zenodo_hosts():
+    """Any other base URL refuses instead of silently counting as production."""
+    from mmfdb.deposit import host_of
+
+    assert host_of("https://zenodo.org/api") == "zenodo.org"
+    assert host_of("https://sandbox.zenodo.org/api") == "sandbox.zenodo.org"
+    with pytest.raises(ValueError, match="unknown Zenodo host"):
+        host_of("https://zenodo.org.evil.com/api")
+    with pytest.raises(ValueError, match="unknown Zenodo host"):
+        host_of("https://example.org/api")
+
+
+def test_the_cli_migrates_a_legacy_sidecar_only_when_a_host_is_named(
+        record: Path, tmp_path: Path):
+    from click.testing import CliRunner
+
+    from mmfdb.deposit import __main__ as cli_mod
+    from mmfdb.deposit.record import DepositRecord
+
+    _write_flat_remote(record, _flat_remote())
+    run = CliRunner().invoke
+    r = run(cli_mod.cli, ["migrate-remote", str(record)])
+    assert r.exit_code != 0 and "sandbox" in r.output  # refused: no host named
+    r = run(cli_mod.cli, ["migrate-remote", str(record), "--sandbox", "--production"])
+    assert r.exit_code != 0  # refused: ambiguous
+    r = run(cli_mod.cli, ["migrate-remote", str(record), "--sandbox"])
+    assert r.exit_code == 0 and "624694" in r.output, r.output
+    rec = DepositRecord.load(record)
+    assert rec.remote["hosts"]["sandbox.zenodo.org"]["deposition_id"] == 624694
+    assert any(e["event"] == "remote migrated" for e in rec.log)
+    r = run(cli_mod.cli, ["migrate-remote", str(record), "--production"])
+    assert r.exit_code != 0 and "no legacy remote state" in r.output

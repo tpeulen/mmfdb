@@ -432,17 +432,58 @@ def check_item(folder: Path, item: Item, rec: DepositRecord | None = None) -> li
     return [str(p) for p in problems]
 
 
-def _migrate_remote(remote: dict) -> dict:
-    """A legacy flat remote dict becomes the sandbox host's view.
+#: The keys that make a flat remote dict carry deposition state (ids a host
+#: would act on), as opposed to harmless display leftovers.
+_DEPOSITION_KEYS = frozenset({"deposition_id", "doi", "state", "files", "uploads",
+                              "published", "reserved_doi", "reserved_at", "published_at"})
 
-    Host-separated remote state (``{"hosts": {...}}``) arrived with the
-    sandbox support; every flat sidecar still holding a deposition was
-    written by a sandbox trial run (production deposits had not begun), so
-    its state belongs to sandbox.zenodo.org.
+
+def _migrate_remote(remote: dict) -> dict:
+    """A legacy flat remote dict is quarantined -- never attributed to a host.
+
+    A flat sidecar does not say which repository its deposition ids belong to.
+    Guessing (the sandbox: every flat sidecar written so far was a sandbox
+    trial run) would replay production ids against sandbox.zenodo.org and the
+    other way round -- :func:`mmfdb.deposit.upload` would PUT metadata to, and
+    delete files from, a draft on the wrong server. So the state moves
+    verbatim under ``remote["_legacy"]``, no host view sees it, and the safe
+    behaviour follows: an upload starts a fresh draft, publishing reads "not
+    uploaded". :func:`migrate_remote` attaches the state to an explicitly
+    named host.
     """
-    if "hosts" in remote or "deposition_id" not in remote:
+    if "hosts" in remote or "_legacy" in remote or not _DEPOSITION_KEYS & remote.keys():
         return remote
-    return {"hosts": {"sandbox.zenodo.org": remote}}
+    return {"_legacy": remote, "hosts": {}}
+
+
+def migrate_remote(rec: DepositRecord, host: str, note: str = "") -> dict:
+    """Attach a quarantined legacy remote state to one explicitly named host.
+
+    The one deliberate host attribution (a sidecar written before the remote
+    state was kept per host): the state moves verbatim into
+    ``rec.remote["hosts"][host]``, the log records the decision, and the
+    record should be saved. Refused -- the record left unchanged -- when
+    there is no legacy state, when *host* is not one of the two Zenodo
+    repositories, or when that host already holds state (never overwritten).
+    """
+    from .zenodo import PRODUCTION_HOST, SANDBOX_HOST
+
+    if host not in (PRODUCTION_HOST, SANDBOX_HOST):
+        raise ValueError(f"unknown host {host!r}: migrate to {PRODUCTION_HOST!r} "
+                         f"or {SANDBOX_HOST!r}")
+    legacy = rec.remote.get("_legacy")
+    if not legacy:
+        raise ValueError(f"{rec.name}: no legacy remote state to migrate")
+    hosts = rec.remote.setdefault("hosts", {})
+    if hosts.get(host):
+        raise ValueError(f"{rec.name}: {host} already holds remote state "
+                         f"(deposition {hosts[host].get('deposition_id')}); "
+                         "not overwriting it")
+    hosts[host] = legacy
+    del rec.remote["_legacy"]
+    rec._note("remote migrated", host=host, deposition_id=legacy.get("deposition_id"),
+              note=note)
+    return legacy
 
 
 def blockers(rec: DepositRecord, for_publish: bool = False, host: str = "zenodo.org") -> list[str]:
