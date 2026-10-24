@@ -531,7 +531,7 @@ save__flr_fit_parameter.D
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name d
    _item_description.description
-;     Model parameter D used in TCSPC decay models. Refer to the specific model documentation for the detailed physical meaning.
+;     Translational diffusion coefficient of the diffusing species (µm²/s).
 ;
 save_
 
@@ -1093,7 +1093,7 @@ save__flr_fit_parameter.fcs_abt1
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name fcs_abt1
    _item_description.description
-;     Amplitude of an individual antibunching / anisotropy / anticorrelation component (dimensionless).
+;     Time constant of an individual antibunching / anticorrelation component.
 ;
 save_
 
@@ -1104,7 +1104,7 @@ save__flr_fit_parameter.fcs_abt2
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name fcs_abt2
    _item_description.description
-;     Amplitude of an individual antibunching / anisotropy / anticorrelation component (dimensionless).
+;     Time constant of an individual antibunching / anticorrelation component.
 ;
 save_
 
@@ -1115,7 +1115,7 @@ save__flr_fit_parameter.fcs_abt3
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name fcs_abt3
    _item_description.description
-;     Amplitude of an individual antibunching / anisotropy / anticorrelation component (dimensionless).
+;     Time constant of an individual antibunching / anticorrelation component.
 ;
 save_
 
@@ -1126,7 +1126,7 @@ save__flr_fit_parameter.fcs_abt4
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name fcs_abt4
    _item_description.description
-;     Amplitude of an individual antibunching / anisotropy / anticorrelation component (dimensionless).
+;     Time constant of an individual antibunching / anticorrelation component.
 ;
 save_
 
@@ -1137,7 +1137,7 @@ save__flr_fit_parameter.fcs_abt5
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name fcs_abt5
    _item_description.description
-;     Amplitude of an individual antibunching / anisotropy / anticorrelation component (dimensionless).
+;     Time constant of an individual antibunching / anticorrelation component.
 ;
 save_
 
@@ -2491,7 +2491,7 @@ save__flr_fit_parameter.tcspc_Rdye
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name tcspc_rdye
    _item_description.description
-;     Characteristic interaction radius or distance parameter for the dye3quencher system.
+;     Characteristic interaction radius or distance parameter for the dye–quencher system.
 ;
 save_
 
