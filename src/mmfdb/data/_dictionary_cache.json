@@ -182058,7 +182058,7 @@
           "name": "_mmfdb_artifact.checksum",
           "category": "mmfdb_artifact",
           "attribute": "checksum",
-          "description": " Digest of the payload, lowercase hexadecimal, in the algorithm named by _mmfdb_artifact.checksum_algorithm.  This is what makes an artifact held by reference, or embedded in a container, restorable with a guarantee rather than merely restorable.",
+          "description": " Digest of the payload, lowercase hexadecimal, in the algorithm named by _mmfdb_artifact.checksum_algorithm.  This is what makes an artifact held by reference, or embedded in a container, restorable with a guarantee rather than merely restorable.  What the digest is taken over is stated by _mmfdb_artifact.checksum_scope: the stored bytes of a file artifact, or, for a directory artifact, a canonical manifest of its members -- never an unstated convention.",
           "type_code": "code",
           "mandatory": false,
           "enumerations": [],
@@ -182088,6 +182088,26 @@
           "child": null,
           "schema_table": "mmfdb_artifact",
           "schema_column": "checksum_algorithm",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "checksum_scope": {
+          "name": "_mmfdb_artifact.checksum_scope",
+          "category": "mmfdb_artifact",
+          "attribute": "checksum_scope",
+          "description": " What byte stream _mmfdb_artifact.checksum is the digest of.  A digest whose input is not stated can be neither recomputed nor trusted, and a directory has no single byte stream, so the convention must be named on the row rather than guessed at. `file_bytes` is the artifact payload read as one byte stream: the exact stored bytes of a file.  It is the default, and the only scope a `local_file` artifact may meaningfully carry. `directory_manifest` means the checksum of a directory artifact is the digest, in the algorithm named by _mmfdb_artifact.checksum_algorithm, over a canonical manifest of the directory's member files: one newline-terminated UTF-8 line per member, each line \"<member digest>  <member size in octets>  <member path>\", the member path relative to the artifact and the lines sorted by member path byte-wise ascending.  The member digest is the member's own content digest in the same algorithm.  The hashed input carries no timestamps, no permissions and no other mutable metadata, so the digest is order-independent and reproducible; renaming, adding, deleting or altering any member changes it.  The digest is an aggregate over a manifest, NOT the digest of any one file's bytes.",
+          "type_code": "code",
+          "mandatory": false,
+          "enumerations": [
+            "file_bytes",
+            "directory_manifest"
+          ],
+          "enum_details": {},
+          "default_value": "file_bytes",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_artifact",
+          "schema_column": "checksum_scope",
           "schema_status": "",
           "schema_foreign_key": ""
         },
@@ -362414,7 +362434,7 @@
       "name": "_mmfdb_artifact.checksum",
       "category": "mmfdb_artifact",
       "attribute": "checksum",
-      "description": " Digest of the payload, lowercase hexadecimal, in the algorithm named by _mmfdb_artifact.checksum_algorithm.  This is what makes an artifact held by reference, or embedded in a container, restorable with a guarantee rather than merely restorable.",
+      "description": " Digest of the payload, lowercase hexadecimal, in the algorithm named by _mmfdb_artifact.checksum_algorithm.  This is what makes an artifact held by reference, or embedded in a container, restorable with a guarantee rather than merely restorable.  What the digest is taken over is stated by _mmfdb_artifact.checksum_scope: the stored bytes of a file artifact, or, for a directory artifact, a canonical manifest of its members -- never an unstated convention.",
       "type_code": "code",
       "mandatory": false,
       "enumerations": [],
@@ -362444,6 +362464,26 @@
       "child": null,
       "schema_table": "mmfdb_artifact",
       "schema_column": "checksum_algorithm",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_artifact.checksum_scope": {
+      "name": "_mmfdb_artifact.checksum_scope",
+      "category": "mmfdb_artifact",
+      "attribute": "checksum_scope",
+      "description": " What byte stream _mmfdb_artifact.checksum is the digest of.  A digest whose input is not stated can be neither recomputed nor trusted, and a directory has no single byte stream, so the convention must be named on the row rather than guessed at. `file_bytes` is the artifact payload read as one byte stream: the exact stored bytes of a file.  It is the default, and the only scope a `local_file` artifact may meaningfully carry. `directory_manifest` means the checksum of a directory artifact is the digest, in the algorithm named by _mmfdb_artifact.checksum_algorithm, over a canonical manifest of the directory's member files: one newline-terminated UTF-8 line per member, each line \"<member digest>  <member size in octets>  <member path>\", the member path relative to the artifact and the lines sorted by member path byte-wise ascending.  The member digest is the member's own content digest in the same algorithm.  The hashed input carries no timestamps, no permissions and no other mutable metadata, so the digest is order-independent and reproducible; renaming, adding, deleting or altering any member changes it.  The digest is an aggregate over a manifest, NOT the digest of any one file's bytes.",
+      "type_code": "code",
+      "mandatory": false,
+      "enumerations": [
+        "file_bytes",
+        "directory_manifest"
+      ],
+      "enum_details": {},
+      "default_value": "file_bytes",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_artifact",
+      "schema_column": "checksum_scope",
       "schema_status": "",
       "schema_foreign_key": ""
     },
@@ -368894,7 +368934,7 @@
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ma.dic": 1781724428.0,
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ihm_ext.dic": 1781724426.0,
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ihm_flr_ext.dic": 1781724457.0,
-    "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic": 1792824918.5063512
+    "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic": 1792873900.153824
   },
   "hashes": {
     "mmcif_ddl.dic": "fbf02316948dfbab7f1261a13c31e892de3648a0dbdae0864c6314bba63e8768",
@@ -368904,7 +368944,7 @@
     "mmcif_ma.dic": "aeb205bbf23d459089c694eec004978c78497e5f5d3dd5642120dd0d62e9b844",
     "mmcif_ihm_ext.dic": "9d2d5ba4a1e683b572cb35b473b3d81312912beb9cd62d1a450b3c36c0fb4f55",
     "mmcif_ihm_flr_ext.dic": "92ac155d1225e7c45484d04747744f8d9548f6b5bfc3fbba98cea365db7ffcb2",
-    "mmfdb_flr_ext.dic": "319e1a73411529a6bc133caf344f97deb098bf0f56028cd911d3a62b69e16268"
+    "mmfdb_flr_ext.dic": "1c7c7fb80cbac9e88cfd2e850468d2765c8d350574318ab64b695e2e9fa0e668"
   },
   "dictionary_meta": {
     "mmcif_ddl.dic": {
@@ -368945,7 +368985,7 @@
     "mmfdb_flr_ext.dic": {
       "title": "mmfdb_flr_ext.dic",
       "datablock_id": "mmfdb_flr_ext.dic",
-      "version": "1.16"
+      "version": "1.17"
     }
   }
 }

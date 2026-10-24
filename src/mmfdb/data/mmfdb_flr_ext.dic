@@ -20,7 +20,7 @@ data_mmfdb_flr_ext.dic
 
     _dictionary.title            mmfdb_flr_ext.dic
     _dictionary.datablock_id     mmfdb_flr_ext.dic
-    _dictionary.version          1.16
+    _dictionary.version          1.17
 
 save_flr_fret_forster_radius
    _category.id              flr_fret_forster_radius
@@ -4764,7 +4764,10 @@ save__mmfdb_artifact.checksum
 ;     Digest of the payload, lowercase hexadecimal, in the algorithm named
       by _mmfdb_artifact.checksum_algorithm.  This is what makes an artifact
       held by reference, or embedded in a container, restorable with a
-      guarantee rather than merely restorable.
+      guarantee rather than merely restorable.  What the digest is taken
+      over is stated by _mmfdb_artifact.checksum_scope: the stored bytes of
+      a file artifact, or, for a directory artifact, a canonical manifest
+      of its members -- never an unstated convention.
 ;
 save_
 
@@ -4784,6 +4787,43 @@ save__mmfdb_artifact.checksum_algorithm
     _item_enumeration.value
       sha256
       md5
+save_
+
+save__mmfdb_artifact.checksum_scope
+   _item.name                "_mmfdb_artifact.checksum_scope"
+   _item.category_id         mmfdb_artifact
+   _item_type.code           code
+   _item.mandatory_code      no
+   _item_default.value       file_bytes
+   _mmfdb_schema.table_name  mmfdb_artifact
+   _mmfdb_schema.column_name checksum_scope
+   _item_description.description
+;     What byte stream _mmfdb_artifact.checksum is the digest of.  A digest
+      whose input is not stated can be neither recomputed nor trusted, and
+      a directory has no single byte stream, so the convention must be
+      named on the row rather than guessed at.
+
+      `file_bytes` is the artifact payload read as one byte stream: the
+      exact stored bytes of a file.  It is the default, and the only scope
+      a `local_file` artifact may meaningfully carry.
+
+      `directory_manifest` means the checksum of a directory artifact is
+      the digest, in the algorithm named by _mmfdb_artifact.checksum_algorithm,
+      over a canonical manifest of the directory's member files: one
+      newline-terminated UTF-8 line per member, each line
+      "<member digest>  <member size in octets>  <member path>", the member
+      path relative to the artifact and the lines sorted by member path
+      byte-wise ascending.  The member digest is the member's own content
+      digest in the same algorithm.  The hashed input carries no
+      timestamps, no permissions and no other mutable metadata, so the
+      digest is order-independent and reproducible; renaming, adding,
+      deleting or altering any member changes it.  The digest is an
+      aggregate over a manifest, NOT the digest of any one file's bytes.
+;
+    loop_
+    _item_enumeration.value
+      file_bytes
+      directory_manifest
 save_
 
 save__mmfdb_artifact.created_by_user_id

@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
-SCHEMA_VERSION = 52
+SCHEMA_VERSION = 53
 
 # Ordered migration waterfall: target_version → migration function.
 # Each function receives an open sqlite3.Connection and transforms the
@@ -575,6 +575,7 @@ CREATE_TABLES_SQL = [
         size_bytes INTEGER,
         checksum TEXT,
         checksum_algorithm TEXT DEFAULT 'sha256',
+        checksum_scope TEXT DEFAULT 'file_bytes',
         row_count INTEGER,
         validation_status TEXT DEFAULT 'unvalidated',
         validation_message TEXT,
@@ -867,6 +868,7 @@ _CANONICAL_TABLE_DEFS: dict[str, _TableDef] = {
         _Column("size_bytes", "INTEGER"),
         _Column("checksum", "TEXT"),
         _Column("checksum_algorithm", "TEXT", default="'sha256'"),
+        _Column("checksum_scope", "TEXT", default="'file_bytes'"),
         _Column("row_count", "INTEGER"),
         _Column("validation_status", "TEXT", default="'unvalidated'",
                 check="validation_status IN ('unvalidated','valid','invalid','warning')"),
@@ -2160,6 +2162,23 @@ def _migrate_v52_record_license(conn: sqlite3.Connection) -> None:
 
 
 MIGRATIONS[52] = _migrate_v52_record_license
+
+
+def _migrate_v53_artifact_checksum_scope(conn: sqlite3.Connection) -> None:
+    """State what an artifact checksum digests.
+
+    ``mmfdb_artifact.checksum_scope`` carries the dictionary-declared
+    convention (``mmfdb_flr_ext.dic`` 1.17): ``file_bytes`` for a digest of
+    the stored bytes, ``directory_manifest`` for a digest over the sorted
+    per-member digest/size/path manifest of a directory artifact.  Existing
+    rows predate the column; their checksums were file bytes, which is the
+    column's default.
+    """
+    _ensure_column(conn, "mmfdb_artifact", "checksum_scope",
+                   "TEXT DEFAULT 'file_bytes'")
+
+
+MIGRATIONS[53] = _migrate_v53_artifact_checksum_scope
 
 
 def migrate_schema(conn: sqlite3.Connection) -> MigrationReport | None:
