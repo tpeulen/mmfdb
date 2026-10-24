@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
-SCHEMA_VERSION = 51
+SCHEMA_VERSION = 52
 
 # Ordered migration waterfall: target_version → migration function.
 # Each function receives an open sqlite3.Connection and transforms the
@@ -2144,6 +2144,22 @@ def _migrate_v51_drop_placeholder_spectra(conn: sqlite3.Connection) -> None:
 
 
 MIGRATIONS[51] = _migrate_v51_drop_placeholder_spectra
+
+
+def _migrate_v52_record_license(conn: sqlite3.Connection) -> None:
+    """Add the ``mmfdb_record`` table for the record-wide default terms.
+
+    The table is dictionary-declared (``mmfdb_flr_ext.dic``, the new
+    single-instance ``mmfdb_record`` category), so
+    :func:`reconcile_current_schema` creates it. The migration exists only to
+    advance the version stamp: a database stamped at the previous version
+    never re-enters the migration waterfall, so without this bump it would
+    never see the new table at all.
+    """
+    reconcile_current_schema(conn)
+
+
+MIGRATIONS[52] = _migrate_v52_record_license
 
 
 def migrate_schema(conn: sqlite3.Connection) -> MigrationReport | None:

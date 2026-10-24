@@ -181687,6 +181687,82 @@
         }
       }
     },
+    "mmfdb_record": {
+      "name": "mmfdb_record",
+      "description": "The record this data block describes, and the terms of use it is released under, stated ONCE for the record instead of repeated on every artifact row. A single-instance category (the upstream _entry precedent): one row per data block, keyed by record_id.  Its license, terms and terms_url are the record-wide DEFAULT: they govern every mmfdb_artifact row in this block that does not state terms of its own.  The artifact row remains the override, and the two kinds of \"no artifact value\" are not the same thing: * an explicit _mmfdb_artifact.license value wins for that artifact; * \".\" on an artifact row means the record default governs it; * \"?\" on an artifact row means the terms are UNKNOWN -- it must never be read as inheriting the default, because to whoever redistributes the artifact, unknown terms and the record's terms are different legal positions; * nothing stated at either level means the terms are unknown, and a writer should say so out of band rather than guess. Conciseness is the point, but not at the cost of meaning: dropping a per-row license is only correct when the record-level statement is present, and only when the rows really do share the terms.",
+      "mandatory": false,
+      "key_item": "_mmfdb_record.record_id",
+      "items": {
+        "record_id": {
+          "name": "_mmfdb_record.record_id",
+          "category": "mmfdb_record",
+          "attribute": "record_id",
+          "description": " Names the record: the data block's own identifier, so a row in the store and a data block in an export refer to the same thing.",
+          "type_code": "code",
+          "mandatory": true,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_record",
+          "schema_column": "record_id",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "license": {
+          "name": "_mmfdb_record.license",
+          "category": "mmfdb_record",
+          "attribute": "license",
+          "description": " The record-wide default license: an SPDX identifier WHERE ONE EXISTS -- \"CC-BY-4.0\", \"MIT\" -- under the same rule as _mmfdb_artifact.license, which this default stands behind. Deliberately not mandatory and deliberately not enumerated, for the same reasons as the artifact item: much scientific data is released under conditions with no SPDX identifier (use _mmfdb_record.terms for those), and the SPDX list moves under a frozen file.",
+          "type_code": "line",
+          "mandatory": false,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_record",
+          "schema_column": "license",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "terms": {
+          "name": "_mmfdb_record.terms",
+          "category": "mmfdb_record",
+          "attribute": "terms",
+          "description": " The record's default conditions of use in words, for data whose terms have no SPDX identifier -- \"free for academic use\", \"no commercial redistribution\". Carried verbatim, like _mmfdb_artifact.terms.  A summary of a licence is not a licence.",
+          "type_code": "text",
+          "mandatory": false,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_record",
+          "schema_column": "terms",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        },
+        "terms_url": {
+          "name": "_mmfdb_record.terms_url",
+          "category": "mmfdb_record",
+          "attribute": "terms_url",
+          "description": " Where the record's default terms actually live, so a reader can check them rather than trust this file's paraphrase.",
+          "type_code": "code",
+          "mandatory": false,
+          "enumerations": [],
+          "enum_details": {},
+          "default_value": "",
+          "parent": null,
+          "child": null,
+          "schema_table": "mmfdb_record",
+          "schema_column": "terms_url",
+          "schema_status": "",
+          "schema_foreign_key": ""
+        }
+      }
+    },
     "mmfdb_artifact": {
       "name": "mmfdb_artifact",
       "description": "Dataset artifact representing a raw measurement or processed result. Ownership and visibility are tracked via created_by_user_id and is_public for dataset-browser scoping.",
@@ -361981,6 +362057,74 @@
       "schema_status": "",
       "schema_foreign_key": ""
     },
+    "_mmfdb_record.record_id": {
+      "name": "_mmfdb_record.record_id",
+      "category": "mmfdb_record",
+      "attribute": "record_id",
+      "description": " Names the record: the data block's own identifier, so a row in the store and a data block in an export refer to the same thing.",
+      "type_code": "code",
+      "mandatory": true,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_record",
+      "schema_column": "record_id",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_record.license": {
+      "name": "_mmfdb_record.license",
+      "category": "mmfdb_record",
+      "attribute": "license",
+      "description": " The record-wide default license: an SPDX identifier WHERE ONE EXISTS -- \"CC-BY-4.0\", \"MIT\" -- under the same rule as _mmfdb_artifact.license, which this default stands behind. Deliberately not mandatory and deliberately not enumerated, for the same reasons as the artifact item: much scientific data is released under conditions with no SPDX identifier (use _mmfdb_record.terms for those), and the SPDX list moves under a frozen file.",
+      "type_code": "line",
+      "mandatory": false,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_record",
+      "schema_column": "license",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_record.terms": {
+      "name": "_mmfdb_record.terms",
+      "category": "mmfdb_record",
+      "attribute": "terms",
+      "description": " The record's default conditions of use in words, for data whose terms have no SPDX identifier -- \"free for academic use\", \"no commercial redistribution\". Carried verbatim, like _mmfdb_artifact.terms.  A summary of a licence is not a licence.",
+      "type_code": "text",
+      "mandatory": false,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_record",
+      "schema_column": "terms",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
+    "_mmfdb_record.terms_url": {
+      "name": "_mmfdb_record.terms_url",
+      "category": "mmfdb_record",
+      "attribute": "terms_url",
+      "description": " Where the record's default terms actually live, so a reader can check them rather than trust this file's paraphrase.",
+      "type_code": "code",
+      "mandatory": false,
+      "enumerations": [],
+      "enum_details": {},
+      "default_value": "",
+      "parent": null,
+      "child": null,
+      "schema_table": "mmfdb_record",
+      "schema_column": "terms_url",
+      "schema_status": "",
+      "schema_foreign_key": ""
+    },
     "_mmfdb_artifact.artifact_id": {
       "name": "_mmfdb_artifact.artifact_id",
       "category": "mmfdb_artifact",
@@ -368750,7 +368894,7 @@
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ma.dic": 1781724428.0,
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ihm_ext.dic": 1781724426.0,
     "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmcif_ihm_flr_ext.dic": 1781724457.0,
-    "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic": 1792784992.3555603
+    "/Users/tpeulen/dev/mmfdb/src/mmfdb/data/mmfdb_flr_ext.dic": 1792818449.8498607
   },
   "hashes": {
     "mmcif_ddl.dic": "fbf02316948dfbab7f1261a13c31e892de3648a0dbdae0864c6314bba63e8768",
@@ -368760,7 +368904,7 @@
     "mmcif_ma.dic": "aeb205bbf23d459089c694eec004978c78497e5f5d3dd5642120dd0d62e9b844",
     "mmcif_ihm_ext.dic": "9d2d5ba4a1e683b572cb35b473b3d81312912beb9cd62d1a450b3c36c0fb4f55",
     "mmcif_ihm_flr_ext.dic": "92ac155d1225e7c45484d04747744f8d9548f6b5bfc3fbba98cea365db7ffcb2",
-    "mmfdb_flr_ext.dic": "61bf2583e5a11abae945b2b695f166b6361fb36fa16f4221664d2190fe18f964"
+    "mmfdb_flr_ext.dic": "930ad8050a13cfe4ec8cec1cca6c523b7bb676874932e6cdf1027ba80a787f06"
   },
   "dictionary_meta": {
     "mmcif_ddl.dic": {
@@ -368801,7 +368945,7 @@
     "mmfdb_flr_ext.dic": {
       "title": "mmfdb_flr_ext.dic",
       "datablock_id": "mmfdb_flr_ext.dic",
-      "version": "1.15"
+      "version": "1.16"
     }
   }
 }

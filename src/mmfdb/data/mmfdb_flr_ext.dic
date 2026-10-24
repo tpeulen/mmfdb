@@ -20,7 +20,7 @@ data_mmfdb_flr_ext.dic
 
     _dictionary.title            mmfdb_flr_ext.dic
     _dictionary.datablock_id     mmfdb_flr_ext.dic
-    _dictionary.version          1.15
+    _dictionary.version          1.16
 
 save_flr_fret_forster_radius
    _category.id              flr_fret_forster_radius
@@ -4368,6 +4368,104 @@ save__mmfdb_spectrum.intensity_unit
       counts
       per_molar_per_centimetre
       dimensionless
+save_
+
+save_mmfdb_record
+   _category.id              mmfdb_record
+   _category.description
+;     The record this data block describes, and the terms of use it is
+      released under, stated ONCE for the record instead of repeated on
+      every artifact row.
+
+      A single-instance category (the upstream _entry precedent): one row
+      per data block, keyed by record_id.  Its license, terms and terms_url
+      are the record-wide DEFAULT: they govern every mmfdb_artifact row in
+      this block that does not state terms of its own.  The artifact row
+      remains the override, and the two kinds of "no artifact value" are
+      not the same thing:
+
+      * an explicit _mmfdb_artifact.license value wins for that artifact;
+      * "." on an artifact row means the record default governs it;
+      * "?" on an artifact row means the terms are UNKNOWN -- it must never
+        be read as inheriting the default, because to whoever redistributes
+        the artifact, unknown terms and the record's terms are different
+        legal positions;
+      * nothing stated at either level means the terms are unknown, and a
+        writer should say so out of band rather than guess.
+
+      Conciseness is the point, but not at the cost of meaning: dropping a
+      per-row license is only correct when the record-level statement is
+      present, and only when the rows really do share the terms.
+
+;
+   _category.mandatory_code  no
+   _category_key.name        "_mmfdb_record.record_id"
+save_
+
+save__mmfdb_record.record_id
+   _item.name                "_mmfdb_record.record_id"
+   _item.category_id         mmfdb_record
+   _item_type.code           code
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_record
+   _mmfdb_schema.column_name record_id
+   _item_description.description
+;     Names the record: the data block's own identifier, so a row in the
+      store and a data block in an export refer to the same thing.
+
+;
+save_
+
+save__mmfdb_record.license
+   _item.name                "_mmfdb_record.license"
+   _item.category_id         mmfdb_record
+   _item_type.code           line
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_record
+   _mmfdb_schema.column_name license
+   _item_description.description
+;     The record-wide default license: an SPDX identifier WHERE ONE EXISTS
+      -- "CC-BY-4.0", "MIT" -- under the same rule as
+      _mmfdb_artifact.license, which this default stands behind.
+
+      Deliberately not mandatory and deliberately not enumerated, for the
+      same reasons as the artifact item: much scientific data is released
+      under conditions with no SPDX identifier (use _mmfdb_record.terms for
+      those), and the SPDX list moves under a frozen file.
+
+;
+save_
+
+save__mmfdb_record.terms
+   _item.name                "_mmfdb_record.terms"
+   _item.category_id         mmfdb_record
+   _item_type.code           text
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_record
+   _mmfdb_schema.column_name terms
+   _item_description.description
+;     The record's default conditions of use in words, for data whose terms
+      have no SPDX identifier -- "free for academic use", "no commercial
+      redistribution".
+
+      Carried verbatim, like _mmfdb_artifact.terms.  A summary of a licence
+      is not a licence.
+
+;
+save_
+
+save__mmfdb_record.terms_url
+   _item.name                "_mmfdb_record.terms_url"
+   _item.category_id         mmfdb_record
+   _item_type.code           code
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_record
+   _mmfdb_schema.column_name terms_url
+   _item_description.description
+;     Where the record's default terms actually live, so a reader can check
+      them rather than trust this file's paraphrase.
+
+;
 save_
 
 save_mmfdb_artifact
