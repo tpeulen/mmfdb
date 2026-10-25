@@ -30,7 +30,7 @@ import sys
 import mmfdb
 
 print(json.dumps({
-    "chinet": "mmfdb.adapters.chinet" in sys.modules,
+    "graph_session": "mmfdb.adapters.graph_session" in sys.modules,
     "admin": "mmfdb.admin" in sys.modules,
     "models": "mmfdb.models" in sys.modules,
 }))
@@ -43,7 +43,7 @@ print(json.dumps({
     )
 
     assert json.loads(result.stdout) == {
-        "chinet": False,
+        "graph_session": False,
         "admin": False,
         "models": False,
     }

@@ -107,7 +107,7 @@ def archive_project_to_mmfdb(
     -------
     dict
         Summary with keys: ``operation_id``, ``dataset_artifacts``,
-        ``fit_artifacts``, ``chinet_artifacts``, ``parameter_count``,
+        ``fit_artifacts``, ``graph_artifacts``, ``parameter_count``,
         ``edge_count``, ``object_count``.
 
     """
@@ -136,7 +136,7 @@ def archive_project_to_mmfdb(
 
     dataset_artifacts: list[str] = []
     fit_artifacts: list[str] = []
-    chinet_artifacts: list[str] = []
+    graph_artifacts: list[str] = []
     object_count = 0
 
     with db.transaction():
@@ -479,7 +479,7 @@ def archive_project_to_mmfdb(
         "operation_id": version_id,
         "dataset_artifacts": dataset_artifacts,
         "fit_artifacts": fit_artifacts,
-        "chinet_artifacts": chinet_artifacts,
+        "graph_artifacts": graph_artifacts,
         "parameter_count": param_count,
         "edge_count": edge_count,
         "object_count": object_count,
@@ -548,7 +548,7 @@ def restore_project_from_artifacts(
     -------
     dict or None
         Reconstructed project payload with ``datasets``, ``fits``, and
-        ``chinet_sessions`` keys, or ``None`` if no artifacts exist.
+        ``graph_sessions`` keys, or ``None`` if no artifacts exist.
 
     """
     # Query for artifacts linked to the project operation
@@ -560,7 +560,7 @@ def restore_project_from_artifacts(
     fits: list[dict[str, Any]] = []
     #: One entry per ``fit_result`` artifact, regrouped into fit records below.
     fit_groups: list[dict[str, Any]] = []
-    chinet_sessions: list[dict[str, Any]] = []
+    graph_sessions: list[dict[str, Any]] = []
     fit_operation_ids: set[str] = set()
     project_metadata: dict[str, Any] = {}
 
@@ -634,8 +634,11 @@ def restore_project_from_artifacts(
             if fit_op_id:
                 fit_operation_ids.add(fit_op_id)
 
+        elif kind == "graph_session":
+            graph_sessions.append(data)
         elif kind == "chinet_session":
-            chinet_sessions.append(data)
+            # legacy archives written before the runtime rename
+            graph_sessions.append(data)
 
     fits = _collect_fit_records(fit_groups)
 
@@ -682,7 +685,7 @@ def restore_project_from_artifacts(
     return {
         "datasets": datasets,
         "fits": fits,
-        "chinet_sessions": chinet_sessions,
+        "graph_sessions": graph_sessions,
         "parameters": all_parameters,
         "dependency_edges": dependency_edges,
         "ui_state": project_metadata.get("ui_state", {}),

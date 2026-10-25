@@ -1,19 +1,15 @@
-"""A chinet-surface runtime over IMP.bff, for the archive adapter.
+"""A lightweight Node/Port/Session runtime over IMP.bff, for the archive adapter.
 
-``mmfdb.adapters.chinet`` stores fit parameter graphs in MMFDB. It talks
-to a node-graph runtime through chinet's Python surface -- ``Node(name=)``,
+``mmfdb.adapters.graph_session`` stores node-graph sessions in MMFDB. It
+talks to the runtime through a small Python surface -- ``Node(name=)``,
 ``Session({key: node})``, ``Port(value=..., oid=..., ...)``, live ``ports``
-dicts, ``oid`` document ids, ``to_dict()`` -- because chinet was the
-runtime ChiSurf paired with MMFDB. ChiSurf's runtime is now IMP.bff
-(its GraphPort/GraphNode/GraphSession read and write chinet's formats), and the vendored
-chinet module is gone, so this module provides that same surface on top
-of ``IMP.bff`` and the adapter falls back to it when chinet itself is not
-importable.
+dicts, ``oid`` document ids, ``to_dict()`` -- which this module provides on
+top of IMP.bff's GraphPort/GraphNode/GraphSession primitives.
 
 The objects here are serialization vehicles: the adapter builds them from
 a fit-state payload, reads them out into MMFDB rows, and discards them.
 They are never evaluated, so the node keeps a plain Python ``ports`` dict
-(chinet's) that :meth:`CompatNode.fill_input_output_port_lookups` adopts
+(the port dict) that :meth:`CompatNode.fill_input_output_port_lookups` adopts
 into the underlying bff node. ``oid`` is bff's document uid. ``link``
 returns the linked *Python* object, not the plain proxy SWIG would hand
 back for the same C++ port, so ``port.link.oid`` keeps working.
@@ -30,8 +26,8 @@ except ImportError:  # pragma: no cover - env without IMP
 
 __all__ = ["Port", "Node", "Session", "DB", "__version__"]
 
-#: IMP.bff replaced chinet; the adapter records this as the software
-#: version of the node-graph runtime that produced a stored session.
+#: The adapter records this as the software version of the node-graph
+#: runtime that produced a stored session.
 __version__ = getattr(_bff, "__version__", "") if _bff is not None else ""
 
 
@@ -40,7 +36,7 @@ def _new_oid() -> str:
 
 
 class Port(_bff.GraphPort):
-    """chinet's Port surface on a bff GraphPort (``oid``, None-able bounds)."""
+    """Port surface on a bff GraphPort (``oid``, None-able bounds)."""
 
     def __init__(
         self,
@@ -78,8 +74,8 @@ class Port(_bff.GraphPort):
         lambda self, v: self.set_uid(str(v)),
     )
 
-    #: chinet spelled it ``is_bounded``; bff's pythoncode layer spells the
-    #: same accessors ``bounded``. The adapter reads chinet's spelling.
+    #: the legacy runtime spelled it ``is_bounded``; bff's pythoncode layer spells the
+    #: same accessors ``bounded``. The adapter reads the port runtime's spelling.
     is_bounded = property(
         lambda self: self.get_is_bounded(),
         lambda self, v: self.set_is_bounded(v),
@@ -87,7 +83,7 @@ class Port(_bff.GraphPort):
 
     @property
     def bounds(self):
-        """chinet's bounds: ``(None, None)`` while not bounded."""
+        """the port runtime's bounds: ``(None, None)`` while not bounded."""
         if not self.get_is_bounded():
             return (None, None)
         lb, ub = self.get_lower_bound(), self.get_upper_bound()
@@ -104,7 +100,7 @@ class Port(_bff.GraphPort):
 
 
 class Node(_bff.GraphNode):
-    """chinet's Node surface on a bff GraphNode: a live ``ports`` dict."""
+    """the port runtime's Node surface on a bff GraphNode: a live ``ports`` dict."""
 
     def __init__(self, name: str = ""):
         super().__init__(name)
@@ -120,9 +116,9 @@ class Node(_bff.GraphNode):
         """The node's ports, by key; assignment adopts the port."""
         return self._ports
 
-    #: chinet's input/output views over the ports dict. They return the
+    #: the port runtime's input/output views over the ports dict. They return the
     #: Python port objects (not C++ map copies), so ``port.oid`` and
-    #: ``port.link`` keep their chinet surface.
+    #: ``port.link`` keep the same surface.
     @property
     def inputs(self):
         return {k: p for k, p in self._ports.items() if not p.get_is_output()}
@@ -131,7 +127,7 @@ class Node(_bff.GraphNode):
     def outputs(self):
         return {k: p for k, p in self._ports.items() if p.get_is_output()}
 
-    #: chinet's callback document fields, as plain attributes on bff's
+    #: the port runtime's callback document fields, as plain attributes on bff's
     #: accessors (a bff node has no Python callback object, so
     #: ``callback_class`` is always None and the adapter records "").
     callback = property(lambda self: self.get_callback())
@@ -159,13 +155,13 @@ class Node(_bff.GraphNode):
         self.add_port(key, port, True)
 
 class Session:
-    """chinet's Session surface: named nodes plus a to_dict document."""
+    """the port runtime's Session surface: named nodes plus a to_dict document."""
 
     def __init__(self, nodes: dict[str, Node] | None = None):
         self.name = "session"
         self.oid = _new_oid()
         self.nodes = {}
-        #: chinet's BaseObject document dict, which callers mutate.
+        #: the port runtime's BaseObject document dict, which callers mutate.
         self._document = {
             "_id": self.oid,
             "type": "session",
@@ -280,7 +276,7 @@ class Session:
 
 
 class _DBStub:
-    """The object registry chinet's DB was, for the adapter's fallbacks.
+    """The object registry the port runtime's DB was, for the adapter's fallbacks.
 
     No ``set_backend``/``get_backend``: those routes raise mmfdb's
     "unsupported backend" error rather than pretending to work.

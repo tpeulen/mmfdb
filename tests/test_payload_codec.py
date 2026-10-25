@@ -128,7 +128,7 @@ def test_payload_flrcif_item_ids_exist_in_bundled_dictionary():
 
 
 def test_payload_flrcif_item_ids_use_existing_parameter_translation():
-    from mmfdb.adapters.chinet import _lookup_flrcif_name
+    from mmfdb.adapters.graph_session import _lookup_flrcif_name
 
     expected = {
         "l1": "_flr_fit_parameter.l1",

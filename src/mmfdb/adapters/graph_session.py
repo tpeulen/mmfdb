@@ -5,16 +5,10 @@ import json
 from collections.abc import Callable
 from typing import Any
 
-try:
-    import chinet
-except ModuleNotFoundError as exc:
-    if exc.name != "chinet":
-        raise
-    chinet = None
-#: ChiSurf's node-graph runtime is IMP.bff now (the vendored chinet module
-#: is gone from its tree); when chinet itself is not importable, the
-#: adapter runs on the bff-backed chinet-surface shim instead.
-from mmfdb.adapters import _bff_compat
+#: The node-graph runtime behind this adapter is IMP.bff (GraphPort /
+#: GraphNode / GraphSession). :mod:`mmfdb.adapters._port_runtime` provides
+#: the lightweight Node/Port/Session surface the adapter serializes.
+from mmfdb.adapters import _port_runtime
 
 from mmfdb.models import (
     PARAMETER_TYPES,
@@ -26,39 +20,28 @@ from mmfdb.models import (
 )
 from mmfdb.repository import MFDatabase
 
-CHINET_SESSION_ARTIFACT = "chinet_session"
-CHINET_NODE_ARTIFACT = "chinet_node"
-CHINET_PARAMETER_SCHEMA = "chinet.parameter_ref.v1"
+GRAPH_SESSION_ARTIFACT = "graph_session"
+GRAPH_NODE_ARTIFACT = "graph_node"
+PARAMETER_REF_SCHEMA = "mmfdb.parameter_ref.v1"
 FIT_STATE_SCHEMA = "chisurf.fit_state.v1"
-#: chinet >=0.3 serializes sessions via to_dict()/from_dict() and no longer ships a
-#: schema wrapper (the old Session.to_schema()/session_from_schema()); the adapter now
-#: owns the schema_name/version + software metadata it records for the stored session.
-CHINET_SESSION_SCHEMA = "chinet.session.v1"
-CHINET_SESSION_SCHEMA_VERSION = "1"
-#: chinet >=0.3 replaced the pluggable DB backend (DB.set_backend/get_backend) with an
-#: in-process object registry, so the transparent "MMFDB-as-chinet-backend" integration
-#: (connect_to_db("mmfdb", …) → write_to_db/read_from_db) is unsupported until it is
-#: redesigned against the new chinet DB API. store_chinet_session/load_chinet_session
-#: (the explicit, supported path) are unaffected.
-_MMFDB_BACKEND_UNSUPPORTED = (
-    "The transparent MMFDB-as-chinet-backend integration requires chinet's removed "
-    "DB.set_backend API (chinet <0.3); use store_chinet_session/load_chinet_session "
-    "instead, or redesign MMFDBChinetBackend against chinet's current DB registry."
-)
+#: Sessions serialize via to_dict()/from_dict(); the adapter owns the
+#: schema_name/version + software metadata it records for the stored session.
+GRAPH_SESSION_SCHEMA = "mmfdb.graph_session.v1"
+GRAPH_SESSION_SCHEMA_VERSION = "1"
 
 
 def _session_to_schema(session: Any) -> dict[str, Any]:
-    """Build the stored chinet-session schema document from a chinet ``Session``.
+    """Build the stored graph-session schema document from a node-graph ``Session``.
 
-    Wraps chinet's ``session.to_dict()`` serialization with the schema_name/version +
-    software metadata the MMFDB records expect (chinet no longer provides ``to_schema``).
+    Wraps the session's ``to_dict()`` serialization with the schema_name/version +
+    software metadata the MMFDB records expect .
     """
-    client = _require_chinet()
+    client = _require_runtime()
 
     return {
-        "schema_name": CHINET_SESSION_SCHEMA,
-        "schema_version": CHINET_SESSION_SCHEMA_VERSION,
-        "software": {"package": "chinet", "version": getattr(client, "__version__", "")},
+        "schema_name": GRAPH_SESSION_SCHEMA,
+        "schema_version": GRAPH_SESSION_SCHEMA_VERSION,
+        "software": {"package": "imp-bff", "version": getattr(client, "__version__", "")},
         "session": session.to_dict(),
     }
 
@@ -91,29 +74,25 @@ def _lookup_flrcif_name(
     return resolved if isinstance(resolved, str) and resolved else None
 
 
-def _require_chinet() -> Any:
-    """Return the chinet module or raise an import error.
+def _require_runtime() -> Any:
+    """Return the node-graph runtime or raise an import error.
 
     Returns
     -------
     Any
-        Imported chinet module.
+        The port runtime module.
 
     Raises
     ------
     ImportError
-        If optional ``chinet`` dependency is not installed.
+        If no node-graph runtime is importable.
     """
-    if chinet is not None:
-        return chinet
-    if _bff_compat._bff is not None:
-        return _bff_compat
+    if _port_runtime._bff is not None:
+        return _port_runtime
     raise ImportError(
-        "chinet/MMFDB integration requires a node-graph runtime: the "
-        "'chinet' package, or 'IMP.bff' (ChiSurf's replacement) -- neither "
-        "is importable"
+        "storing a node-graph session requires the 'IMP.bff' runtime, "
+        "which is not importable in this environment"
     )
-    return chinet
 
 
 def _json_dumps(value: Any) -> str:
@@ -151,14 +130,14 @@ def _json_loads(value: str | None) -> Any:
 
 
 def _ensure_vocabulary(db: MFDatabase) -> None:
-    """Ensure chinet vocabulary values are active in MMFDB.
+    """Ensure node-graph vocabulary values are active in MMFDB.
 
     Parameters
     ----------
     db : MFDatabase
         MMFDB connection.
     """
-    for value in (CHINET_SESSION_ARTIFACT, CHINET_NODE_ARTIFACT):
+    for value in (GRAPH_SESSION_ARTIFACT, GRAPH_NODE_ARTIFACT):
         try:
             db.validate_extensible_vocab("artifact_kind", value)
         except ValueError:
@@ -166,7 +145,7 @@ def _ensure_vocabulary(db: MFDatabase) -> None:
                 "artifact_kind",
                 value,
                 display_name=value,
-                description="Chinet graph artifact",
+                description="Node-graph session artifact",
                 is_builtin=True,
                 is_active=True,
             )
@@ -190,7 +169,7 @@ def _ensure_experiment(db: MFDatabase, experiment_id: str | None) -> None:
         return
     if row is None:
         try:
-            db.add_experiment(experiment_id, status="pending", details="Created by chinet adapter")
+            db.add_experiment(experiment_id, status="pending", details="Created by the graph-session adapter")
         except Exception:
             return
 
@@ -203,7 +182,7 @@ def _artifact_id(prefix: str, object_id: str) -> str:
     prefix : str
         Artifact prefix.
     object_id : str
-        Chinet object identifier.
+        Runtime object identifier.
 
     Returns
     -------
@@ -395,12 +374,12 @@ def _validate_fit_state_payload(
 
 
 def _parameter_uuid_for_port(port: Any, explicit: dict[str, Any] | None = None) -> str:
-    """Return the MMFDB parameter UUID for a chinet port.
+    """Return the MMFDB parameter UUID for a graph port.
 
     Parameters
     ----------
     port : Port
-        Chinet port.
+        Graph port.
     explicit : dict or None, optional
         Explicit parameter metadata.
 
@@ -424,7 +403,7 @@ def _port_name(node_key: str, port_key: str, port: Any) -> str:
     port_key : str
         Port key.
     port : Port
-        Chinet port.
+        Graph port.
 
     Returns
     -------
@@ -443,20 +422,20 @@ def _parameter_payload_for_port(
     explicit: dict[str, Any] | None = None,
     parameter_name_resolver: ParameterNameResolver | None = None,
 ) -> dict[str, Any]:
-    """Build an MMFDB parameter payload for a chinet port.
+    """Build an MMFDB parameter payload for a graph port.
 
     Parameters
     ----------
     port : Port
-        Chinet port.
+        Graph port.
     node_key : str
         Node key.
     port_key : str
         Port key.
     session_id : str
-        Chinet session identifier.
+        Graph session identifier.
     node_id : str
-        Chinet node identifier.
+        Graph node identifier.
     explicit : dict or None, optional
         Explicit parameter metadata.
 
@@ -475,15 +454,15 @@ def _parameter_payload_for_port(
 
     lb, ub = port.bounds
     metadata = {
-        "schema_name": CHINET_PARAMETER_SCHEMA,
-        "chinet_session_id": session_id,
-        "chinet_node_id": node_id,
-        "chinet_port_id": port.oid,
+        "schema_name": PARAMETER_REF_SCHEMA,
+        "graph_session_id": session_id,
+        "graph_node_id": node_id,
+        "graph_port_id": port.oid,
         "port_name": _port_name(node_key, port_key, port),
         "port_direction": "output" if port.is_output else "input",
         "value_type": int(port.get_value_type()),
         "is_reactive": bool(port.is_reactive),
-        "source": "chinet.port",
+        "source": "imp-bff.port",
     }
     metadata.update(explicit.get("metadata", {}) if isinstance(explicit, dict) else {})
 
@@ -522,7 +501,7 @@ def _parameter_payload_for_port(
 
 
 def _parameter_uuid_by_port(parameters: list[dict[str, Any]] | None) -> dict[str, str]:
-    """Map chinet port IDs to explicit parameter UUIDs.
+    """Map graph port IDs to explicit parameter UUIDs.
 
     Parameters
     ----------
@@ -538,7 +517,7 @@ def _parameter_uuid_by_port(parameters: list[dict[str, Any]] | None) -> dict[str
     for param in parameters or []:
         if not isinstance(param, dict):
             continue
-        port_id = param.get("metadata", {}).get("chinet_port_id")
+        port_id = param.get("metadata", {}).get("graph_port_id")
         if port_id and param.get("parameter_uuid"):
             mapping[str(port_id)] = str(param["parameter_uuid"])
     return mapping
@@ -551,7 +530,7 @@ def _store_parameters(
     explicit_parameters: list[dict[str, Any]] | None = None,
     parameter_name_resolver: ParameterNameResolver | None = None,
 ) -> tuple[list[str], dict[str, str]]:
-    """Store chinet port parameters in MMFDB.
+    """Store graph port parameters in MMFDB.
 
     Parameters
     ----------
@@ -560,7 +539,7 @@ def _store_parameters(
     operation_id : str
         Operation identifier.
     session : Session
-        Chinet session.
+        Graph session.
     explicit_parameters : list of dict or None, optional
         Explicit parameter payloads.
 
@@ -574,7 +553,7 @@ def _store_parameters(
         if not isinstance(param, dict):
             continue
         _validate_parameter_payload(param)
-        port_id = param.get("metadata", {}).get("chinet_port_id")
+        port_id = param.get("metadata", {}).get("graph_port_id")
         if port_id:
             explicit_by_port[str(port_id)] = param
 
@@ -632,7 +611,7 @@ def _store_parameter_links(
     session: Any,
     port_mapping: dict[str, str],
 ) -> int:
-    """Store chinet port links as parameter dependency edges.
+    """Store graph port links as parameter dependency edges.
 
     Parameters
     ----------
@@ -641,7 +620,7 @@ def _store_parameter_links(
     operation_id : str
         Operation identifier.
     session : Session
-        Chinet session.
+        Graph session.
     port_mapping : dict
         Port ID to parameter UUID mapping.
 
@@ -664,199 +643,15 @@ def _store_parameter_links(
                 relationship_type="parameter_depends_on",
                 operation_id=operation_id,
                 metadata={
-                    "schema_name": "chinet.parameter_link.v1",
-                    "chinet_session_id": session.oid,
+                    "schema_name": "mmfdb.parameter_link.v1",
+                    "graph_session_id": session.oid,
                 },
             )
             count += 1
     return count
 
 
-def _find_session_artifact_id(db: MFDatabase, session_id: str) -> str | None:
-    """Find the MMFDB artifact identifier for a chinet session id."""
-    for artifact_kind in (CHINET_SESSION_ARTIFACT, "analysis_result"):
-        for row in db.list_artifacts(artifact_type=artifact_kind):
-            metadata = _json_loads(row.get("metadata_json")) or {}
-            session_matches = (
-                metadata.get("session_id") == session_id
-                or metadata.get("chinet_session_id") == session_id
-            )
-            if session_matches:
-                return row["artifact_id"]
-    return None
-
-
-def _find_owning_session(obj: Any) -> Any | None:
-    """Return the registered chinet session that owns an object, if any."""
-    client = _require_chinet()
-    for candidate in client.DB.iter_objects():
-        if not hasattr(candidate, "nodes"):
-            continue
-        for node in getattr(candidate, "nodes", {}).values():
-            if obj is node:
-                return candidate
-            for port in getattr(node, "ports", {}).values():
-                if obj is port:
-                    return candidate
-    return None
-
-
-class MMFDBChinetBackend:
-    """Transparent MMFDB backend for chinet object persistence."""
-
-    def __init__(
-        self,
-        db: MFDatabase,
-        operation_id: str | None = None,
-        experiment_id: str | None = None,
-        store_node_artifacts: bool = True,
-        parameters: list[dict[str, Any]] | None = None,
-        operation_type: str = "model_fitting",
-        metadata: dict[str, Any] | None = None,
-    ) -> None:
-        self.db = db
-        self.operation_id = operation_id
-        self.experiment_id = experiment_id
-        self.store_node_artifacts = store_node_artifacts
-        self.parameters = parameters
-        self.operation_type = operation_type
-        self.metadata = metadata or {}
-
-    def close(self) -> None:
-        """Close the underlying MMFDB connection."""
-        self.db.close()
-
-    def connect_object(self, obj: Any, *args: Any, **kwargs: Any) -> bool:
-        """Connect a chinet object to the configured MMFDB backend."""
-        client = _require_chinet()
-        self.operation_id = kwargs.pop("operation_id", self.operation_id)
-        self.experiment_id = kwargs.pop("experiment_id", self.experiment_id)
-        self.store_node_artifacts = kwargs.pop("store_node_artifacts", self.store_node_artifacts)
-        self.parameters = kwargs.pop("parameters", self.parameters)
-        self.operation_type = kwargs.pop("operation_type", self.operation_type)
-        self.metadata.update(kwargs.pop("metadata", {}) or {})
-        client.DB.register(obj)
-        session = obj if hasattr(obj, "nodes") else _find_owning_session(obj)
-        if session is not None and self.operation_id is None:
-            self.operation_id = f"chinet:{session.oid}"
-        return True
-
-    def disconnect_object(self, obj: Any) -> bool:
-        """Disconnect a chinet object from the configured MMFDB backend."""
-        return True
-
-    def read_object(self, obj: Any, oid: str) -> bool:
-        """Read a chinet session from MMFDB into ``obj``."""
-        client = _require_chinet()
-        if not hasattr(obj, "nodes"):
-            return False
-        artifact_id = _find_session_artifact_id(self.db, str(oid))
-        if artifact_id is None:
-            return False
-        restored = load_chinet_session(self.db, artifact_id)
-        obj.oid = restored.oid
-        obj.nodes = restored.nodes
-        obj.set_document(restored._document)
-        client.DB.register(obj)
-        for node in obj.nodes.values():
-            client.DB.register(node)
-            for port in node.ports.values():
-                client.DB.register(port)
-        return True
-
-    def write_object(self, obj: Any) -> bool:
-        """Write a chinet session, or its owning session, to MMFDB."""
-        client = _require_chinet()
-        session = obj if hasattr(obj, "nodes") else _find_owning_session(obj)
-        if session is None:
-            client.DB.register(obj)
-            return True
-        if self.operation_id is None:
-            self.operation_id = f"chinet:{session.oid}"
-        store_chinet_session(
-            self.db,
-            session,
-            operation_id=self.operation_id,
-            experiment_id=self.experiment_id,
-            parameters=self.parameters,
-            store_node_artifacts=self.store_node_artifacts,
-            operation_type=self.operation_type,
-            metadata=self.metadata,
-        )
-        return True
-
-
-def configure_mmfdb_backend(
-    db: MFDatabase | None = None,
-    db_path: str | None = None,
-    operation_id: str | None = None,
-    experiment_id: str | None = None,
-    store_node_artifacts: bool = True,
-    parameters: list[dict[str, Any]] | None = None,
-    operation_type: str = "model_fitting",
-    metadata: dict[str, Any] | None = None,
-) -> MMFDBChinetBackend:
-    """Configure chinet transparent persistence through MMFDB.
-
-    Parameters
-    ----------
-    db : MFDatabase or None, optional
-        Existing MMFDB connection.
-    db_path : str or None, optional
-        SQLite MMFDB path used when ``db`` is omitted.
-    operation_id : str or None, optional
-        Default MMFDB operation identifier for writes.
-    experiment_id : str or None, optional
-        Default experiment identifier for writes.
-    store_node_artifacts : bool, default=True
-        Whether to write one node artifact per chinet node.
-    parameters : list of dict or None, optional
-        Explicit parameter payloads.
-    operation_type : str, default='model_fitting'
-        Default MMFDB operation type.
-    metadata : dict or None, optional
-        Default operation metadata.
-
-    Returns
-    -------
-    MMFDBChinetBackend
-        Configured transparent backend.
-    """
-    client = _require_chinet()
-    if not hasattr(client.DB, "set_backend"):
-        raise NotImplementedError(_MMFDB_BACKEND_UNSUPPORTED)
-    backend = MMFDBChinetBackend(
-        db or MFDatabase(db_path),
-        operation_id=operation_id,
-        experiment_id=experiment_id,
-        store_node_artifacts=store_node_artifacts,
-        parameters=parameters,
-        operation_type=operation_type,
-        metadata=metadata,
-    )
-    client.DB.set_backend(backend)
-    return backend
-
-
-def clear_mmfdb_backend(close: bool = False) -> None:
-    """Remove the configured chinet MMFDB backend.
-
-    Parameters
-    ----------
-    close : bool, default=False
-        Whether to close the backend MMFDB connection.
-    """
-    client = _require_chinet()
-    if not hasattr(client.DB, "get_backend"):
-        # chinet >=0.3 removed the pluggable backend; nothing to clear.
-        return
-    backend = client.DB.get_backend()
-    if close and backend is not None and hasattr(backend, "close"):
-        backend.close()
-    client.DB.clear_backend()
-
-
-def store_chinet_session(
+def store_graph_session(
     db: MFDatabase,
     session: Any,
     operation_id: str,
@@ -868,14 +663,14 @@ def store_chinet_session(
     metadata: dict[str, Any] | None = None,
     parameter_name_resolver: ParameterNameResolver | None = None,
 ) -> dict[str, Any]:
-    """Store a chinet session and related parameters in MMFDB.
+    """Store a graph session and related parameters in MMFDB.
 
     Parameters
     ----------
     db : MFDatabase
         MMFDB connection.
     session : Session
-        Chinet session to persist.
+        Node-graph session to persist.
     operation_id : str
         MMFDB operation identifier.
     experiment_id : str or None, optional
@@ -885,7 +680,7 @@ def store_chinet_session(
     parameters : list of dict or None, optional
         Explicit parameter payloads.
     store_node_artifacts : bool, default=True
-        Whether to write one artifact per chinet node.
+        Whether to write one artifact per graph node.
     operation_type : str, default='model_fitting'
         Existing MMFDB operation type.
     metadata : dict or None, optional
@@ -914,16 +709,16 @@ def store_chinet_session(
     operation_metadata = {
         "schema_name": schema["schema_name"],
         "schema_version": schema["schema_version"],
-        "chinet_session_id": session.oid,
-        "source": "chinet",
+        "graph_session_id": session.oid,
+        "source": "imp-bff",
         **(metadata or {}),
     }
     if fit_refs:
         operation_metadata["fit_refs"] = fit_refs
 
-    session_artifact_id = _artifact_id(CHINET_SESSION_ARTIFACT, session.oid)
+    session_artifact_id = _artifact_id(GRAPH_SESSION_ARTIFACT, session.oid)
     node_artifact_ids: list[str] = (
-        [_artifact_id(CHINET_NODE_ARTIFACT, node.oid) for node in session.nodes.values()]
+        [_artifact_id(GRAPH_NODE_ARTIFACT, node.oid) for node in session.nodes.values()]
         if store_node_artifacts
         else []
     )
@@ -935,15 +730,15 @@ def store_chinet_session(
             operation_id=operation_id,
             operation_type=operation_type,
             experiment_id=experiment_id,
-            software_package="chinet",
-            software_module="chinet.session",
+            software_package="imp-bff",
+            software_module="bff.graph_session",
             software_version=schema["software"]["version"],
             metadata=operation_metadata,
         )
 
         db.register_artifact(
             artifact_id=session_artifact_id,
-            artifact_kind=CHINET_SESSION_ARTIFACT,
+            artifact_kind=GRAPH_SESSION_ARTIFACT,
             storage_mode="embedded_json",
             experiment_id=experiment_id,
             data_format="json",
@@ -951,7 +746,7 @@ def store_chinet_session(
                 "schema_name": schema["schema_name"],
                 "schema_version": schema["schema_version"],
                 "session_id": session.oid,
-                "source": "chinet",
+                "source": "imp-bff",
                 "operation_id": operation_id,
             },
             data_json=_json_dumps(schema_for_storage),
@@ -961,7 +756,7 @@ def store_chinet_session(
             operation_id=operation_id,
             artifact_id=session_artifact_id,
             direction="output",
-            role="chinet_session",
+            role="graph_session",
             metadata={"schema_name": schema["schema_name"]},
         )
 
@@ -978,18 +773,18 @@ def store_chinet_session(
                     "valid": bool(node.node_valid_),
                     "ports": list(node.ports.keys()),
                 }
-                node_artifact_id = _artifact_id(CHINET_NODE_ARTIFACT, node.oid)
+                node_artifact_id = _artifact_id(GRAPH_NODE_ARTIFACT, node.oid)
                 db.register_artifact(
                     artifact_id=node_artifact_id,
-                    artifact_kind=CHINET_NODE_ARTIFACT,
+                    artifact_kind=GRAPH_NODE_ARTIFACT,
                     storage_mode="embedded_json",
                     experiment_id=experiment_id,
                     data_format="json",
                     metadata={
-                        "schema_name": "chinet.node.v1",
+                        "schema_name": "mmfdb.graph_node.v1",
                         "session_id": session.oid,
                         "node_id": node.oid,
-                        "source": "chinet",
+                        "source": "imp-bff",
                         "operation_id": operation_id,
                     },
                     data_json=_json_dumps(node_doc),
@@ -999,7 +794,7 @@ def store_chinet_session(
                     operation_id=operation_id,
                     artifact_id=node_artifact_id,
                     direction="output",
-                    role="chinet_node",
+                    role="graph_node",
                     metadata={"node_id": node.oid},
                 )
                 db.add_edge(
@@ -1039,30 +834,37 @@ def store_chinet_session(
     }
 
 
-def load_chinet_session(db: MFDatabase, artifact_id: str) -> Any:
-    """Load and reconstruct a chinet session from an MMFDB artifact.
+def load_graph_session(db: MFDatabase, artifact_id: str) -> Any:
+    """Load and reconstruct a node-graph session from an MMFDB artifact.
 
     Parameters
     ----------
     db : MFDatabase
         MMFDB connection.
     artifact_id : str
-        Chinet session artifact identifier.
+        Graph session artifact identifier.
 
     Returns
     -------
     Session
-        Reconstructed chinet session.
+        Reconstructed node-graph session.
     """
-    client = _require_chinet()
+    client = _require_runtime()
     artifact = db.get_artifact(artifact_id)
     if artifact is None:
-        raise ValueError(f"Chinet session artifact not found: {artifact_id}")
-    if artifact["artifact_kind"] not in {CHINET_SESSION_ARTIFACT, "analysis_result"}:
-        raise ValueError(f"Artifact {artifact_id!r} is not a chinet session artifact")
+        raise ValueError(f"graph session artifact not found: {artifact_id}")
+    # Legacy rows written before the runtime rename carry the chinet-era kind;
+    # accept them so old archives keep loading.
+    _LEGACY_SESSION_ARTIFACT = "chinet_session"
+    if artifact["artifact_kind"] not in {
+        GRAPH_SESSION_ARTIFACT,
+        _LEGACY_SESSION_ARTIFACT,
+        "analysis_result",
+    }:
+        raise ValueError(f"Artifact {artifact_id!r} is not a graph session artifact")
     payload = _json_loads(artifact.get("data_json"))
-    # chinet >=0.3: reconstruct from the to_dict() serialization stored under "session"
-    # (older artifacts stored the raw chinet schema directly — fall back to that).
+    # the current runtime: reconstruct from the to_dict() serialization stored under "session"
+    # (older artifacts stored the raw schema document directly — fall back to that).
     session_dict = payload.get("session", payload) if isinstance(payload, dict) else payload
     return client.Session.from_dict(session_dict)
 
@@ -1076,13 +878,13 @@ def archive_fit_to_mmfdb(
     dataset_id: str | None = None,
     input_artifacts: list[dict[str, Any]] | None = None,
     parameters: list[dict[str, Any]] | None = None,
-    chinet_session: Any | None = None,
+    graph_session: Any | None = None,
     operation_type: str = "local_fit",
     *,
     fit_serializer: FitSerializer,
     parameter_name_resolver: ParameterNameResolver | None = None,
 ) -> dict[str, Any]:
-    """Archive one ChiSurf fit and its chinet-backed parameter graph to MMFDB.
+    """Archive one ChiSurf fit and its node-graph parameter session to MMFDB.
 
     Parameters
     ----------
@@ -1102,8 +904,8 @@ def archive_fit_to_mmfdb(
         Input artifact payloads.
     parameters : list of dict or None, optional
         Explicit parameter payloads.
-    chinet_session : Session or None, optional
-        Existing chinet session. If omitted, one is built from fit parameters.
+    graph_session : Session or None, optional
+        Existing graph session. If omitted, one is built from fit parameters.
     operation_type : str, default='local_fit'
         Existing MMFDB operation type.
 
@@ -1115,8 +917,8 @@ def archive_fit_to_mmfdb(
     fit_id = fit_id or getattr(fit, "unique_identifier", operation_id)
     fit_state_payload = fit_serializer(fit)
     _validate_fit_state_payload(fit_state_payload, parameters)
-    if chinet_session is None:
-        chinet_session = _session_from_fit_state_payload(fit_state_payload)
+    if graph_session is None:
+        graph_session = _session_from_fit_state_payload(fit_state_payload)
 
     dataset_payload = None
     if dataset_id:
@@ -1169,9 +971,9 @@ def archive_fit_to_mmfdb(
     _validate_extensible_vocab(db, "data_format", fit_payload.get("data_format"))
 
     with db.transaction():
-        result = store_chinet_session(
+        result = store_graph_session(
             db,
-            chinet_session,
+            graph_session,
             operation_id=operation_id,
             experiment_id=experiment_id,
             fit_refs=[{"fit_uid": str(fit_id), "operation_id": operation_id}],
@@ -1254,7 +1056,7 @@ def archive_fit_to_mmfdb(
 
 
 def _session_from_fit_state_payload(fit_state_payload: dict[str, Any]) -> Any:
-    """Build a chinet session from a fit-state payload.
+    """Build a graph session from a fit-state payload.
 
     Parameters
     ----------
@@ -1264,9 +1066,9 @@ def _session_from_fit_state_payload(fit_state_payload: dict[str, Any]) -> Any:
     Returns
     -------
     Session
-        Chinet session containing one fresh port per parameter.
+        graph session containing one fresh port per parameter.
     """
-    client = _require_chinet()
+    client = _require_runtime()
     model_name = str(
         fit_state_payload.get("model_class")
         or fit_state_payload.get("model_module")

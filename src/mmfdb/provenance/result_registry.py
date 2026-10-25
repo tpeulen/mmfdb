@@ -1202,7 +1202,7 @@ def _record_parameters(db: MMFDBClientBase, operation_id: str, parameters: dict[
         Mapping of parameter names to scalar values, rich parameter dicts, or a
         **list** of entries for a repeatable (role-indexed) parameter — each list
         entry being a scalar (role = its index) or a dict that may carry a ``role``
-        (the data-side analog of chinet's multiple ports, PRD-11).
+        (the data-side analog of a node's multiple ports).
 
     Returns
     -------

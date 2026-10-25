@@ -2,7 +2,7 @@
 
 A minimal publish/subscribe bus so registration and state changes can drive reactive
 behaviour (audit, lifecycle, cache invalidation, downstream triggers) without polling
-— the data-side analog of chinet's reactive ports.
+— the data-side analog of reactive ports.
 
 Contract (PRD-21):
 

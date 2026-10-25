@@ -1228,7 +1228,7 @@ def list_parameters(
         return {"parameters": parameters}
 
 
-def save_chinet_session(
+def save_graph_session(
     session_payload: dict[str, Any],
     operation_id: str,
     experiment_id: str | None = None,
@@ -1237,12 +1237,12 @@ def save_chinet_session(
     store_node_artifacts: bool = True,
     auth: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Save a canonical chinet session schema payload to MMFDB.
+    """Store a canonical node-graph session payload in MMFDB.
 
     Parameters
     ----------
     session_payload : dict
-        Canonical ``chinet.session.v1`` payload.
+        Canonical ``mmfdb.graph_session.v1`` payload.
     operation_id : str
         Operation identifier.
     experiment_id : str or None, optional
@@ -1261,9 +1261,9 @@ def save_chinet_session(
     dict
         RPC result containing storage summary.
     """
-    from chinet.schema import session_from_schema
+    from mmfdb.adapters._port_runtime import Session
 
-    from mmfdb.adapters.chinet import store_chinet_session
+    from mmfdb.adapters.graph_session import store_graph_session
 
     with _database(auth) as db:
         principal = _principal(db, auth)
@@ -1274,8 +1274,8 @@ def save_chinet_session(
             operation_id,
             exists=db.get_operation(operation_id) is not None,
         )
-        session = session_from_schema(session_payload)
-        result = store_chinet_session(
+        session = Session.from_dict(session_payload)
+        result = store_graph_session(
             db,
             session,
             operation_id=operation_id,
@@ -1287,13 +1287,13 @@ def save_chinet_session(
         return {"ok": True, **result}
 
 
-def get_chinet_session(artifact_id: str, auth: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Load a chinet session artifact from MMFDB.
+def get_graph_session(artifact_id: str, auth: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Load a node-graph session artifact from MMFDB.
 
     Parameters
     ----------
     artifact_id : str
-        Chinet session artifact identifier.
+        Graph session artifact identifier.
     auth : dict, optional
         Session auth dict; the artifact must be readable when it carries an ACL.
 
@@ -1302,20 +1302,20 @@ def get_chinet_session(artifact_id: str, auth: dict[str, Any] | None = None) -> 
     dict
         RPC result containing artifact and session schema.
     """
-    from mmfdb.adapters.chinet import _session_to_schema, load_chinet_session
+    from mmfdb.adapters.graph_session import _session_to_schema, load_graph_session
 
     with _database(auth) as db:
         principal = _principal(db, auth)
         _acl_read_or_pass(db.conn, principal, "artifact", artifact_id)
-        session = load_chinet_session(db, artifact_id)
+        session = load_graph_session(db, artifact_id)
         artifact = db.get_artifact(artifact_id)
         return {"ok": True, "artifact": artifact, "session": _session_to_schema(session)}
 
 
-def list_chinet_sessions(
+def list_graph_sessions(
     experiment_id: str | None = None, auth: dict[str, Any] | None = None
 ) -> dict[str, Any]:
-    """List chinet session artifacts in MMFDB.
+    """List node-graph session artifacts in MMFDB.
 
     Parameters
     ----------
@@ -1331,18 +1331,18 @@ def list_chinet_sessions(
     """
     with _database(auth) as db:
         principal = _principal(db, auth)
-        artifacts = db.list_artifacts(artifact_type="chinet_session", experiment_id=experiment_id)
+        artifacts = db.list_artifacts(artifact_type="graph_session", experiment_id=experiment_id)
         rows = [dict(a) for a in artifacts]
         return {"ok": True, "artifacts": _acl_filter_or_pass(db.conn, principal, "artifact", rows, "artifact_id")}
 
 
-def restore_chinet_session(artifact_id: str, auth: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Restore a chinet session artifact from MMFDB.
+def restore_graph_session(artifact_id: str, auth: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Restore a node-graph session artifact from MMFDB.
 
     Parameters
     ----------
     artifact_id : str
-        Chinet session artifact identifier.
+        Graph session artifact identifier.
     auth : dict, optional
         Session auth dict for authorization.
 
@@ -1351,7 +1351,7 @@ def restore_chinet_session(artifact_id: str, auth: dict[str, Any] | None = None)
     dict
         RPC result containing session schema and summary.
     """
-    return get_chinet_session(artifact_id, auth=auth)
+    return get_graph_session(artifact_id, auth=auth)
 
 
 def save_setup(
