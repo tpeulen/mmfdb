@@ -23,6 +23,15 @@ leaves the machine::
     approve_publish(...)    -> bound to the package md5
     publish(rec, client)    -> refused unless the draft matches and publish is approved
 
+Records that opted in (``review-policy --require-semantic``, e.g. the T4L
+campaign: production AND sandbox) additionally pass through the digest-bound
+semantic review gate (:mod:`.semantic_review`): an independent reviewer reads
+the actual exported artifacts -- the rendered external README, metadata.cif,
+origins.json, manifest_sha256.csv, the Zenodo metadata -- and a written
+report (``review-report --scaffold`` / ``--install``) is bound to their exact
+bytes. Missing, stale or negative reports block every external step; a
+passing report never replaces the owner approvals above.
+
 :func:`blockers` says what stands in the way at any point. The CLI is
 ``python -m mmfdb.deposit``; chisurf's *Zenodo deposit* tool is the GUI.
 """
@@ -43,11 +52,25 @@ from .record import (
     refresh_metadata_item,
     scan,
 )
+from .semantic_review import (
+    REPORT_SCHEMA,
+    bundle_digest,
+    current_report,
+    effective_verdict,
+    evidence_bundle,
+    gate_findings,
+    install_report,
+    report_path,
+    require_semantic_review,
+    required,
+    scaffold,
+)
 from .zenodo import (GateError, ZenodoClient, compare, host_of, metadata_plan, publish,
                      refresh_remote, record_status, remote_view, reserve_doi, upload,
                      upload_history, upload_kind, upload_metadata, upload_plan)
 
 __all__ = [
+    "REPORT_SCHEMA",
     "SCHEMA",
     "DepositRecord",
     "GateError",
@@ -59,12 +82,22 @@ __all__ = [
     "archive_digest",
     "blockers",
     "build_package",
+    "bundle_digest",
     "compare",
+    "current_report",
+    "effective_verdict",
+    "evidence_bundle",
+    "gate_findings",
+    "install_report",
     "items_digest",
     "migrate_remote",
     "metadata_plan",
     "refresh_metadata_item",
     "refresh_sidecars",
+    "report_path",
+    "require_semantic_review",
+    "required",
+    "scaffold",
     "sidecar_names",
     "origins_describer",
     "publish",

@@ -199,6 +199,10 @@ class DepositRecord:
     log: list[dict] = field(default_factory=list)
     #: Where hand-added data came from, per item id (shown as its origin, never shipped).
     sources: dict[str, list[str]] = field(default_factory=dict)
+    #: The record's semantic review policy (opt-in; see
+    #: :mod:`~mmfdb.deposit.semantic_review`). Empty for records that never
+    #: opted in -- the generic gates are unchanged for them.
+    review_policy: dict = field(default_factory=dict)
 
     # -- persistence -------------------------------------------------------------
 
@@ -215,7 +219,8 @@ class DepositRecord:
         return {"schema": SCHEMA, "record": self.name, "title": self.title,
                 "metadata": self.metadata, "items": [i.to_dict() for i in self.items],
                 "package": self.package, "remote": self.remote,
-                "publish": self.publish.to_dict(), "log": self.log, "sources": self.sources}
+                "publish": self.publish.to_dict(), "log": self.log, "sources": self.sources,
+                "review_policy": self.review_policy}
 
     def save(self) -> Path:
         tmp = self.path.with_suffix(".json.tmp")
@@ -235,7 +240,8 @@ class DepositRecord:
                    items=[Item.from_dict(i) for i in d.get("items", [])],
                    package=d.get("package", {}), remote=_migrate_remote(d.get("remote", {})),
                    publish=Review.from_dict(d.get("publish")), log=d.get("log", []),
-                   sources=d.get("sources", {}))
+                   sources=d.get("sources", {}),
+                   review_policy=d.get("review_policy", {}))
 
     # -- the items ---------------------------------------------------------------
 
@@ -524,9 +530,15 @@ def blockers(rec: DepositRecord, for_publish: bool = False, host: str = "zenodo.
     """Everything that stands between this record and an upload (empty = go).
 
     Every item approved (at its current content), a package that exists and
-    still matches its recorded checksum. For publishing, additionally a remote
-    draft whose files match the package and an explicit publish approval.
+    still matches its recorded checksum, and -- for records whose policy
+    opted in (:mod:`~mmfdb.deposit.semantic_review`) -- a current, passing
+    independent semantic review of the exported artifacts. For publishing,
+    additionally a remote draft whose files match the package and an explicit
+    publish approval. A passing semantic review never *clears* anything: it
+    only satisfies its own requirement, never the owner approvals.
     """
+    from .semantic_review import gate_findings
+
     out = []
     if not rec.items:
         out.append("record has no items (scan it first)")
@@ -546,6 +558,7 @@ def blockers(rec: DepositRecord, for_publish: bool = False, host: str = "zenodo.
         out.append("package changed since it was built")
     elif pkg.get("items_digest") != archive_digest(rec):
         out.append("package predates the current item content (rebuild it)")
+    out.extend(gate_findings(rec))
     if for_publish:
         from .zenodo import remote_view
         r = remote_view(rec, host)

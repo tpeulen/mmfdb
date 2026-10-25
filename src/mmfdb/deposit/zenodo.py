@@ -304,6 +304,12 @@ def reserve_doi(rec: DepositRecord, client: ZenodoClient) -> str:
     meta_item = next((i for i in rec.items if i.id == METADATA_ITEM), None)
     if meta_item is None or meta_item.status != "approved" or meta_item.errors:
         raise GateError("approve the Zenodo metadata first: reserving a DOI sends it to Zenodo")
+    from .semantic_review import gate_findings
+
+    semantic = gate_findings(rec)
+    if semantic:
+        raise GateError("semantic review gate (reserving a DOI mutates the remote):\n  "
+                        + "\n  ".join(semantic))
     r = remote_view(rec, host_of(client.base))
     if r.get("doi") and r.get("state") == "done":
         raise GateError(f"published already: DOI {r['doi']}")
@@ -351,6 +357,8 @@ def record_status(rec: DepositRecord, host: str = PRODUCTION_HOST) -> dict:
     """
     c = rec.counts()
     b = blockers(rec)
+    from .semantic_review import state as semantic_state
+
     legacy = "_legacy" in rec.remote
     r = remote_view(rec, host)
     hist = upload_history(rec, host)
@@ -363,6 +371,7 @@ def record_status(rec: DepositRecord, host: str = PRODUCTION_HOST) -> dict:
         state = "legacy remote" if legacy else "not uploaded"
     return {"name": rec.name, "approved": f"{c.get('approved', 0)}/{len(rec.items)}",
             "gate": "cleared" if not b else f"{len(b)} blocking",
+            "semantic_review": semantic_state(rec),
             "upload": upload_kind(rec, host) if rec.package.get("md5") or r.get("deposition_id")
             else "no package",
             "deposition": str(r.get("deposition_id") or ""),

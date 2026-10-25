@@ -126,6 +126,100 @@ def package(folder: str, out_dir: str, separate_metadata: bool) -> None:
     click.echo(f"{p}: {rec.package['bytes']:,} B md5 {rec.package['md5']} ({mode})")
 
 
+@cli.command("review-policy")
+@click.argument("folder", type=click.Path(exists=True, file_okay=False))
+@click.option("--require-semantic", is_flag=True,
+              help="Opt this record in: every external mutation (upload, metadata swap, "
+                   "DOI reservation, publish -- sandbox AND production) then needs a "
+                   "current, passing independent semantic review of the exported "
+                   "artifacts. Nothing here switches it off again.")
+@click.option("--campaign", default="", help="The campaign the requirement belongs to.")
+@click.option("--note", default="", help="Why the requirement was set.")
+def review_policy(folder: str, require_semantic: bool, campaign: str, note: str) -> None:
+    """Show (or, with --require-semantic, set) the record's review policy."""
+    import json as _json
+
+    from .semantic_review import gate_findings, required
+
+    rec = _load(folder)
+    if require_semantic:
+        from .semantic_review import require_semantic_review
+
+        if required(rec):
+            raise click.ClickException(f"{rec.name}: semantic review is already required")
+        require_semantic_review(rec, campaign=campaign, note=note)
+        rec.save()
+    p = rec.review_policy
+    if p:
+        click.echo(_json.dumps(p, indent=2, ensure_ascii=False))
+    else:
+        click.echo(f"{rec.name}: no review policy -- the generic gates apply")
+    for line in gate_findings(rec):
+        click.echo(f"  - {line}")
+
+
+@cli.command("review-report")
+@click.argument("folder", type=click.Path(exists=True, file_okay=False))
+@click.option("--scaffold", "scaffold_flag", is_flag=True,
+              help="Print an EMPTY report for a reviewer to fill in after reading the "
+                   "exported artifacts. It carries no verdict; installing it is refused "
+                   "until a review actually happened. Nothing generates a PASS report.")
+@click.option("--install", "install_path", type=click.Path(exists=True, dir_okay=False),
+              help="Install the completed review from this JSON file (refused unless it "
+                   "reviews exactly the current artifacts).")
+@click.option("--out", "out_path", type=click.Path(dir_okay=False),
+              help="With --scaffold: write the scaffold here instead of printing it.")
+def review_report(folder: str, scaffold_flag: bool, install_path: str | None,
+                  out_path: str | None) -> None:
+    """Show, scaffold or install the independent semantic review report."""
+    import json as _json
+
+    from .semantic_review import (bundle_digest, current_report, effective_verdict,
+                                  gate_findings, install_report, report_path, required,
+                                  scaffold)
+
+    rec = _load(folder)
+    if scaffold_flag and install_path:
+        raise click.ClickException("--scaffold and --install are exclusive")
+    if scaffold_flag:
+        s = scaffold(rec)
+        text = _json.dumps(s, indent=2, ensure_ascii=False) + "\n"
+        if out_path:
+            Path(out_path).write_text(text, encoding="utf-8")
+            click.echo(f"scaffold for digest {s['reviewed_artifact_digest'][:12]} "
+                       f"written to {out_path} -- a reviewer must fill it in; "
+                       "nothing in the tool can turn it into a PASS")
+        else:
+            click.echo(text)
+        return
+    if install_path:
+        try:
+            stored = install_report(rec, _json.loads(Path(install_path).read_text("utf-8")),
+                                    source=install_path)
+        except ValueError as exc:
+            raise click.ClickException(str(exc))
+        rec.save()
+        click.echo(f"{rec.name}: review installed (verdict {stored['verdict']}, "
+                   f"bound to {stored['reviewed_artifact_digest'][:12]})")
+        for line in gate_findings(rec):
+            click.echo(f"  - {line}")
+        return
+    click.echo(f"policy: {rec.review_policy or 'none'}")
+    if required(rec):
+        click.echo(f"reports: {report_path(rec)}")
+        click.echo(f"current artifact digest: {bundle_digest(rec)}")
+        report = current_report(rec)
+        if report:
+            click.echo(f"current report: verdict {report.get('verdict')} "
+                       f"(effective {effective_verdict(report)}, "
+                       f"findings {len(report.get('findings', []))}, "
+                       f"reviewer {report.get('reviewer', {}).get('by')})")
+        else:
+            click.echo("current report: none for these bytes")
+    for line in gate_findings(rec):
+        click.echo(f"  - {line}")
+
+
 def _client(sandbox: bool) -> ZenodoClient:
     """The client of zenodo.org or the sandbox; the token comes from the keychain or
     the host's environment variable (``ZENODO_TOKEN`` / ``ZENODO_SANDBOX_TOKEN``),
