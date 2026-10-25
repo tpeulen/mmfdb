@@ -853,14 +853,7 @@ def load_graph_session(db: MFDatabase, artifact_id: str) -> Any:
     artifact = db.get_artifact(artifact_id)
     if artifact is None:
         raise ValueError(f"graph session artifact not found: {artifact_id}")
-    # Legacy rows written before the runtime rename carry the chinet-era kind;
-    # accept them so old archives keep loading.
-    _LEGACY_SESSION_ARTIFACT = "chinet_session"
-    if artifact["artifact_kind"] not in {
-        GRAPH_SESSION_ARTIFACT,
-        _LEGACY_SESSION_ARTIFACT,
-        "analysis_result",
-    }:
+    if artifact["artifact_kind"] not in {GRAPH_SESSION_ARTIFACT, "analysis_result"}:
         raise ValueError(f"Artifact {artifact_id!r} is not a graph session artifact")
     payload = _json_loads(artifact.get("data_json"))
     # the current runtime: reconstruct from the to_dict() serialization stored under "session"

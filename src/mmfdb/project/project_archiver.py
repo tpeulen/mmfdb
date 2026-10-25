@@ -636,9 +636,6 @@ def restore_project_from_artifacts(
 
         elif kind == "graph_session":
             graph_sessions.append(data)
-        elif kind == "chinet_session":
-            # legacy archives written before the runtime rename
-            graph_sessions.append(data)
 
     fits = _collect_fit_records(fit_groups)
 
