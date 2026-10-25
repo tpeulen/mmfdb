@@ -4509,8 +4509,8 @@ save__mmfdb_artifact.artifact_kind
       archive_file
       visualization
       external_reference
-      chinet_session
-      chinet_node
+      graph_session
+      graph_node
       project_dataset
       source_measurement
       trace_data
@@ -5632,7 +5632,7 @@ save__mmfdb_parameter.role
    _mmfdb_schema.column_name role
    _item_description.description
 ;     Optional role/index distinguishing repeated parameter rows of the same
-      name on one operation (the data-side analog of chinet's multiple ports),
+      name on one operation (the data-side analog of a node's multiple ports),
       e.g. the detector channel for a per-channel shift.  NULL/empty for scalar
       parameters (exactly one row per operation+name).
 ;
@@ -5642,7 +5642,7 @@ save_mmfdb_operation_parameter_def
    _category.id              mmfdb_operation_parameter_def
    _category.description
 ;     Typed parameter schema for an operation type — the data-side analog of a
-      chinet node's typed ports.  One row per (operation_type, name) declares the
+      graph node's typed ports.  One row per (operation_type, name) declares the
       type, units, default, bounds, whether the parameter is required, and whether
       it is repeatable (role-indexed).  Operation parameter rows in mmfdb_parameter
       are validated against this schema at registration.
