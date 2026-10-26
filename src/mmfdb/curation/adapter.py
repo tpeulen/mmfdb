@@ -124,32 +124,50 @@ class Adapter:
         raise NotImplementedError("an adapter must implement observe()")
 
 
-def _applicable_owner_corrections(store: ContextStore) -> dict[str, list[dict]]:
+def _applicable_owner_corrections(store: ContextStore,
+                                  project: str = "") -> dict[str, list[dict]]:
     """Effective owner briefings per corrected field -- the corrections the
     mechanism enforces.  Owner input is authoritative; document readings are
-    context the reviewer sees, not automatic overrides."""
+    context the reviewer sees, not automatic overrides.
+
+    Scope: an entry whose ``applies_to.records`` names records applies only to
+    those records; an empty list is project-wide.  When the caller cannot name
+    the project, a records-scoped entry stays applicable (fail closed: a
+    possibly-applicable correction must not silently vanish).  The ``items``
+    axis has no structural counterpart on a selected fact, so an items-scoped
+    entry also stays applicable here -- the demotion routes the field to a
+    person who can tie facts to items.  The schema has no date axis.
+    """
     by_field: dict[str, list[dict]] = {}
     for e in store.effective():
         if (e.get("source") or {}).get("kind") != "owner":
+            continue
+        records = (e.get("applies_to") or {}).get("records") or []
+        if records and project and project not in records:
             continue
         for f in (e.get("applies_to") or {}).get("fields") or []:
             by_field.setdefault(f, []).append(e)
     return by_field
 
 
-def enforce_corrections(result: AdapterResult, store: ContextStore) -> list[dict]:
+def enforce_corrections(result: AdapterResult, store: ContextStore,
+                        project: str = "") -> list[dict]:
     """Keep header-only values from becoming verified facts where a briefing
     corrects the field -- and report every field left unresolved.
 
     The mechanism is structural: for each selected fact, compare its
     provenance kind against the applicable owner corrections and the
-    adapter's declared policy for that field.  A header-only fact under an
-    applicable correction is demoted to ``unresolved`` unless its provenance
-    cites the correcting briefing entries; a ``correction``-kind fact must
-    cite them too, or it is an untraceable claim.  Returns the unresolved
-    field reports (also folded into ``result.unresolved_fields``).
+    adapter's declared policy for that field.  A header-kind fact for a field
+    an applicable owner briefing corrects is ALWAYS demoted to ``unresolved``
+    -- citing the briefing does not make the header value itself trustworthy;
+    the corrected value must be put forward as a ``correction``-kind fact that
+    cites the correcting entries.  That is the one fact that survives, because
+    its source is the briefing (independent evidence), not the unreliable
+    header.  A ``correction``-kind fact must cite the entries too, or it is an
+    untraceable claim.  Returns the unresolved field reports (also folded into
+    ``result.unresolved_fields``).
     """
-    corrections = _applicable_owner_corrections(store)
+    corrections = _applicable_owner_corrections(store, project)
     unresolved: list[dict] = list(result.unresolved_fields)
 
     def demote(f: dict, reason: str, entry_ids: list[str]) -> None:
@@ -164,12 +182,12 @@ def enforce_corrections(result: AdapterResult, store: ContextStore) -> list[dict
         cites = set(prov.get("briefing_entry_ids") or ())
         if prov.get("kind") == "header":
             if entries:
-                if not cites & set(entry_ids):
-                    prohibited = "; ".join(
-                        (entries[0].get("prohibited_inference") or [])[:1])
-                    demote(f, "header-only value for a field corrected by briefing "
-                              f"{', '.join(entry_ids)}"
-                              + (f" -- {prohibited}" if prohibited else ""), entry_ids)
+                prohibited = "; ".join(
+                    (entries[0].get("prohibited_inference") or [])[:1])
+                demote(f, "header-only value for a field corrected by briefing "
+                          f"{', '.join(entry_ids)} -- citing the briefing does "
+                          "not make the header value verified"
+                          + (f" -- {prohibited}" if prohibited else ""), entry_ids)
             elif result.correction_policy.get(f["field"], {}).get("header_trusted") is False:
                 demote(f, "the adapter's policy marks this header untrusted and no "
                           "owner briefing corrects the field", [])

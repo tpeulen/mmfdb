@@ -310,6 +310,12 @@ def reserve_doi(rec: DepositRecord, client: ZenodoClient) -> str:
     if semantic:
         raise GateError("semantic review gate (reserving a DOI mutates the remote):\n  "
                         + "\n  ".join(semantic))
+    from .curation_gate import gate_findings as curation_gate_findings
+
+    curation = curation_gate_findings(rec)
+    if curation:
+        raise GateError("curation gate (reserving a DOI mutates the remote):\n  "
+                        + "\n  ".join(curation))
     r = remote_view(rec, host_of(client.base))
     if r.get("doi") and r.get("state") == "done":
         raise GateError(f"published already: DOI {r['doi']}")

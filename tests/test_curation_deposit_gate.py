@@ -16,7 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from mmfdb.deposit import GateError, ZenodoClient, blockers, build_package, scan, upload
+from mmfdb.deposit import (GateError, ZenodoClient, blockers, build_package, reserve_doi,
+                           scan, upload)
 from mmfdb.deposit.record import DepositRecord
 from mmfdb.deposit.semantic_review import (
     bundle_digest,
@@ -278,3 +279,22 @@ def test_records_without_the_policy_are_untouched_by_curation_state(record: Path
     # ... and bundle_digest is stable for unchanged bytes (the canonicalization
     # is the semantic review's, not a new scheme)
     assert bundle_digest(rec) == bundle_digest(DepositRecord.load(record))
+
+
+def test_reserve_doi_respects_the_curation_gate(record: Path):
+    """Reserving a DOI POSTs/PUTs to Zenodo, so a record without a clean
+    curation context must be stopped before the wire -- like upload, publish
+    and the metadata swap (docs/curation.md: curation findings block DOI
+    reservation)."""
+    from mmfdb.deposit.record import METADATA_ITEM
+
+    rec = scan(record)
+    _approve_all(rec)
+    require_curation_context(rec, by="tester")
+    rec.save()
+    meta_item = next(i for i in rec.items if i.id == METADATA_ITEM)
+    assert meta_item.status == "approved" and not meta_item.errors
+    fake = FakeZenodo()
+    with pytest.raises(GateError, match="curation"):
+        reserve_doi(rec, ZenodoClient(token="t", session=fake))
+    assert fake.calls == []  # no POST, no PUT: the gate speaks before the wire

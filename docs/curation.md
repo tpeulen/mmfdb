@@ -122,14 +122,21 @@ The enforcement (`enforce_corrections`) is **structural — never phrase
 scanning**: for each selected fact it compares the provenance *kind* against
 the applicable owner briefings and the declared policy.
 
-- A **header-only** fact on a field that an owner briefing corrects is demoted
-  to `unresolved` unless its provenance cites the briefing entries. This is
-  the laser-correction mechanism: a header-only value can never become a
-  verified fact, whatever the wording around it.
+- A **header** fact on a field that an owner briefing corrects is **always**
+  demoted to `unresolved` — citing the briefing does not make the header
+  value trustworthy (an untrusted manual entry can never become a verified
+  fact, whatever it cites).  The corrected value must be put forward as a
+  `correction`-kind fact that cites the correcting entries: sourced from the
+  briefing, not from the header.
 - A `correction`-kind fact must cite the briefing too, or it is an
   untraceable claim.
 - A field the policy marks untrusted with **no** owner briefing available is
   reported unresolved — missing context surfaces instead of passing.
+
+Applicability respects `applies_to` scope: a `records`-scoped correction
+applies only to the named records (empty = project-wide), and when the
+project cannot be named the scope resolves fail-closed (the fact is demoted,
+never silently verified).
 
 The same briefing the adapter ran against is what the reviewer later receives
 (`mmfdb.curation.cli briefing --json`, or the deposit evidence bundle digest).

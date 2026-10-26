@@ -137,6 +137,90 @@ def test_correction_provenance_without_a_briefing_reference_is_demoted(tmp_path:
     assert any("without a briefing reference" in u["reason"] for u in unresolved)
 
 
+# -- the owner rule: citing a warning never verifies an untrusted value ------------
+
+def test_a_header_fact_citing_the_correction_is_still_demoted(tmp_path: Path):
+    """A header-only value does not become verified by citing the briefing that
+    warns about it: the citation must be carried by a ``correction``-kind fact
+    whose source is the briefing (independent evidence), not the header."""
+    store = _store(tmp_path, LASER)
+    result = _Adapter().observe(_ctx(tmp_path, store))
+    result.selected_facts[0] = fact(
+        "excitation_nm", 655, "verified", "header", "acq header", ref="header.json",
+        briefing_entry_ids=["laser-swap-655-640"])
+    unresolved = enforce_corrections(result, store)
+    assert result.selected_facts[0]["status"] == "unresolved"
+    assert any(u["field"] == "excitation_nm" and "header-only" in u["reason"]
+               for u in unresolved)
+
+
+def test_a_bypassing_header_fact_citing_the_briefing_never_reaches_review_ready(tmp_path: Path):
+    """Known-bad header bytes (here: only re-labelled with a citation) must not
+    let the packet land in ``semantic_review_required`` -- the owner reviews it."""
+    project = tmp_path / "phyb2-bypass"
+    project.mkdir()
+    _store(project, LASER)
+
+    class CiteHeader(_Adapter):
+        def observe(self, ctx):
+            r = AdapterResult(adapter_id=self.id, adapter_version=self.version,
+                              correction_policy=dict(self.correction_policy))
+            header = json.loads(ctx.inputs["header"].data)
+            r.selected_facts.append(fact(
+                "excitation_nm", header["excitation_nm"], "verified", "header",
+                "acq header", briefing_entry_ids=["laser-swap-655-640"]))
+            r.effects["laser-swap-655-640"] = {
+                "applied": True, "fields": ["excitation_nm"],
+                "how": "cited the briefing over the header value"}
+            r.constraints.append("laser-swap-655-640")
+            return r
+
+    packet = run(CiteHeader(), project, {"header": b'{"excitation_nm": 655}'})
+    assert packet["stage"] == "owner_review_required"
+    assert any(u["field"] == "excitation_nm" for u in packet["unresolved_fields"])
+
+
+# -- scoped applicability: unrelated facts are preserved ---------------------------
+
+PH_OTHER = {"entry_id": "ph-scope-other", "statement": "buffer pH is 8.0 in other-dataset",
+            "source": OWNER,
+            "applies_to": {"fields": ["buffer_pH"], "records": ["other-dataset"]}}
+PH_HERE = {"entry_id": "ph-scope-here", "statement": "buffer pH is 8.0 in phyb2-scope",
+           "source": OWNER,
+           "applies_to": {"fields": ["buffer_pH"], "records": ["phyb2-scope"]}}
+
+
+def _scoped_result() -> AdapterResult:
+    result = AdapterResult(adapter_id="test-reader", adapter_version="1.0")
+    result.selected_facts.append(fact("buffer_pH", 7.5, "verified", "header", "acq header"))
+    return result
+
+
+def test_a_correction_scoped_to_other_records_preserves_this_projects_fact(tmp_path: Path):
+    store = _store(tmp_path, PH_OTHER)
+    result = _scoped_result()
+    unresolved = enforce_corrections(result, store, project="phyb2-scope")
+    assert result.selected_facts[0]["status"] == "verified"  # unrelated fact preserved
+    assert unresolved == []
+
+
+def test_a_correction_scoped_to_this_record_still_demotes(tmp_path: Path):
+    store = _store(tmp_path, PH_HERE)
+    result = _scoped_result()
+    unresolved = enforce_corrections(result, store, project="phyb2-scope")
+    assert result.selected_facts[0]["status"] == "unresolved"
+    assert any(u["field"] == "buffer_pH" for u in unresolved)
+
+
+def test_scoped_correction_without_project_context_fails_closed(tmp_path: Path):
+    """Without a project name the scope cannot be resolved, so the fact is not
+    silently verified -- it is demoted and a person decides."""
+    store = _store(tmp_path, PH_HERE)
+    result = _scoped_result()
+    unresolved = enforce_corrections(result, store)
+    assert result.selected_facts[0]["status"] == "unresolved"
+
+
 # -- the packet --------------------------------------------------------------------
 
 def _packet(tmp_path: Path, store: ContextStore, result: AdapterResult, receipts=()):

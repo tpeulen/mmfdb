@@ -71,7 +71,7 @@ def run(adapter: Adapter, project: str | Path, inputs: dict | None = None,
             name, None if isinstance(src, (bytes, bytearray)) else Path(src), data)
     result = adapter.observe(RunContext(inputs=opened, store=store, project=project))
 
-    unresolved = enforce_corrections(result, store)
+    unresolved = enforce_corrections(result, store, project.name)
 
     evidence_links = [{"ref": name, "sha256": hashlib.sha256(data).hexdigest()}
                       for name, data in result.evidence.items()]
