@@ -34,6 +34,7 @@ usage
 workflows
 curation
 rpc-clients
+links
 webadmin
 ```
 
