@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mmfdb.dev/schemas/curation-briefing-entry.json",
+  "title": "Briefing entry",
+  "type": "object",
+  "description": "One immutable, versioned entry of a project's scientific context. Statements are stored verbatim -- never normalized, summarized or downgraded. A revision is a NEW version that must cite 'supersedes': the exact digest of the version it replaces; the framework never replaces a statement on its own.",
+  "required": [
+    "entry_id",
+    "statement",
+    "source"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "entry_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identity of the briefing. Revisions keep the entry_id and bump the version."
+    },
+    "statement": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The EXACT statement (the user's or the document's own words). Stored and returned verbatim."
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "e.g. 'owner', 'document', 'instrument_log' -- who is speaking"
+        },
+        "by": {
+          "type": "string",
+          "description": "who said it"
+        },
+        "ref": {
+          "type": "string",
+          "description": "where it is recorded"
+        }
+      }
+    },
+    "applies_to": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Applicability selectors; an absent or empty axis means 'no restriction along this axis'.",
+      "properties": {
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "accepted_interpretation": {
+      "type": "string",
+      "description": "How the statement is to be read. Two effective entries reading the same field differently are an UNRESOLVED contradiction: both stay, candidates route to review, only an explicit revision settles it."
+    },
+    "prohibited_inference": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What must NOT be inferred (quoted into unresolved-field reports when enforcement demotes a value)."
+    },
+    "unresolved_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "description"
+        ],
+        "properties": {
+          "with": {
+            "type": "string",
+            "description": "what the statement contradicts"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Contradictions this entry DECLARES (documents and adjudicates -- the owner's word supersedes the source it contradicts). Visible to every reviewer; never silently dropped."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "path"
+            ]
+          },
+          {
+            "required": [
+              "ref"
+            ]
+          }
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "ref": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "EXPLICIT revision: the entry digest of the version this one replaces. Required for any revision; refused unless it names the newest version."
+    },
+    "version": {
+      "type": "integer",
+      "description": "Assigned by the store (1 for a first version); never supplied by the author."
+    },
+    "digest": {
+      "type": "string",
+      "description": "Content digest over the entry (without 'digest' and 'created_at'); assigned by the store."
+    },
+    "created_at": {
+      "type": "string",
+      "description": "UTC ISO-8601 write timestamp; assigned by the store, excluded from the digest."
+    }
+  }
+}

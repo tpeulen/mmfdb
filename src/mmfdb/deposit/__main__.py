@@ -133,10 +133,17 @@ def package(folder: str, out_dir: str, separate_metadata: bool) -> None:
                    "DOI reservation, publish -- sandbox AND production) then needs a "
                    "current, passing independent semantic review of the exported "
                    "artifacts. Nothing here switches it off again.")
+@click.option("--require-curation-context", "require_curation", is_flag=True,
+              help="Opt this record in: readiness and transfer then also need current "
+                   "curation context -- acknowledged briefing entries, no unresolved "
+                   "contradiction, a candidate packet bound to the CURRENT briefing "
+                   "(a briefing revision re-blocks the record). Nothing here switches "
+                   "it off again.")
 @click.option("--campaign", default="", help="The campaign the requirement belongs to.")
 @click.option("--note", default="", help="Why the requirement was set.")
-def review_policy(folder: str, require_semantic: bool, campaign: str, note: str) -> None:
-    """Show (or, with --require-semantic, set) the record's review policy."""
+def review_policy(folder: str, require_semantic: bool, require_curation: bool,
+                  campaign: str, note: str) -> None:
+    """Show (or, with --require-*, set) the record's review policy."""
     import json as _json
 
     from .semantic_review import gate_findings, required
@@ -148,6 +155,13 @@ def review_policy(folder: str, require_semantic: bool, campaign: str, note: str)
         if required(rec):
             raise click.ClickException(f"{rec.name}: semantic review is already required")
         require_semantic_review(rec, campaign=campaign, note=note)
+    if require_curation:
+        from .curation_gate import require_curation_context, required as curation_required
+
+        if curation_required(rec):
+            raise click.ClickException(f"{rec.name}: curation context is already required")
+        require_curation_context(rec, campaign=campaign, note=note)
+    if require_semantic or require_curation:
         rec.save()
     p = rec.review_policy
     if p:

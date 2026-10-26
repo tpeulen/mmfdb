@@ -130,7 +130,9 @@ def require_semantic_review(rec: DepositRecord, campaign: str = "", by: str = ""
     policy = {"schema": POLICY_SCHEMA, "semantic_review": "required",
               "campaign": campaign, "set_by": by or _reviewer(),
               "set_at": _now(), "note": note}
-    rec.review_policy = policy
+    # Merge, never replace: a record can owe BOTH the semantic review and the
+    # curation context gate; opting into one must not silently drop the other.
+    rec.review_policy.update(policy)
     rec._note("semantic review required", campaign=campaign, note=note)
     return policy
 
@@ -170,6 +172,15 @@ def evidence_bundle(rec: DepositRecord) -> dict:
     from .record import archive_digest
 
     bundle["archive_items_digest"] = archive_digest(rec)
+    from .curation_gate import required as curation_required
+
+    if curation_required(rec):
+        # The reviewer reads the same briefing the adapter ran against: the
+        # context digest rides in the bundle, so a briefing revision voids the
+        # report even when no exported byte changed.
+        from mmfdb.curation.scientific_context import ContextStore
+
+        bundle["curation_context_digest"] = ContextStore.load(rec.folder).context_digest()
     return bundle
 
 

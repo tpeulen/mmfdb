@@ -32,6 +32,14 @@ report (``review-report --scaffold`` / ``--install``) is bound to their exact
 bytes. Missing, stale or negative reports block every external step; a
 passing report never replaces the owner approvals above.
 
+Records that opted into curation context (``review-policy
+--require-curation-context``) ALSO pass through the curation gate
+(:mod:`.curation_gate`): the record's scientific context -- briefing entries,
+acknowledgement receipts, candidate packets, all in :mod:`mmfdb.curation` --
+must be current and acknowledged, and a briefing revision re-blocks the
+record (the semantic review's evidence bundle carries the briefing digest,
+so it goes stale with it).
+
 :func:`blockers` says what stands in the way at any point. The CLI is
 ``python -m mmfdb.deposit``; chisurf's *Zenodo deposit* tool is the GUI.
 """

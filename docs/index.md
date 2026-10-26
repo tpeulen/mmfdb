@@ -32,6 +32,7 @@ installation
 concepts
 usage
 workflows
+curation
 rpc-clients
 webadmin
 ```

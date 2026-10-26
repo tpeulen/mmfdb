@@ -1,0 +1,20 @@
+[
+  {
+    "entry_id": "buffer-ph-is-8.0",
+    "statement": "The buffers were re-made at pH 8.0 on 2026-03-01 after the buffer-cart swap; the run header's pH column still says 7.5 for sessions after that.",
+    "source": {"kind": "owner", "by": "R. Chandra", "ref": "logbook p. 12"},
+    "applies_to": {"fields": ["buffer_pH"]},
+    "accepted_interpretation": "buffer pH is 8.0",
+    "prohibited_inference": ["Do not infer the buffer pH from the run header column."],
+    "evidence_refs": [{"path": "logbook.md"}]
+  },
+  {
+    "entry_id": "batch-is-rbcl-c470a",
+    "statement": "This protein batch is the rbcL-C470A mutant; the shelf label rbcL-WT was printed before the mutagenesis order was filled.",
+    "source": {"kind": "owner", "by": "R. Chandra", "ref": "sequencing report 2026-014"},
+    "applies_to": {"fields": ["construct"]},
+    "accepted_interpretation": "rbcL-C470A",
+    "unresolved_conflicts": [{"with": "shelf-label", "description": "the vial says rbcL-WT"}],
+    "evidence_refs": [{"ref": "sequencing report 2026-014"}]
+  }
+]

@@ -559,6 +559,9 @@ def blockers(rec: DepositRecord, for_publish: bool = False, host: str = "zenodo.
     elif pkg.get("items_digest") != archive_digest(rec):
         out.append("package predates the current item content (rebuild it)")
     out.extend(gate_findings(rec))
+    from .curation_gate import gate_findings as curation_gate_findings
+
+    out.extend(curation_gate_findings(rec))
     if for_publish:
         from .zenodo import remote_view
         r = remote_view(rec, host)

@@ -1,0 +1,12 @@
+{
+  "entry_id": "calibration-factor-supersedes-note",
+  "statement": "Use the 2026-01-12 detector calibration for every session from 2026-01-13 on; the factor pinned in the analysis config is from the retired detector.",
+  "source": {"kind": "owner", "by": "A. Curator", "ref": "calibration log 2026-01-12"},
+  "applies_to": {"fields": ["detector_calibration"], "records": ["spectrometer-runs-2026"]},
+  "accepted_interpretation": "detector calibration is the 2026-01-12 factor",
+  "prohibited_inference": [
+    "Do not apply the factor to sessions before 2026-01-13.",
+    "Do not read the analysis config value as current."
+  ],
+  "evidence_refs": [{"path": "calibration/2026-01-12.csv"}]
+}
