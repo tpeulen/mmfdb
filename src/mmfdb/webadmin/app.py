@@ -17,7 +17,7 @@ import logging
 import os
 import secrets
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from http.cookies import CookieError, SimpleCookie
 from pathlib import Path
@@ -233,8 +233,42 @@ _ENTITY_NAV_EMOJI = {
 class WebAdminApp:
     """WSGI application serving MMFDB RPC and an administrator UI."""
 
-    def __init__(self, *, csrf_secret: bytes | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        csrf_secret: bytes | None = None,
+        cors_origins: Iterable[str] = (),
+        cookie_samesite: str = "Strict",
+        cookie_secure: bool | None = None,
+    ) -> None:
+        """Create the application.
+
+        Parameters
+        ----------
+        csrf_secret : bytes, optional
+            Key of the CSRF tokens; random per process when omitted.
+        cors_origins : iterable of str
+            Exact origins (``https://host[:port]``) allowed to read ``/objects``,
+            ``/rpc`` and ``/session/csrf`` cross-origin with credentials -- a web
+            client served from another origin. Empty (the default): same-origin
+            only, no CORS headers at all.
+        cookie_samesite : {"Strict", "Lax", "None"}
+            SameSite attribute of the session cookie. A cross-origin web client
+            needs ``"None"``, which requires a Secure cookie.
+        cookie_secure : bool, optional
+            Mark the session cookie Secure; default from ``MMFDB_WEB_SECURE_COOKIE``.
+        """
         self.csrf_secret = csrf_secret or secrets.token_bytes(32)
+        self.cors_origins = frozenset(_validate_origin(origin) for origin in cors_origins)
+        samesite = str(cookie_samesite).capitalize()
+        if samesite not in {"Strict", "Lax", "None"}:
+            raise ValueError("cookie_samesite must be Strict, Lax or None")
+        if cookie_secure is None:
+            cookie_secure = os.environ.get("MMFDB_WEB_SECURE_COOKIE", "").lower() in {"1", "true", "yes"}
+        if samesite == "None" and not cookie_secure:
+            raise ValueError("a SameSite=None session cookie must be Secure (set cookie_secure)")
+        self.cookie_samesite = samesite
+        self.cookie_secure = bool(cookie_secure)
         self.dispatcher = ServiceDispatcher()
         services.register_services(
             self.dispatcher, deterministic_checks=run_deterministic_checks
@@ -245,10 +279,12 @@ class WebAdminApp:
     def __call__(self, environ: dict[str, Any], start_response: Callable[..., Any]):
         """Handle one WSGI request."""
         try:
-            status, headers, body = self._dispatch(environ)
+            preflight = self._cors_preflight(environ)
+            status, headers, body = preflight if preflight is not None else self._dispatch(environ)
         except Exception:
             LOGGER.exception("Unhandled MMFDB web request failure")
             status, headers, body = self._error_page(500, "Internal server error")
+        headers.extend(self._cors_headers(environ))
         headers.extend(self._security_headers())
         start_response(status, headers)
         return [body] if isinstance(body, bytes) else body
@@ -276,6 +312,8 @@ class WebAdminApp:
             return self._rpc(environ, method)
         if path == "/objects" or path.startswith("/objects/"):
             return self._objects(environ, method, path)
+        if path == "/session/csrf":
+            return self._session_csrf(environ, method)
         if path == "/login":
             return self._login(environ, method)
 
@@ -376,7 +414,10 @@ class WebAdminApp:
         token = self._bearer_token(environ)
         cookie_token = self._cookie_token(environ)
         if not token and cookie_token:
-            if self._admin_user(cookie_token) is None:
+            # A session cookie reads what its user may read (the download checks
+            # the object's ACL); writing through a cookie stays an administrator's,
+            # with the CSRF token.
+            if method == "POST" and self._admin_user(cookie_token) is None:
                 return self._json_response(
                     403, {"ok": False, "error": "Administrator access required"}
                 )
@@ -449,6 +490,66 @@ class WebAdminApp:
             return self._json_response(404, {"ok": False, "error": "Object not found"})
         except ValueError as exc:
             return self._json_response(400, {"ok": False, "error": str(exc)})
+
+    def _session_csrf(self, environ: dict[str, Any], method: str):
+        """The CSRF token of the caller's session cookie, for cookie-authenticated RPC.
+
+        A web client never sees the session token (HttpOnly) and cannot derive
+        the CSRF token; it reads it here. The response is readable only
+        same-origin or from an allowlisted origin (CORS), which is what makes
+        handing it out safe.
+        """
+        if method != "GET":
+            return self._json_response(405, {"ok": False, "error": "GET required"},
+                                       extra_headers=[("Allow", "GET")])
+        token = self._cookie_token(environ)
+        if not token:
+            return self._json_response(401, {"ok": False, "error": "Session required"})
+        try:
+            user = me_handler(auth={"token": token}).get("user") or {}
+        except (AuthError, PermissionDenied):
+            user = {}
+        if not user:
+            return self._json_response(401, {"ok": False, "error": "Session required"})
+        return self._json_response(200, {"ok": True, "csrf": self._csrf_token(token)})
+
+    #: Paths a cross-origin web client may use (with credentials) when its origin is allowlisted.
+    CORS_PATHS = ("/objects", "/rpc", "/session/csrf")
+
+    def _cors_origin(self, environ: dict[str, Any]) -> str | None:
+        origin = str(environ.get("HTTP_ORIGIN") or "")
+        path = str(environ.get("PATH_INFO") or "/")
+        if not origin or origin not in self.cors_origins:
+            return None
+        if not any(path == p or path.startswith(p + "/") for p in self.CORS_PATHS):
+            return None
+        return origin
+
+    def _cors_headers(self, environ: dict[str, Any]) -> list[tuple[str, str]]:
+        origin = self._cors_origin(environ)
+        if origin is None:
+            return [("Vary", "Origin")] if self.cors_origins else []
+        return [
+            ("Access-Control-Allow-Origin", origin),
+            ("Access-Control-Allow-Credentials", "true"),
+            ("Access-Control-Expose-Headers", "Content-Length, Content-Disposition"),
+            ("Vary", "Origin"),
+        ]
+
+    def _cors_preflight(self, environ: dict[str, Any]):
+        """Answer a CORS preflight (OPTIONS with Access-Control-Request-Method)."""
+        if str(environ.get("REQUEST_METHOD", "")).upper() != "OPTIONS":
+            return None
+        if not environ.get("HTTP_ACCESS_CONTROL_REQUEST_METHOD"):
+            return None
+        if self._cors_origin(environ) is None:
+            return self._json_response(403, {"ok": False, "error": "Origin not allowed"})
+        return "204 No Content", [
+            ("Access-Control-Allow-Methods", "GET, HEAD, POST"),
+            ("Access-Control-Allow-Headers",
+             "Authorization, Content-Type, X-CSRF-Token, X-MMFDB-Filename, X-MMFDB-Metadata"),
+            ("Access-Control-Max-Age", "600"),
+        ], b""
 
     def _object_admin(
         self,
@@ -1219,10 +1320,9 @@ class WebAdminApp:
         morsel = cookie.get(SESSION_COOKIE)
         return morsel.value if morsel else ""
 
-    @staticmethod
-    def _session_cookie(token: str, *, max_age: int | None = None) -> str:
-        value = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict"
-        if os.environ.get("MMFDB_WEB_SECURE_COOKIE", "").lower() in {"1", "true", "yes"}:
+    def _session_cookie(self, token: str, *, max_age: int | None = None) -> str:
+        value = f"{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite={self.cookie_samesite}"
+        if self.cookie_secure:
             value += "; Secure"
         if max_age is not None:
             value += f"; Max-Age={max_age}"
@@ -1247,9 +1347,30 @@ class WebAdminApp:
         return user if user.get("is_admin") else None
 
 
+def _validate_origin(origin: str) -> str:
+    """An exact web origin, ``scheme://host[:port]``, nothing else."""
+    from urllib.parse import urlsplit
+
+    parsed = urlsplit(str(origin).strip())
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.path not in {"", "/"} \
+            or parsed.query or parsed.fragment or parsed.username or parsed.password:
+        raise ValueError(f"not a web origin: {origin!r}")
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+
 def create_app() -> WebAdminApp:
-    """Create a standalone MMFDB WSGI application."""
-    return WebAdminApp()
+    """Create a standalone MMFDB WSGI application.
+
+    Cross-origin web clients are configured by environment:
+    ``MMFDB_WEB_CORS_ORIGINS`` (comma-separated exact origins),
+    ``MMFDB_WEB_COOKIE_SAMESITE`` (Strict, the default; Lax; None) and
+    ``MMFDB_WEB_SECURE_COOKIE``. The default stays same-origin and strict.
+    """
+    origins = [o for o in os.environ.get("MMFDB_WEB_CORS_ORIGINS", "").split(",") if o.strip()]
+    return WebAdminApp(
+        cors_origins=origins,
+        cookie_samesite=os.environ.get("MMFDB_WEB_COOKIE_SAMESITE", "Strict") or "Strict",
+    )
 
 
 class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):

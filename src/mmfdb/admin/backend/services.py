@@ -3396,10 +3396,11 @@ def list_objects_handler(
     user_uuid: str | None = None,
     limit: int = 100,
     offset: int = 0,
+    content_sha256: str | None = None,
     auth: dict[str, Any] | None = None,
     **_: Any,
 ) -> dict[str, Any]:
-    """List objects with optional filtering."""
+    """List objects with optional filtering (``content_sha256``: by content)."""
     with MFDatabase(_resolved_db_path or str(resolve_database_path())) as db:
         principal = _require_auth(auth, db.conn)
         objects = db.list_objects(
@@ -3407,6 +3408,7 @@ def list_objects_handler(
             user_uuid=user_uuid,
             limit=limit,
             offset=offset,
+            content_sha256=content_sha256,
         )
         rows = [_json_row(o) for o in objects]
         for row in rows:

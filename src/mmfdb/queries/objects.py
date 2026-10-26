@@ -389,6 +389,7 @@ class ObjectStoreMixin:
         user_uuid: str | None = None,
         limit: int = 100,
         offset: int = 0,
+        content_sha256: str | None = None,
     ) -> list[dict[str, Any]]:
         """List objects with optional filtering.
 
@@ -402,6 +403,9 @@ class ObjectStoreMixin:
             Maximum number of results.
         offset : int
             Offset for pagination.
+        content_sha256 : str, optional
+            Only the object with this content (lowercase hex SHA-256): how a
+            link that recorded a hash finds its bytes in any store.
 
         Returns
         -------
@@ -418,6 +422,9 @@ class ObjectStoreMixin:
         if user_uuid is not None:
             query += " AND created_by_user_uuid = ?"
             params.append(user_uuid)
+        if content_sha256 is not None:
+            query += " AND content_sha256 = ?"
+            params.append(str(content_sha256).lower())
         query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
         params.extend([limit, offset])
         return [dict(r) for r in self.conn.execute(query, params).fetchall()]

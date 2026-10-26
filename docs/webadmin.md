@@ -80,6 +80,29 @@ require a per-session CSRF token. Configure the container orchestrator's
 readiness probe against `/healthz` and its liveness probe against
 `/health/live`.
 
+### Web clients on another origin
+
+A web application served from another origin (ChiSurf's browser release
+fetching linked objects) reads `/objects`, `/rpc` and `/session/csrf` with the
+user's session cookie. That is off by default; enable it explicitly:
+
+- `MMFDB_WEB_CORS_ORIGINS` — comma-separated exact origins
+  (`https://host[:port]`) answered with `Access-Control-Allow-Origin`,
+  `Access-Control-Allow-Credentials: true` and `Vary: Origin`; a preflight
+  (`OPTIONS`) is answered for those origins and paths only, never for the admin
+  pages;
+- `MMFDB_WEB_COOKIE_SAMESITE=None` together with
+  `MMFDB_WEB_SECURE_COOKIE=true` — a cross-site request carries the cookie only
+  when it is `SameSite=None; Secure` (refused without Secure). The default stays
+  `SameSite=Strict`, same-origin.
+
+A session cookie may read (`GET`/`HEAD`) every object its user may read; writes
+through a cookie stay an administrator's and need the CSRF token. A client that
+cannot see the HttpOnly cookie gets that token from `GET /session/csrf` (only
+an allowed origin can read the answer) and sends it as `X-CSRF-Token` with its
+JSON-RPC requests. `WebAdminApp(cors_origins=..., cookie_samesite=...,
+cookie_secure=...)` takes the same settings in code.
+
 An embedding application may reuse the same YAML without receiving server
 credentials. It reads only the `server` and `client` hints through
 `mmfdb.load_client_config`; missing
