@@ -4560,6 +4560,8 @@ save__mmfdb_artifact.artifact_kind
       resolution_curve
       localization_table
       region_table
+      point_list
+      tile_list
       dwell_table
       state_trajectory
       row_mapping
@@ -5099,6 +5101,10 @@ save__mmfdb_operation.operation_type
       region_detection
       pda_burst_likelihood
       clustering
+      point_selection
+      point_measurement
+      trace_segmentation
+      survey
 save_
 
 save__mmfdb_operation.algorithm
