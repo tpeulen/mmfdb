@@ -3426,6 +3426,141 @@ save__mmfdb_setup_pie_window.end
 ;
 save_
 
+save__mmfdb_setup_pie_window.micro_time_resolution
+   _item.name                "_mmfdb_setup_pie_window.micro_time_resolution"
+   _item.category_id         mmfdb_setup_pie_window
+   _item_type.code           float
+   _item.mandatory_code      no
+   _item_units.code          picoseconds
+   _mmfdb_schema.table_name  mmfdb_setup_pie_window
+   _mmfdb_schema.column_name micro_time_resolution
+   _item_description.description
+;     Channel width the window start/end (and the detector gates stored with them) are in, picoseconds. Windows and gates travel with it wherever they are stored (a reading manifest, a burst run, a workflow manifest: the record {windows, gates, micro_time_resolution_ps}); null means the width was not recorded and the channels are applied raw.
+;
+save_
+
+save_mmfdb_two_cde_stream
+   _category.id              mmfdb_two_cde_stream
+   _category.description
+;     One photon stream a 2CDE burst feature (FRET-2CDE or ALEX-2CDE, Tomov et al. 2012)
+      was computed from: its role, routing channels, PIE micro-time ranges and/or
+      microsecond-ALEX alternation phases. Recorded with every 2CDE result so a result
+      computed without excitation windows can be recognised and recomputed.
+
+;
+   _category.mandatory_code  no
+   _category_key.name        "_mmfdb_two_cde_stream.id"
+save_
+
+save__mmfdb_two_cde_stream.id
+   _item.name                "_mmfdb_two_cde_stream.id"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           int
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name id
+   _item_description.description
+;     Row id.
+;
+save_
+
+save__mmfdb_two_cde_stream.variant
+   _item.name                "_mmfdb_two_cde_stream.variant"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           line
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name variant
+   _item_description.description
+;     FRET_2CDE or ALEX_2CDE.
+;
+save_
+
+save__mmfdb_two_cde_stream.role
+   _item.name                "_mmfdb_two_cde_stream.role"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           line
+   _item.mandatory_code      yes
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name role
+   _item_description.description
+;     Stream role: donor, acceptor (FRET-2CDE, donor excitation only), donor_excitation, acceptor_excitation (ALEX-2CDE).
+;
+save_
+
+save__mmfdb_two_cde_stream.channels
+   _item.name                "_mmfdb_two_cde_stream.channels"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           text
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name channels
+   _item_description.description
+;     JSON array of routing channels.
+;
+save_
+
+save__mmfdb_two_cde_stream.micro_time_ranges
+   _item.name                "_mmfdb_two_cde_stream.micro_time_ranges"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           text
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name micro_time_ranges
+   _item_description.description
+;     JSON array of half-open [start, stop) micro-time channel ranges (PIE windows / gates); empty: ungated.
+;
+save_
+
+save__mmfdb_two_cde_stream.micro_time_resolution
+   _item.name                "_mmfdb_two_cde_stream.micro_time_resolution"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           float
+   _item.mandatory_code      no
+   _item_units.code          picoseconds
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name micro_time_resolution
+   _item_description.description
+;     Channel width of micro_time_ranges, picoseconds (null: raw channels).
+;
+save_
+
+save__mmfdb_two_cde_stream.macro_phase_ranges
+   _item.name                "_mmfdb_two_cde_stream.macro_phase_ranges"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           text
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name macro_phase_ranges
+   _item_description.description
+;     JSON array of half-open [start, stop) phases of the microsecond-ALEX alternation period, macro-time ticks.
+;
+save_
+
+save__mmfdb_two_cde_stream.alternation_period
+   _item.name                "_mmfdb_two_cde_stream.alternation_period"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           float
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name alternation_period
+   _item_description.description
+;     Microsecond-ALEX alternation period, macro-time ticks (null: no alternation gating).
+;
+save_
+
+save__mmfdb_two_cde_stream.excitation_separated
+   _item.name                "_mmfdb_two_cde_stream.excitation_separated"
+   _item.category_id         mmfdb_two_cde_stream
+   _item_type.code           int
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_two_cde_stream
+   _mmfdb_schema.column_name excitation_separated
+   _item_description.description
+;     1 when the streams were separated by excitation (PIE windows or ALEX phases); 0 for a result computed without excitation windows, which must be recomputed for ALEX-2CDE.
+;
+save_
+
 save_mmfdb_setup_fcs_pair
    _category.id              mmfdb_setup_fcs_pair
    _category.description
