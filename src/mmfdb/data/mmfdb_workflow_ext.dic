@@ -1020,7 +1020,7 @@ save_
 #  that one had, by eighteen terms -- so the copy is gone and the part that was
 #  genuinely new lives here, where the vocabulary lives.
 #
-#  These name the COLUMNS of a burst table: what `Duration (green) (ms)` is,
+#  These name the COLUMNS of a burst table: what `Duration (G|G) (ms)` is,
 #  which constant `gG_gR` denotes, and how a derived quantity like FRET
 #  efficiency is computed from them. They are the naming half of the burst
 #  format, and every writer of one -- tttrlib's CLI, ChiSurf's plugins, ndX --
@@ -1089,9 +1089,9 @@ save_
 save__mmfdb_burst_column.duration_green_ms
    _item_description.description
 ;              Macro-time span of the green-detector photons within the burst.
-               t_last(green) - t_first(green). Sentinel -1.0 when the burst
+               t_last(G|G) - t_first(G|G). Sentinel -1.0 when the burst
                has no green photons. This is the Tg in the ndx equation
-               Tg-Tr(ms) = Duration(green) - Duration(red). It is a macro-time
+               Tg-Tr(ms) = Duration(G|G) - Duration(R|G). It is a macro-time
                (burst) duration, NOT a TCSPC micro-time difference.
 ;
    _item.name            "_mmfdb_burst_column.duration_green_ms"
@@ -1099,7 +1099,7 @@ save__mmfdb_burst_column.duration_green_ms
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Duration (green) (ms)"
+   _mmfdb_burst_column.column   "Duration (G|G) (ms)"
    _mmfdb_burst_column.symbol   Tg
    _mmfdb_burst_column.units    ms
    _mmfdb_burst_column.source   .bur
@@ -1108,7 +1108,7 @@ save_
 save__mmfdb_burst_column.duration_red_ms
    _item_description.description
 ;              Macro-time span of the red-detector photons within the burst.
-               t_last(red) - t_first(red). Sentinel -1.0 when the burst has
+               t_last(R|G) - t_first(R|G). Sentinel -1.0 when the burst has
                no red photons. This is the Tr in Tg-Tr(ms).
 ;
    _item.name            "_mmfdb_burst_column.duration_red_ms"
@@ -1116,7 +1116,7 @@ save__mmfdb_burst_column.duration_red_ms
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Duration (red) (ms)"
+   _mmfdb_burst_column.column   "Duration (R|G) (ms)"
    _mmfdb_burst_column.symbol   Tr
    _mmfdb_burst_column.units    ms
    _mmfdb_burst_column.source   .bur
@@ -1163,7 +1163,7 @@ save__mmfdb_burst_column.n_photons_green
    _item.mandatory_code  no
    _item_type.code       int
    #
-   _mmfdb_burst_column.column   "Number of Photons (green)"
+   _mmfdb_burst_column.column   "Number of Photons (G|G)"
    _mmfdb_burst_column.symbol   Ng
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bur
@@ -1178,7 +1178,7 @@ save__mmfdb_burst_column.n_photons_red
    _item.mandatory_code  no
    _item_type.code       int
    #
-   _mmfdb_burst_column.column   "Number of Photons (red)"
+   _mmfdb_burst_column.column   "Number of Photons (R|G)"
    _mmfdb_burst_column.symbol   Nr
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bur
@@ -1209,7 +1209,7 @@ save__mmfdb_burst_column.green_count_rate_khz
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Green Count Rate (KHz)"
+   _mmfdb_burst_column.column   "G|G Count Rate (KHz)"
    _mmfdb_burst_column.symbol   Sg
    _mmfdb_burst_column.units    kHz
    _mmfdb_burst_column.source   .bur
@@ -1225,7 +1225,7 @@ save__mmfdb_burst_column.red_count_rate_khz
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Red Count Rate (KHz)"
+   _mmfdb_burst_column.column   "R|G Count Rate (KHz)"
    _mmfdb_burst_column.symbol   Sr
    _mmfdb_burst_column.units    kHz
    _mmfdb_burst_column.source   .bur
@@ -1242,7 +1242,7 @@ save__mmfdb_burst_column.mean_microtime_green_ns
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Mean Microtime (green) (ns)"
+   _mmfdb_burst_column.column   "Mean Microtime (G|G) (ns)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    ns
    _mmfdb_burst_column.source   .bur
@@ -1258,7 +1258,7 @@ save__mmfdb_burst_column.mean_microtime_red_ns
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Mean Microtime (red) (ns)"
+   _mmfdb_burst_column.column   "Mean Microtime (R|G) (ns)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    ns
    _mmfdb_burst_column.source   .bur
@@ -1283,7 +1283,7 @@ save__mmfdb_burst_column.proximity_ratio
 save_
 save__mmfdb_burst_column.tau_green
    _item_description.description
-;              Fluorescence-weighted donor (green) lifetime from burst-wise
+;              Fluorescence-weighted donor (G|G) lifetime from burst-wise
                Fit2x MLE. Primary lifetime input to ndx Var_tauD(A)), E_tau,
                and the FRET-line equations.
 ;
@@ -1292,7 +1292,7 @@ save__mmfdb_burst_column.tau_green
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Tau (green)"
+   _mmfdb_burst_column.column   "Tau (G|G)"
    _mmfdb_burst_column.symbol   "<tauD(A)>F"
    _mmfdb_burst_column.units    ns
    _mmfdb_burst_column.source   .bg4
@@ -1308,7 +1308,7 @@ save__mmfdb_burst_column.two_istar_green
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "2I*  (green)"
+   _mmfdb_burst_column.column   "2I*  (G|G)"
    _mmfdb_burst_column.symbol   "2I*"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bg4
@@ -1323,7 +1323,7 @@ save__mmfdb_burst_column.gamma_green
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "gamma (green)"
+   _mmfdb_burst_column.column   "gamma (G|G)"
    _mmfdb_burst_column.symbol   gamma
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bg4
@@ -1336,7 +1336,7 @@ save__mmfdb_burst_column.r0_green
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "r0 (green)"
+   _mmfdb_burst_column.column   "r0 (G|G)"
    _mmfdb_burst_column.symbol   r0
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bg4
@@ -1349,7 +1349,7 @@ save__mmfdb_burst_column.rho_green
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "rho (green)"
+   _mmfdb_burst_column.column   "rho (G|G)"
    _mmfdb_burst_column.symbol   rho
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bg4
@@ -1357,16 +1357,16 @@ save__mmfdb_burst_column.rho_green
 save_
 save__mmfdb_burst_column.tau_red
    _item_description.description
-;              Fluorescence-weighted acceptor (red) lifetime from burst-wise
+;              Fluorescence-weighted acceptor (R|G) lifetime from burst-wise
                Fit2x MLE on the red detection channels: the red counterpart of
-               Tau (green).
+               Tau (G|G).
 ;
    _item.name            "_mmfdb_burst_column.tau_red"
    _item.category_id     mmfdb_burst_column
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "Tau (red)"
+   _mmfdb_burst_column.column   "Tau (R|G)"
    _mmfdb_burst_column.symbol   "<tauA>F"
    _mmfdb_burst_column.units    ns
    _mmfdb_burst_column.source   .br4
@@ -1375,14 +1375,14 @@ save_
 save__mmfdb_burst_column.two_istar_red
    _item_description.description
 ;              Corrected intensity 2I* of the red-channel Fit2x fit -- the
-               quality-of-fit likelihood ratio metric of Tau (red).
+               quality-of-fit likelihood ratio metric of Tau (R|G).
 ;
    _item.name            "_mmfdb_burst_column.two_istar_red"
    _item.category_id     mmfdb_burst_column
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "2I*  (red)"
+   _mmfdb_burst_column.column   "2I*  (R|G)"
    _mmfdb_burst_column.symbol   "2I*"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .br4
@@ -1395,7 +1395,7 @@ save__mmfdb_burst_column.gamma_red
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "gamma (red)"
+   _mmfdb_burst_column.column   "gamma (R|G)"
    _mmfdb_burst_column.symbol   gamma
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .br4
@@ -1408,7 +1408,7 @@ save__mmfdb_burst_column.r0_red
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "r0 (red)"
+   _mmfdb_burst_column.column   "r0 (R|G)"
    _mmfdb_burst_column.symbol   r0
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .br4
@@ -1421,7 +1421,7 @@ save__mmfdb_burst_column.rho_red
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_burst_column.column   "rho (red)"
+   _mmfdb_burst_column.column   "rho (R|G)"
    _mmfdb_burst_column.symbol   rho
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .br4
@@ -1433,7 +1433,7 @@ save__mmfdb_burst_column.mean_macro_time_green_ms
    _item.category_id     mmfdb_burst_column
    _item.mandatory_code  no
    _item_type.code       float
-   _mmfdb_burst_column.column   "Mean Macro Time (green) (ms)"
+   _mmfdb_burst_column.column   "Mean Macro Time (G|G) (ms)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    ms
    _mmfdb_burst_column.source   .bur
@@ -1445,7 +1445,7 @@ save__mmfdb_burst_column.mean_macro_time_red_ms
    _item.category_id     mmfdb_burst_column
    _item.mandatory_code  no
    _item_type.code       float
-   _mmfdb_burst_column.column   "Mean Macro Time (red) (ms)"
+   _mmfdb_burst_column.column   "Mean Macro Time (R|G) (ms)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    ms
    _mmfdb_burst_column.source   .bur
@@ -1457,7 +1457,7 @@ save__mmfdb_burst_column.s_prompt_green
    _item.category_id     mmfdb_burst_column
    _item.mandatory_code  no
    _item_type.code       float
-   _mmfdb_burst_column.column   "S prompt green (kHz)"
+   _mmfdb_burst_column.column   "S prompt G|G (kHz)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    kHz
    _mmfdb_burst_column.source   .bur
@@ -1469,7 +1469,7 @@ save__mmfdb_burst_column.s_prompt_red
    _item.category_id     mmfdb_burst_column
    _item.mandatory_code  no
    _item_type.code       float
-   _mmfdb_burst_column.column   "S prompt red (kHz)"
+   _mmfdb_burst_column.column   "S prompt R|G (kHz)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    kHz
    _mmfdb_burst_column.source   .bur
@@ -1481,7 +1481,7 @@ save__mmfdb_burst_column.s_delayed_yellow
    _item.category_id     mmfdb_burst_column
    _item.mandatory_code  no
    _item_type.code       float
-   _mmfdb_burst_column.column   "S delayed yellow (kHz)"
+   _mmfdb_burst_column.column   "S delayed R|R (kHz)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    kHz
    _mmfdb_burst_column.source   .bur
@@ -1581,7 +1581,7 @@ save__mmfdb_burst_column.mle_fitted_green
    _item.name            "_mmfdb_burst_column.mle_fitted_green"
    _item.category_id     mmfdb_burst_column
    _item_type.code       int
-   _mmfdb_burst_column.column   "MLE Fitted (green)"
+   _mmfdb_burst_column.column   "MLE Fitted (G|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bg4
 #
@@ -1591,7 +1591,7 @@ save__mmfdb_burst_column.mle_fitted_red
    _item.name            "_mmfdb_burst_column.mle_fitted_red"
    _item.category_id     mmfdb_burst_column
    _item_type.code       int
-   _mmfdb_burst_column.column   "MLE Fitted (red)"
+   _mmfdb_burst_column.column   "MLE Fitted (R|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .br4
 #
@@ -1601,7 +1601,7 @@ save__mmfdb_burst_column.r_scatter_green
    _item.name            "_mmfdb_burst_column.r_scatter_green"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "r Scatter (green)"
+   _mmfdb_burst_column.column   "r Scatter (G|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bg4
 #
@@ -1611,7 +1611,7 @@ save__mmfdb_burst_column.r_scatter_red
    _item.name            "_mmfdb_burst_column.r_scatter_red"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "r Scatter (red)"
+   _mmfdb_burst_column.column   "r Scatter (R|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .br4
 #
@@ -1621,7 +1621,7 @@ save__mmfdb_burst_column.r_experimental_green
    _item.name            "_mmfdb_burst_column.r_experimental_green"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "r Experimental (green)"
+   _mmfdb_burst_column.column   "r Experimental (G|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .bg4
 #
@@ -1631,7 +1631,7 @@ save__mmfdb_burst_column.r_experimental_red
    _item.name            "_mmfdb_burst_column.r_experimental_red"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "r Experimental (red)"
+   _mmfdb_burst_column.column   "r Experimental (R|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .br4
 #
@@ -1661,7 +1661,7 @@ save__mmfdb_burst_column.phasor_g_green
    _item.name            "_mmfdb_burst_column.phasor_g_green"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "g (green)"
+   _mmfdb_burst_column.column   "g (G|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .
 #
@@ -1671,7 +1671,7 @@ save__mmfdb_burst_column.phasor_s_green
    _item.name            "_mmfdb_burst_column.phasor_s_green"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "s (green)"
+   _mmfdb_burst_column.column   "s (G|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .
 #
@@ -1681,7 +1681,7 @@ save__mmfdb_burst_column.phasor_g_red
    _item.name            "_mmfdb_burst_column.phasor_g_red"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "g (red)"
+   _mmfdb_burst_column.column   "g (R|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .
 #
@@ -1691,7 +1691,7 @@ save__mmfdb_burst_column.phasor_s_red
    _item.name            "_mmfdb_burst_column.phasor_s_red"
    _item.category_id     mmfdb_burst_column
    _item_type.code       float
-   _mmfdb_burst_column.column   "s (red)"
+   _mmfdb_burst_column.column   "s (R|G)"
    _mmfdb_burst_column.units    .
    _mmfdb_burst_column.source   .
 #
@@ -1847,7 +1847,7 @@ save__mmfdb_constant.g_irf_green
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_constant.name    "g_irf (green)"
+   _mmfdb_constant.name    "g_irf (G|G)"
    _mmfdb_constant.symbol  g_IRF
    _mmfdb_constant.units   .
    #
@@ -1859,7 +1859,7 @@ save__mmfdb_constant.s_irf_green
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_constant.name    "s_irf (green)"
+   _mmfdb_constant.name    "s_irf (G|G)"
    _mmfdb_constant.symbol  s_IRF
    _mmfdb_constant.units   .
    #
@@ -1871,7 +1871,7 @@ save__mmfdb_constant.g_irf_red
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_constant.name    "g_irf (red)"
+   _mmfdb_constant.name    "g_irf (R|G)"
    _mmfdb_constant.symbol  g_IRF
    _mmfdb_constant.units   .
    #
@@ -1883,7 +1883,7 @@ save__mmfdb_constant.s_irf_red
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_constant.name    "s_irf (red)"
+   _mmfdb_constant.name    "s_irf (R|G)"
    _mmfdb_constant.symbol  s_IRF
    _mmfdb_constant.units   .
    #
@@ -1901,25 +1901,25 @@ save__mmfdb_constant.n_bg
    #
 save_
 save__mmfdb_constant.n_bg_green
-   _item_description.description "Background photons expected in one row (pixel or burst) of the green detection channel; the background fraction is n_bg / Number of Photons (green). 0 is no background correction."
+   _item_description.description "Background photons expected in one row (pixel or burst) of the green detection channel; the background fraction is n_bg / Number of Photons (G|G). 0 is no background correction."
    _item.name            "_mmfdb_constant.n_bg_green"
    _item.category_id     mmfdb_constant
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_constant.name    "n_bg (green)"
+   _mmfdb_constant.name    "n_bg (G|G)"
    _mmfdb_constant.symbol  N_bg
    _mmfdb_constant.units   counts
    #
 save_
 save__mmfdb_constant.n_bg_red
-   _item_description.description "Background photons expected in one row (pixel or burst) of the red detection channel; the background fraction is n_bg / Number of Photons (red). 0 is no background correction."
+   _item_description.description "Background photons expected in one row (pixel or burst) of the red detection channel; the background fraction is n_bg / Number of Photons (R|G). 0 is no background correction."
    _item.name            "_mmfdb_constant.n_bg_red"
    _item.category_id     mmfdb_constant
    _item.mandatory_code  no
    _item_type.code       float
    #
-   _mmfdb_constant.name    "n_bg (red)"
+   _mmfdb_constant.name    "n_bg (R|G)"
    _mmfdb_constant.symbol  N_bg
    _mmfdb_constant.units   counts
    #
@@ -2064,7 +2064,7 @@ save_mmfdb_derived_column
 save_
 save__mmfdb_derived_column.tg_tr_ms
    _item_description.description
-;              Duration(green) - Duration(red). Burst macro-time duration
+;              Duration(G|G) - Duration(R|G). Burst macro-time duration
                difference between green and red detectors. NOT a micro-time
                difference.
 ;
@@ -2141,7 +2141,7 @@ save__mmfdb_derived_column.fr
    #
 save_
 save__mmfdb_derived_column.e_tau
-   _item_description.description "1 - Tau(green) / tauD0. Lifetime-based FRET efficiency."
+   _item_description.description "1 - Tau(G|G) / tauD0. Lifetime-based FRET efficiency."
    _item.name            "_mmfdb_derived_column.e_tau"
    _item.category_id     mmfdb_derived_column
    _item.mandatory_code  no
@@ -2177,7 +2177,7 @@ save__mmfdb_derived_column.sigma_e
    #
 save_
 save__mmfdb_derived_column.sg
-   _item_description.description "Alias for Green Count Rate (KHz). ndx equation."
+   _item_description.description "Alias for G|G Count Rate (KHz). ndx equation."
    _item.name            "_mmfdb_derived_column.sg"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2187,7 +2187,7 @@ save__mmfdb_derived_column.sg
 #
 save_
 save__mmfdb_derived_column.sr
-   _item_description.description "Alias for Red Count Rate (KHz). ndx equation."
+   _item_description.description "Alias for R|G Count Rate (KHz). ndx equation."
    _item.name            "_mmfdb_derived_column.sr"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2233,7 +2233,7 @@ save__mmfdb_derived_column.tauDA_x
 #
 save_
 save__mmfdb_derived_column.var_tauDA
-   _item_description.description "Tau(green) * <tauD(A)>x - <tauD(A)>x^2. Lifetime variance."
+   _item_description.description "Tau(G|G) * <tauD(A)>x - <tauD(A)>x^2. Lifetime variance."
    _item.name            "_mmfdb_derived_column.var_tauDA"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2242,11 +2242,11 @@ save__mmfdb_derived_column.var_tauDA
 #
 save_
 save__mmfdb_derived_column.total_rate
-   _item_description.description "Green Count Rate + Red Count Rate."
+   _item_description.description "G|G Count Rate + R|G Count Rate."
    _item.name            "_mmfdb_derived_column.total_rate"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "Total count rate green + red"
+   _mmfdb_derived_column.column   "Total count rate G|G + R|G"
    _mmfdb_derived_column.units    kHz
 #
 save_
@@ -2278,7 +2278,7 @@ save__mmfdb_derived_column.one_minus_e_e
 #
 save_
 save__mmfdb_derived_column.sg_pie
-   _item_description.description "Alias for S prompt green (kHz). PIE donor-excitation green signal."
+   _item_description.description "Alias for S prompt G|G (kHz). PIE donor-excitation green signal."
    _item.name            "_mmfdb_derived_column.sg_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2296,7 +2296,7 @@ save__mmfdb_derived_column.fg_pie
 #
 save_
 save__mmfdb_derived_column.sr_pie
-   _item_description.description "Alias for S prompt red (kHz). PIE donor-excitation red signal."
+   _item_description.description "Alias for S prompt R|G (kHz). PIE donor-excitation red signal."
    _item.name            "_mmfdb_derived_column.sr_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2314,7 +2314,7 @@ save__mmfdb_derived_column.fr_pie
 #
 save_
 save__mmfdb_derived_column.sy_pie
-   _item_description.description "Alias for S delayed yellow (kHz). PIE acceptor-excitation signal."
+   _item_description.description "Alias for S delayed R|R (kHz). PIE acceptor-excitation signal."
    _item.name            "_mmfdb_derived_column.sy_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2647,38 +2647,38 @@ save__mmfdb_derived_column.tau_m
 #
 save_
 save__mmfdb_derived_column.tau_phi_green
-   _item_description.description "s corr (green) / (omega*g corr (green)), omega = 2*pi*f_rep*harmonic. Apparent phase lifetime."
+   _item_description.description "s corr (G|G) / (omega*g corr (G|G)), omega = 2*pi*f_rep*harmonic. Apparent phase lifetime."
    _item.name            "_mmfdb_derived_column.tau_phi_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "tau_phi (green)"
+   _mmfdb_derived_column.column   "tau_phi (G|G)"
    _mmfdb_derived_column.units    ns
 #
 save_
 save__mmfdb_derived_column.tau_m_green
-   _item_description.description "sqrt(1/(g corr (green)^2 + s corr (green)^2) - 1) / omega. Apparent modulation lifetime."
+   _item_description.description "sqrt(1/(g corr (G|G)^2 + s corr (G|G)^2) - 1) / omega. Apparent modulation lifetime."
    _item.name            "_mmfdb_derived_column.tau_m_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "tau_m (green)"
+   _mmfdb_derived_column.column   "tau_m (G|G)"
    _mmfdb_derived_column.units    ns
 #
 save_
 save__mmfdb_derived_column.tau_phi_red
-   _item_description.description "s corr (red) / (omega*g corr (red)), omega = 2*pi*f_rep*harmonic. Apparent phase lifetime."
+   _item_description.description "s corr (R|G) / (omega*g corr (R|G)), omega = 2*pi*f_rep*harmonic. Apparent phase lifetime."
    _item.name            "_mmfdb_derived_column.tau_phi_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "tau_phi (red)"
+   _mmfdb_derived_column.column   "tau_phi (R|G)"
    _mmfdb_derived_column.units    ns
 #
 save_
 save__mmfdb_derived_column.tau_m_red
-   _item_description.description "sqrt(1/(g corr (red)^2 + s corr (red)^2) - 1) / omega. Apparent modulation lifetime."
+   _item_description.description "sqrt(1/(g corr (R|G)^2 + s corr (R|G)^2) - 1) / omega. Apparent modulation lifetime."
    _item.name            "_mmfdb_derived_column.tau_m_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "tau_m (red)"
+   _mmfdb_derived_column.column   "tau_m (R|G)"
    _mmfdb_derived_column.units    ns
 #
 save_
@@ -2692,20 +2692,20 @@ save__mmfdb_derived_column.f_bg
 #
 save_
 save__mmfdb_derived_column.f_bg_green
-   _item_description.description "n_bg (green) / Number of Photons (green). Fraction of the photons of the green detection channel that are background."
+   _item_description.description "n_bg (G|G) / Number of Photons (G|G). Fraction of the photons of the green detection channel that are background."
    _item.name            "_mmfdb_derived_column.f_bg_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "f_bg (green)"
+   _mmfdb_derived_column.column   "f_bg (G|G)"
    _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.f_bg_red
-   _item_description.description "n_bg (red) / Number of Photons (red). Fraction of the photons of the red detection channel that are background."
+   _item_description.description "n_bg (R|G) / Number of Photons (R|G). Fraction of the photons of the red detection channel that are background."
    _item.name            "_mmfdb_derived_column.f_bg_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "f_bg (red)"
+   _mmfdb_derived_column.column   "f_bg (R|G)"
    _mmfdb_derived_column.units    .
 #
 save_
@@ -2728,38 +2728,38 @@ save__mmfdb_derived_column.phasor_s_corr
 #
 save_
 save__mmfdb_derived_column.phasor_g_corr_green
-   _item_description.description "Real part of ((g (green) + i s (green)) - f_bg (green) (g_bg + i s_bg)) / ((1 - f_bg (green)) (g_irf (green) + i s_irf (green))). Phasor g of the green detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Real part of ((g (G|G) + i s (G|G)) - f_bg (G|G) (g_bg + i s_bg)) / ((1 - f_bg (G|G)) (g_irf (G|G) + i s_irf (G|G))). Phasor g of the green detection channel, background removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_g_corr_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "g corr (green)"
+   _mmfdb_derived_column.column   "g corr (G|G)"
    _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.phasor_s_corr_green
-   _item_description.description "Imaginary part of ((g (green) + i s (green)) - f_bg (green) (g_bg + i s_bg)) / ((1 - f_bg (green)) (g_irf (green) + i s_irf (green))). Phasor s of the green detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Imaginary part of ((g (G|G) + i s (G|G)) - f_bg (G|G) (g_bg + i s_bg)) / ((1 - f_bg (G|G)) (g_irf (G|G) + i s_irf (G|G))). Phasor s of the green detection channel, background removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_s_corr_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "s corr (green)"
+   _mmfdb_derived_column.column   "s corr (G|G)"
    _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.phasor_g_corr_red
-   _item_description.description "Real part of ((g (red) + i s (red)) - f_bg (red) (g_bg + i s_bg)) / ((1 - f_bg (red)) (g_irf (red) + i s_irf (red))). Phasor g of the red detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Real part of ((g (R|G) + i s (R|G)) - f_bg (R|G) (g_bg + i s_bg)) / ((1 - f_bg (R|G)) (g_irf (R|G) + i s_irf (R|G))). Phasor g of the red detection channel, background removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_g_corr_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "g corr (red)"
+   _mmfdb_derived_column.column   "g corr (R|G)"
    _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.phasor_s_corr_red
-   _item_description.description "Imaginary part of ((g (red) + i s (red)) - f_bg (red) (g_bg + i s_bg)) / ((1 - f_bg (red)) (g_irf (red) + i s_irf (red))). Phasor s of the red detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Imaginary part of ((g (R|G) + i s (R|G)) - f_bg (R|G) (g_bg + i s_bg)) / ((1 - f_bg (R|G)) (g_irf (R|G) + i s_irf (R|G))). Phasor s of the red detection channel, background removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_s_corr_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
-   _mmfdb_derived_column.column   "s corr (red)"
+   _mmfdb_derived_column.column   "s corr (R|G)"
    _mmfdb_derived_column.units    .
 #
 save_
