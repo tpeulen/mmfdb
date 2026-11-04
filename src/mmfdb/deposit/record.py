@@ -73,6 +73,9 @@ PROVENANCE_METADATA_FILES = ("origins.json", "manifest_sha256.csv")
 BUNDLED = "bundled"
 METADATA_SEPARATE = "metadata-separate"
 
+#: The item group of a declared preview (:attr:`DepositRecord.previews`).
+PREVIEW_GROUP = "preview"
+
 
 #: Files an operating system leaves in folders it shows (Finder, Explorer,
 #: Spotlight). Browsing a record to check it must not change what is
@@ -203,6 +206,14 @@ class DepositRecord:
     #: :mod:`~mmfdb.deposit.semantic_review`). Empty for records that never
     #: opted in -- the generic gates are unchanged for them.
     review_policy: dict = field(default_factory=dict)
+    #: Additional public files the record declares -- e.g. preview images of
+    #: the data, ``previews/preview_<day>.png`` -- as paths relative to the
+    #: folder. Each is an item of its own (reviewed, checksummed) and is
+    #: uploaded BESIDE the archive under its file name, like README.md; in
+    #: the metadata-separate mode it is never packed, so replacing a preview
+    #: never invalidates (or re-sends) the raw archive. Empty for records that
+    #: declare none (their package is unchanged).
+    previews: list[str] = field(default_factory=list)
 
     # -- persistence -------------------------------------------------------------
 
@@ -216,11 +227,14 @@ class DepositRecord:
         return self.folder.parent / f"{self.folder.name}.deposit.json"
 
     def to_dict(self) -> dict:
-        return {"schema": SCHEMA, "record": self.name, "title": self.title,
-                "metadata": self.metadata, "items": [i.to_dict() for i in self.items],
-                "package": self.package, "remote": self.remote,
-                "publish": self.publish.to_dict(), "log": self.log, "sources": self.sources,
-                "review_policy": self.review_policy}
+        out = {"schema": SCHEMA, "record": self.name, "title": self.title,
+               "metadata": self.metadata, "items": [i.to_dict() for i in self.items],
+               "package": self.package, "remote": self.remote,
+               "publish": self.publish.to_dict(), "log": self.log, "sources": self.sources,
+               "review_policy": self.review_policy}
+        if self.previews:  # records without previews keep their file unchanged
+            out["previews"] = list(self.previews)
+        return out
 
     def save(self) -> Path:
         tmp = self.path.with_suffix(".json.tmp")
@@ -241,7 +255,8 @@ class DepositRecord:
                    package=d.get("package", {}), remote=_migrate_remote(d.get("remote", {})),
                    publish=Review.from_dict(d.get("publish")), log=d.get("log", []),
                    sources=d.get("sources", {}),
-                   review_policy=d.get("review_policy", {}))
+                   review_policy=d.get("review_policy", {}),
+                   previews=list(d.get("previews", [])))
 
     # -- the items ---------------------------------------------------------------
 
@@ -343,9 +358,37 @@ def linked_calibrations(record: Path, measurement: Path) -> list[str] | None:
     return out or None
 
 
+def check_previews(folder: Path, previews: Iterable[str]) -> list[str]:
+    """The validated preview declaration: relative paths of existing files
+    inside *folder*, outside the data units, each with a file name of its own
+    (it is uploaded under that name, beside the archive and the metadata
+    files). Raises :class:`ValueError` naming the first problem."""
+    out: list[str] = []
+    names = set(METADATA_FILES)
+    root = folder.resolve()
+    for rel in previews:
+        rel = Path(rel).as_posix()
+        p = (folder / rel).resolve()
+        if Path(rel).is_absolute() or not p.is_relative_to(root) or p == root:
+            raise ValueError(f"preview {rel!r}: must be a path inside the record folder")
+        rel = p.relative_to(root).as_posix()
+        if rel.split("/", 1)[0] in ("measurements", "calibrations"):
+            raise ValueError(f"preview {rel!r}: measurements/ and calibrations/ hold data "
+                             "units, not previews")
+        if not p.is_file():
+            raise ValueError(f"preview {rel!r}: file missing")
+        if p.name in names:
+            raise ValueError(f"preview {rel!r}: another file beside the archive has the "
+                             f"same name ({p.name})")
+        names.add(p.name)
+        out.append(rel)
+    return out
+
+
 def scan(folder: str | Path, describe: Callable[[str], dict] | None = None,
          title: str = "", metadata: dict | None = None,
-         flags: dict[str, list[str]] | None = None) -> DepositRecord:
+         flags: dict[str, list[str]] | None = None,
+         previews: Iterable[str] | None = None) -> DepositRecord:
     """Build (or refresh) the review state of a record folder.
 
     Items are every ``measurements/<x>``, every ``calibrations/<group>/<x>``,
@@ -353,7 +396,9 @@ def scan(folder: str | Path, describe: Callable[[str], dict] | None = None,
     ``description``, ``origin`` and ``flags`` for an item (default: the
     record's ``origins.json``); ``flags`` maps item ids to the reasons a
     reviewer must look closer -- the builder's knowledge, kept out of the
-    shipped files. Existing reviews are
+    shipped files. *previews* declares the record's preview files
+    (:attr:`DepositRecord.previews`; ``None`` keeps the stored declaration):
+    each is an item of group ``"preview"``. Existing reviews are
     kept; an item whose digest changed shows as pending again (see
     :attr:`Item.status`), and an item that disappeared is dropped and logged.
     """
@@ -368,6 +413,10 @@ def scan(folder: str | Path, describe: Callable[[str], dict] | None = None,
         rec.title = title
     if metadata is not None:
         rec.metadata = metadata
+    if previews is not None:
+        rec.previews = check_previews(folder, previews)
+    else:
+        rec.previews = check_previews(folder, rec.previews)
     old = {i.id: i for i in rec.items}
     units: list[tuple[str, str, str, list[Path]]] = []
     for m in _folder_items(folder, "measurements"):
@@ -382,6 +431,8 @@ def scan(folder: str | Path, describe: Callable[[str], dict] | None = None,
         p = folder / name
         if p.is_file():
             units.append((name, "metadata", "", [p]))
+    for rel in rec.previews:
+        units.append((rel, "metadata", PREVIEW_GROUP, [folder / rel]))
     covered = {p for *_, files in units for p in files}
     stray = [p for p in content_files(folder) if p not in covered]
     items = []
@@ -598,13 +649,13 @@ def archive_digest(rec: DepositRecord) -> str:
 
     In the bundled package mode that is every item but the Zenodo metadata
     (== :func:`items_digest`). In the metadata-separate mode every metadata
-    file is left out as well -- the editable files and the provenance ride
-    beside the archive as sidecars, so editing (or regenerating) them cannot
-    invalidate (or re-send) the raw archive.
+    file is left out as well -- the editable files, the provenance and the
+    declared previews ride beside the archive as sidecars, so editing (or
+    regenerating) them cannot invalidate (or re-send) the raw archive.
     """
     if package_mode(rec) != METADATA_SEPARATE:
         return items_digest(rec)
-    skip = {METADATA_ITEM, *METADATA_FILES}
+    skip = {METADATA_ITEM, *METADATA_FILES, *rec.previews}
     h = hashlib.sha256()
     for i in sorted((i for i in rec.items if i.id not in skip), key=lambda i: i.id):
         h.update(f"{i.id}\0{i.digest}\n".encode())

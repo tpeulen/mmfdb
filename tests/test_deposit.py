@@ -1179,3 +1179,152 @@ def test_the_cli_builds_metadata_separate_and_swaps_metadata_only(record: Path, 
     assert r.exit_code == 0 and "metadata swapped" in r.output, r.output
     puts_after = [c[1].rsplit("/", 1)[-1] for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
     assert puts_after == puts + ["README.md"]
+
+
+# -- previews: public files the record declares, uploaded beside the archive --
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"day-1 decays"
+
+
+def _with_preview(record: Path, data: bytes = PNG, rel: str = "previews/preview_2014-08-12.png"):
+    p = record / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(data)
+    return rel
+
+
+def test_a_declared_preview_is_a_reviewable_item(record: Path):
+    """A preview is record content a person must see before it is public: it
+    is an item of its own (checksummed, pending until approved), and the
+    declaration persists, so a later scan keeps it without re-declaring."""
+    rel = _with_preview(record)
+    rec = scan(record, previews=[rel])
+    it = rec.item(rel)
+    assert (it.role, it.group, it.files) == ("metadata", "preview", 1)
+    assert it.digest and it.status == "pending"
+    assert "(unassigned files)" not in {i.id for i in rec.items}
+    rec.save()
+    again = scan(record)  # the declaration is kept
+    assert again.previews == [rel] and again.item(rel).digest == it.digest
+    assert DepositRecord.load(record).previews == [rel]
+
+
+def test_an_undeclared_preview_file_stays_unassigned(record: Path):
+    _with_preview(record)
+    rec = scan(record)
+    assert rec.previews == []
+    assert rec.item("(unassigned files)").files == 1
+
+
+def test_a_preview_declaration_is_checked(record: Path):
+    rel = _with_preview(record)
+    with pytest.raises(ValueError, match="inside the record"):
+        scan(record, previews=["../elsewhere.png"])
+    with pytest.raises(ValueError, match="missing"):
+        scan(record, previews=["previews/none.png"])
+    _with_preview(record, rel="other/preview_2014-08-12.png")
+    with pytest.raises(ValueError, match="same name"):
+        scan(record, previews=[rel, "other/preview_2014-08-12.png"])
+    _with_preview(record, rel="previews/README.md")
+    with pytest.raises(ValueError, match="same name"):
+        scan(record, previews=["previews/README.md"])
+    with pytest.raises(ValueError, match="measurements"):
+        scan(record, previews=["measurements/2014-08-12_7.5M-urea/Split-0000.ht3"])
+
+
+def test_a_separate_package_carries_previews_beside_never_inside(record: Path, tmp_path: Path):
+    """The raw archive is unchanged by a preview: it is not packed, it rides
+    beside the zip as a sidecar under its own file name."""
+    import zipfile
+
+    plain = scan(record)
+    _approve_all(plain)
+    zp = _separate(plain, tmp_path / "a")
+    raw = zp.read_bytes()
+    rel = _with_preview(record)
+    rec = scan(record, previews=[rel])
+    _approve_all(rec)
+    zp = _separate(rec, tmp_path / "b")
+    names = [n.split("/", 1)[1] for n in zipfile.ZipFile(zp).namelist()]
+    assert rel not in names and not any(n.startswith("previews/") for n in names)
+    assert zp.read_bytes() == raw  # byte-identical raw archive with or without previews
+    sc = {s["name"]: s for s in rec.package["sidecars"]}
+    assert sc["preview_2014-08-12.png"]["md5"] == hashlib.md5(PNG).hexdigest()
+    assert sc["preview_2014-08-12.png"]["bytes"] == len(PNG)
+    assert Path(sc["preview_2014-08-12.png"]["path"]) == record / rel
+    assert blockers(rec) == []
+
+
+def test_records_without_previews_keep_their_sidecars(record: Path, tmp_path: Path):
+    rec = scan(record)
+    _approve_all(rec)
+    _separate(rec, tmp_path)
+    assert [s["name"] for s in rec.package["sidecars"]] == ["README.md", "metadata.cif"]
+    assert "previews" not in json.loads(rec.save().read_text()) or \
+        json.loads(rec.path.read_text())["previews"] == []
+
+
+def test_a_bundled_package_packs_the_preview_and_shows_it_beside(record: Path, tmp_path: Path):
+    import zipfile
+
+    rel = _with_preview(record)
+    rec = scan(record, previews=[rel])
+    _approve_all(rec)
+    zp = build_package(rec, tmp_path / "zips")
+    names = [n.split("/", 1)[1] for n in zipfile.ZipFile(zp).namelist()]
+    assert rel in names
+    assert "preview_2014-08-12.png" in {s["name"] for s in rec.package["sidecars"]}
+
+
+def test_a_changed_preview_is_swapped_without_the_raw_archive(record: Path, tmp_path: Path):
+    """Replacing a preview is a metadata-only change: fresh review of the
+    preview, no rebuild, and the swap sends the preview alone."""
+    from mmfdb.deposit import metadata_plan, upload_metadata, upload_plan
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rel = _with_preview(record)
+    rec = scan(record, previews=[rel])
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    upload(rec, client)
+    assert fake.files["preview_2014-08-12.png"] == PNG
+    zip_on_zenodo = fake.files["t4l-demo.zip"]
+    rec.save()
+    _with_preview(record, data=PNG + b" redrawn")
+    rec = scan(record)
+    assert rec.item(rel).status == "pending"
+    assert blockers(rec) == [f"{rel}: changed since approval"]  # review again, no rebuild
+    rec.approve(rel, by="tester")
+    plan = upload_plan(rec)
+    by_file = {o["file"]: o["action"] for o in plan["ops"]}
+    assert by_file["t4l-demo.zip"] == "keep"
+    assert by_file["preview_2014-08-12.png"] == "replace"
+    mplan = metadata_plan(rec)
+    assert mplan["refused"] == []
+    assert {o["file"] for o in mplan["ops"] if o["action"] != "keep"} == {"preview_2014-08-12.png"}
+    puts = [c[1].rsplit("/", 1)[-1] for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    upload_metadata(rec, client)
+    puts_after = [c[1].rsplit("/", 1)[-1] for c in fake.calls if c[0] == "PUT" and "/bucket/" in c[1]]
+    assert puts_after == puts + ["preview_2014-08-12.png"]
+    assert fake.files["t4l-demo.zip"] == zip_on_zenodo
+    assert fake.files["preview_2014-08-12.png"] == PNG + b" redrawn"
+    assert compare(rec) == []
+
+
+def test_dropping_a_preview_declaration_removes_it_from_the_draft(record: Path, tmp_path: Path):
+    from mmfdb.deposit import upload_plan
+
+    fake = FakeZenodo()
+    client = ZenodoClient(token="t", session=fake)
+    rel = _with_preview(record)
+    rec = scan(record, previews=[rel])
+    _approve_all(rec)
+    build_package(rec, tmp_path / "zips", separate_metadata=True)
+    upload(rec, client)
+    rec.save()
+    (record / rel).unlink()
+    rec = scan(record, previews=[])
+    assert rel not in {i.id for i in rec.items}
+    ops = {o["file"]: o["action"] for o in upload_plan(rec)["ops"]}
+    assert ops["preview_2014-08-12.png"] == "delete" and ops["t4l-demo.zip"] == "keep"

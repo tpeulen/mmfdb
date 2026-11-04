@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 import zipfile
+from collections.abc import Iterable
 from pathlib import Path
 
 from .record import (
@@ -23,12 +24,14 @@ from .record import (
 SIDECAR_FILES = ("README.md", "metadata.cif")
 
 
-def sidecar_names(separate: bool) -> tuple[str, ...]:
+def sidecar_names(separate: bool, previews: Iterable[str] = ()) -> tuple[str, ...]:
     """The files uploaded BESIDE the zip: the editable metadata -- plus, in
     the metadata-separate mode, the provenance and the checksum manifest
     (:data:`~mmfdb.deposit.record.PROVENANCE_METADATA_FILES`), so provenance
-    stays editable and a regeneration never re-sends the raw archive."""
-    return tuple(METADATA_FILES) if separate else SIDECAR_FILES
+    stays editable and a regeneration never re-sends the raw archive -- and,
+    in either mode, the record's declared *previews* (folder-relative paths;
+    uploaded under their file names)."""
+    return (tuple(METADATA_FILES) if separate else SIDECAR_FILES) + tuple(previews)
 
 _MERMAID_HEADER = re.compile(r"^\s*graph\s+(TD|LR)\s*$", re.I)
 _MERMAID_NODE = re.compile(r'^(\w+)(?:\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\})?$')
@@ -131,7 +134,8 @@ def refresh_sidecars(rec: DepositRecord, out_dir: str | Path | None = None,
     layout, no mermaid).
 
     *separate* selects the sidecar set (all metadata files vs. the editable
-    two); ``None`` derives it from the package's recorded mode.
+    two); ``None`` derives it from the package's recorded mode. The record's
+    declared previews follow in either mode, each under its file name.
     """
     if separate is None:
         separate = package_mode(rec) == METADATA_SEPARATE
@@ -141,11 +145,12 @@ def refresh_sidecars(rec: DepositRecord, out_dir: str | Path | None = None,
             return []
     out_dir = Path(out_dir)
     sidecars = []
-    for name in sidecar_names(separate):
-        sc = rec.folder / name
+    for rel in sidecar_names(separate, rec.previews):
+        sc = rec.folder / rel
         if not sc.is_file():
             continue
-        if name == "README.md" and out_dir is not None:
+        name = sc.name
+        if rel == "README.md" and out_dir is not None:
             staged = out_dir / f"{rec.name}.README.md"
             staged.write_text(external_readme_text(sc.read_text(encoding="utf-8")),
                               encoding="utf-8")
@@ -188,7 +193,9 @@ def build_package(rec: DepositRecord, out_dir: str | Path,
     uploaded beside it as sidecars. The manifest hashes the editable files, so
     regenerating metadata rewrites it; keeping it out of the archive is what
     makes a metadata-only regeneration never invalidate (or re-send) the raw
-    archive: the package's digest binding covers the archive content only,
+    archive. The record's declared previews
+    (:attr:`~mmfdb.deposit.record.DepositRecord.previews`) stay out of it too
+    and ride beside it: the package's digest binding covers the archive content only,
     the record's measurements and calibrations. The default builds the
     ``"bundled"`` archive every file goes into, as records always have.
     """
@@ -196,7 +203,7 @@ def build_package(rec: DepositRecord, out_dir: str | Path,
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / f"{rec.name}.zip"
     tmp = target.with_suffix(".zip.tmp")
-    skip = set(METADATA_FILES) if separate_metadata else set()
+    skip = {*METADATA_FILES, *rec.previews} if separate_metadata else set()
     files = [p for p in content_files(rec.folder)
              if p.relative_to(rec.folder).as_posix() not in skip]
     with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
