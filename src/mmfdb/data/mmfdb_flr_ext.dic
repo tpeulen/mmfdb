@@ -3074,7 +3074,7 @@ save__flr_fit_parameter.r_experimental
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name r_experimental
    _item_description.description
-;     Uncorrected experimental steady-state anisotropy from the raw parallel/perpendicular counts (rE of the BIFL export).
+;     Uncorrected experimental steady-state anisotropy from the raw VV/VH counts (rE of the BIFL export).
 ;
 save_
 
@@ -3096,7 +3096,7 @@ save__flr_fit_parameter.p2s_twoIstar
    _mmfdb_schema.table_name  flr_fit_parameter
    _mmfdb_schema.column_name p2s_twoistar
    _item_description.description
-;     fit23-family MLE setting: whether 2I* was computed on the parallel+2*perpendicular sum (1) or per channel (0); echoed per row in BIFL-style exports.
+;     fit23-family MLE setting: whether 2I* was computed on the VV+2*VH sum (1) or per channel (0); echoed per row in BIFL-style exports.
 ;
 save_
 
@@ -3322,7 +3322,7 @@ save__mmfdb_setup_detector_channel.l1
    _mmfdb_schema.table_name  mmfdb_setup_detector_channel
    _mmfdb_schema.column_name l1
    _item_description.description
-;     Leakage parameter l1 (donor leakage into acceptor channel).
+;     Polarisation mixing l1 of the objective: the fraction of the VH-polarised emission detected on the VV detector of a detection colour (G|G, R|R ...).
 ;
 save_
 
@@ -3334,7 +3334,7 @@ save__mmfdb_setup_detector_channel.l2
    _mmfdb_schema.table_name  mmfdb_setup_detector_channel
    _mmfdb_schema.column_name l2
    _item_description.description
-;     Leakage parameter l2 (acceptor leakage into donor channel).
+;     Polarisation mixing l2 of the objective: the fraction of the VV-polarised emission detected on the VH detector of a detection colour (G|G, R|R ...).
 ;
 save_
 
@@ -3741,7 +3741,7 @@ save__mmfdb_setup_calibration.l1
    _mmfdb_schema.table_name  mmfdb_setup_calibration
    _mmfdb_schema.column_name l1
    _item_description.description
-;     Leakage parameter l1 (donor leakage into acceptor channel).
+;     Polarisation mixing l1 of the objective: the fraction of the VH-polarised emission detected on the VV detector of a detection colour (G|G, R|R ...).
 ;
 save_
 
@@ -3753,7 +3753,7 @@ save__mmfdb_setup_calibration.l2
    _mmfdb_schema.table_name  mmfdb_setup_calibration
    _mmfdb_schema.column_name l2
    _item_description.description
-;     Leakage parameter l2 (acceptor leakage into donor channel).
+;     Polarisation mixing l2 of the objective: the fraction of the VV-polarised emission detected on the VH detector of a detection colour (G|G, R|R ...).
 ;
 save_
 
