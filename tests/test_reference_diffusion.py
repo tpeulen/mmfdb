@@ -89,3 +89,21 @@ def test_get_diffusion_reference_can_stay_read_only(tmp_path):
             "SELECT COUNT(*) FROM optical_properties WHERE property_name = ?",
             (DIFFUSION_PROPERTY_NAME,),
         ).fetchone()[0] == 0
+
+
+def test_reference_dyes_carry_their_lifetime_with_sources(tmp_path):
+    """A reference dye's lifetime lives beside its D (the IRF calibration of Burst MLE fixes it)."""
+    import json
+    from pathlib import Path
+
+    import mmfdb
+
+    shipped = json.loads((Path(mmfdb.__file__).parent / "data" / "reference_diffusion.json").read_text())
+    by_name = {e["name"]: e for e in shipped}
+    assert by_name["Rhodamine 110"]["tau_ns"] == 4.0
+    assert by_name["Alexa Fluor 647"]["tau_ns"] == 1.0
+    assert all(e["tau_sources"] for e in shipped if "tau_ns" in e)
+    with _open(tmp_path) as db:  # and through the database, beside D
+        stored = {entry["name"]: entry for entry in db.get_diffusion_reference()}
+    assert stored["Rhodamine 110"]["tau_ns"] == 4.0 and stored["Rhodamine 110"]["tau_sources"]
+    assert "tau_ns" not in stored["Sucrose"]

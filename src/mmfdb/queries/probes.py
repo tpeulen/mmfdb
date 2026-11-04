@@ -822,6 +822,8 @@ class ProbeMixin:
         from mmfdb.models import (
             DIFFUSION_PROPERTY_NAME,
             DIFFUSION_PROPERTY_UNIT,
+            LIFETIME_PROPERTY_NAME,
+            LIFETIME_PROPERTY_UNIT,
             REFERENCE_DIFFUSION,
         )
 
@@ -894,6 +896,26 @@ class ProbeMixin:
                     conflict=["probe_id", "property_name"],
                 )
                 upserted_props += 1
+                tau = entry.get("tau_ns")
+                if tau is not None:  # the dye's lifetime, where the reference set knows it
+                    self.dao.upsert(
+                        "optical_properties",
+                        {
+                            "probe_id": probe_id,
+                            "property_name": LIFETIME_PROPERTY_NAME,
+                            "property_value": str(float(tau)),
+                            "unit": LIFETIME_PROPERTY_UNIT,
+                            "details": json.dumps(
+                                {
+                                    "solvent": entry.get("tau_solvent", ""),
+                                    "sources": entry.get("tau_sources", []),
+                                },
+                                ensure_ascii=False,
+                            ),
+                            "deleted_at": None,
+                        },
+                        conflict=["probe_id", "property_name"],
+                    )
 
         return {
             "probes": inserted_probes,
@@ -915,9 +937,10 @@ class ProbeMixin:
         -------
         list of dict
             One entry per probe with keys ``probe_id``, ``name``, ``category``,
-            ``d25_um2_s``, ``unit`` and ``sources``, ordered by name.
+            ``d25_um2_s``, ``unit`` and ``sources``, ordered by name; a reference dye
+            whose lifetime is known also ``tau_ns``, ``tau_solvent`` and ``tau_sources``.
         """
-        from mmfdb.models import DIFFUSION_PROPERTY_NAME
+        from mmfdb.models import DIFFUSION_PROPERTY_NAME, LIFETIME_PROPERTY_NAME
 
         def _query() -> list[Any]:
             return self.conn.execute(
@@ -933,6 +956,17 @@ class ProbeMixin:
         if not rows and seed_if_empty:
             self.import_reference_diffusion()
             rows = _query()
+        lifetimes: dict[int, tuple[float, dict]] = {}
+        for row in self.conn.execute(
+            "SELECT probe_id, property_value, details FROM optical_properties "
+            "WHERE property_name = ? AND deleted_at IS NULL",
+            (LIFETIME_PROPERTY_NAME,),
+        ).fetchall():
+            try:
+                details = json.loads(row["details"] or "{}")
+                lifetimes[int(row["probe_id"])] = (float(row["property_value"]), details)
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
 
         entries: list[dict[str, Any]] = []
         for row in rows:
@@ -960,6 +994,11 @@ class ProbeMixin:
                     "sources": sources,
                 }
             )
+            tau = lifetimes.get(int(row["probe_id"]))
+            if tau is not None:
+                entries[-1]["tau_ns"] = tau[0]
+                entries[-1]["tau_solvent"] = tau[1].get("solvent", "")
+                entries[-1]["tau_sources"] = list(tau[1].get("sources") or [])
         return entries
 
     def consolidate_probes(self, aggressive: bool = False) -> dict[str, int]:

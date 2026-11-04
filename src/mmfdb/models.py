@@ -161,6 +161,10 @@ REFERENCE_DIFFUSION: tuple[dict[str, Any], ...] = _load_reference_diffusion()
 # probe in water at 25 °C. Values are stored in µm²/s.
 DIFFUSION_PROPERTY_NAME = "d25"
 DIFFUSION_PROPERTY_UNIT = "um^2/s"
+#: The fluorescence lifetime of a reference dye (a probe property beside D), in ns; ``details``
+#: holds its solvent and literature sources.
+LIFETIME_PROPERTY_NAME = "tau_fl"
+LIFETIME_PROPERTY_UNIT = "ns"
 
 
 # ── Entity Definition ──────────────────────────────────────────────────────────
