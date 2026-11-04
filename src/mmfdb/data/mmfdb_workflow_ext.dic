@@ -1184,6 +1184,22 @@ save__mmfdb_burst_column.n_photons_red
    _mmfdb_burst_column.source   .bur
    #
 save_
+save__mmfdb_burst_column.n_photons_yellow
+   _item_description.description
+;              Photon count in the burst of the R|R detector (red emission under
+               red excitation: the delayed window of PIE, or ALEX).
+;
+   _item.name            "_mmfdb_burst_column.n_photons_yellow"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       int
+   #
+   _mmfdb_burst_column.column   "Number of Photons (R|R)"
+   _mmfdb_burst_column.symbol   Ny
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .bur
+   #
+save_
 save__mmfdb_burst_column.count_rate_khz
    _item_description.description
 ;              Total burst count rate, N / Duration, in kHz.
@@ -1487,6 +1503,42 @@ save__mmfdb_burst_column.s_delayed_yellow
    _mmfdb_burst_column.source   .bur
 #
 save_
+save__mmfdb_burst_column.s_prompt_green_photons
+   _item_description.description "Photons of the G|G detector in the prompt (donor-excitation) window of the burst. Input to ndx Fg(PIE)."
+   _item.name            "_mmfdb_burst_column.s_prompt_green_photons"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       int
+   _mmfdb_burst_column.column   "S prompt G|G (photons)"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .bur
+#
+save_
+save__mmfdb_burst_column.s_prompt_red_photons
+   _item_description.description "Photons of the R|G detector in the prompt (donor-excitation) window of the burst. Input to ndx Fr(PIE)."
+   _item.name            "_mmfdb_burst_column.s_prompt_red_photons"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       int
+   _mmfdb_burst_column.column   "S prompt R|G (photons)"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .bur
+#
+save_
+save__mmfdb_burst_column.s_delayed_yellow_photons
+   _item_description.description "Photons of the R|R detector in the delayed (acceptor-excitation) window of the burst. Input to ndx Fy(PIE)."
+   _item.name            "_mmfdb_burst_column.s_delayed_yellow_photons"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       int
+   _mmfdb_burst_column.column   "S delayed R|R (photons)"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .bur
+#
+save_
 save__mmfdb_burst_column.f_dexc_dem
    _item_description.description "Donor-excitation donor-emission integrated counts (ALEX)."
    _item.name            "_mmfdb_burst_column.f_dexc_dem"
@@ -1720,27 +1772,57 @@ save__mmfdb_constant.gG_gR
    _mmfdb_constant.units   .
    #
 save_
-save__mmfdb_constant.Bg
-   _item_description.description "Green-channel background count rate."
-   _item.name            "_mmfdb_constant.Bg"
+save__mmfdb_constant.Bg_GG
+   _item_description.description
+;     Background count rate of the donor detector G|G (green emission, green excitation), in kHz. A burst collects it for its
+      duration: Bg x Duration (ms) photons. One constant per detector of the
+      setup, named Bg_<detector>; filled from the background the burst pipeline
+      stored with the run (buffer measurement, else the strict selection of
+      background photons around the bursts).
+;
+   _item.name            "_mmfdb_constant.Bg_GG"
    _item.category_id     mmfdb_constant
    _item.mandatory_code  yes
    _item_type.code       float
    #
-   _mmfdb_constant.name    "Bg"
-   _mmfdb_constant.symbol  Bg
+   _mmfdb_constant.name    "Bg_G|G"
+   _mmfdb_constant.symbol  "Bg_G|G"
    _mmfdb_constant.units   kHz
    #
 save_
-save__mmfdb_constant.Br
-   _item_description.description "Red-channel background count rate."
-   _item.name            "_mmfdb_constant.Br"
+save__mmfdb_constant.Bg_RG
+   _item_description.description
+;     Background count rate of the acceptor detector R|G (red emission, green excitation), in kHz. A burst collects it for its
+      duration: Bg x Duration (ms) photons. One constant per detector of the
+      setup, named Bg_<detector>; filled from the background the burst pipeline
+      stored with the run (buffer measurement, else the strict selection of
+      background photons around the bursts).
+;
+   _item.name            "_mmfdb_constant.Bg_RG"
    _item.category_id     mmfdb_constant
    _item.mandatory_code  yes
    _item_type.code       float
    #
-   _mmfdb_constant.name    "Br"
-   _mmfdb_constant.symbol  Br
+   _mmfdb_constant.name    "Bg_R|G"
+   _mmfdb_constant.symbol  "Bg_R|G"
+   _mmfdb_constant.units   kHz
+   #
+save_
+save__mmfdb_constant.Bg_RR
+   _item_description.description
+;     Background count rate of the acceptor detector R|R (red emission, red excitation; PIE/ALEX), in kHz. A burst collects it for its
+      duration: Bg x Duration (ms) photons. One constant per detector of the
+      setup, named Bg_<detector>; filled from the background the burst pipeline
+      stored with the run (buffer measurement, else the strict selection of
+      background photons around the bursts).
+;
+   _item.name            "_mmfdb_constant.Bg_RR"
+   _item.category_id     mmfdb_constant
+   _item.mandatory_code  yes
+   _item_type.code       float
+   #
+   _mmfdb_constant.name    "Bg_R|R"
+   _mmfdb_constant.symbol  "Bg_R|R"
    _mmfdb_constant.units   kHz
    #
 save_
@@ -1888,66 +1970,6 @@ save__mmfdb_constant.s_irf_red
    _mmfdb_constant.units   .
    #
 save_
-save__mmfdb_constant.n_bg
-   _item_description.description "Background photons expected in one row (pixel or burst) of a pixel's or a burst's decay; the background fraction is n_bg / Number of Photons. 0 is no background correction."
-   _item.name            "_mmfdb_constant.n_bg"
-   _item.category_id     mmfdb_constant
-   _item.mandatory_code  no
-   _item_type.code       float
-   #
-   _mmfdb_constant.name    "n_bg"
-   _mmfdb_constant.symbol  N_bg
-   _mmfdb_constant.units   counts
-   #
-save_
-save__mmfdb_constant.n_bg_green
-   _item_description.description "Background photons expected in one row (pixel or burst) of the green detection channel; the background fraction is n_bg / Number of Photons (G|G). 0 is no background correction."
-   _item.name            "_mmfdb_constant.n_bg_green"
-   _item.category_id     mmfdb_constant
-   _item.mandatory_code  no
-   _item_type.code       float
-   #
-   _mmfdb_constant.name    "n_bg (G|G)"
-   _mmfdb_constant.symbol  N_bg
-   _mmfdb_constant.units   counts
-   #
-save_
-save__mmfdb_constant.n_bg_red
-   _item_description.description "Background photons expected in one row (pixel or burst) of the red detection channel; the background fraction is n_bg / Number of Photons (R|G). 0 is no background correction."
-   _item.name            "_mmfdb_constant.n_bg_red"
-   _item.category_id     mmfdb_constant
-   _item.mandatory_code  no
-   _item_type.code       float
-   #
-   _mmfdb_constant.name    "n_bg (R|G)"
-   _mmfdb_constant.symbol  N_bg
-   _mmfdb_constant.units   counts
-   #
-save_
-save__mmfdb_constant.g_bg
-   _item_description.description "Phasor g of the background decay as measured (before the IRF correction). Uncorrelated background spread evenly over the period is at (0, 0)."
-   _item.name            "_mmfdb_constant.g_bg"
-   _item.category_id     mmfdb_constant
-   _item.mandatory_code  no
-   _item_type.code       float
-   #
-   _mmfdb_constant.name    "g_bg"
-   _mmfdb_constant.symbol  g_bg
-   _mmfdb_constant.units   .
-   #
-save_
-save__mmfdb_constant.s_bg
-   _item_description.description "Phasor s of the background decay as measured (before the IRF correction). Uncorrelated background spread evenly over the period is at (0, 0)."
-   _item.name            "_mmfdb_constant.s_bg"
-   _item.category_id     mmfdb_constant
-   _item.mandatory_code  no
-   _item_type.code       float
-   #
-   _mmfdb_constant.name    "s_bg"
-   _mmfdb_constant.symbol  s_bg
-   _mmfdb_constant.units   .
-   #
-save_
 save__mmfdb_constant.beta
    _item_description.description "Direct acceptor excitation coefficient at donor wavelength."
    _item.name            "_mmfdb_constant.beta"
@@ -1983,17 +2005,6 @@ save__mmfdb_constant.forster_radius
    _mmfdb_constant.symbol  "R0"
    _mmfdb_constant.units   Angstrom
    #
-save_
-save__mmfdb_constant.By
-   _item_description.description "Yellow (acceptor-excitation acceptor-emission) background."
-   _item.name            "_mmfdb_constant.By"
-   _item.category_id     mmfdb_constant
-   _item.mandatory_code  no
-   _item_type.code       float
-   _mmfdb_constant.name    "By"
-   _mmfdb_constant.symbol  By
-   _mmfdb_constant.units   kHz
-#
 save_
 save__mmfdb_constant.omega_r_um
    _item_description.description "Radial beam waist (1/e^2) of the confocal volume."
@@ -2117,7 +2128,7 @@ save__mmfdb_derived_column.proximity_ratio_derived
    #
 save_
 save__mmfdb_derived_column.fg
-   _item_description.description "Sg - Bg. Background-corrected green signal."
+   _item_description.description "Number of Photons (G|G) - Bg_G|G x Duration (ms). The donor photons of a burst with its background (rate x the burst duration) taken off."
    _item.name            "_mmfdb_derived_column.fg"
    _item.category_id     mmfdb_derived_column
    _item.mandatory_code  no
@@ -2125,11 +2136,11 @@ save__mmfdb_derived_column.fg
    #
    _mmfdb_derived_column.column   "Fg"
    _mmfdb_derived_column.symbol   Fg
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
    #
 save_
 save__mmfdb_derived_column.fr
-   _item_description.description "Sr - Br - alpha*Sg. Corrected red signal."
+   _item_description.description "Number of Photons (R|G) - Bg_R|G x Duration (ms) - alpha*Fg. The acceptor photons of a burst under donor excitation, background and donor leakage taken off."
    _item.name            "_mmfdb_derived_column.fr"
    _item.category_id     mmfdb_derived_column
    _item.mandatory_code  no
@@ -2137,7 +2148,7 @@ save__mmfdb_derived_column.fr
    #
    _mmfdb_derived_column.column   "Fr"
    _mmfdb_derived_column.symbol   Fr
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
    #
 save_
 save__mmfdb_derived_column.e_tau
@@ -2287,12 +2298,12 @@ save__mmfdb_derived_column.sg_pie
 #
 save_
 save__mmfdb_derived_column.fg_pie
-   _item_description.description "Sg(PIE) - Bg."
+   _item_description.description "S prompt G|G (photons) - Bg_G|G x Duration (ms)."
    _item.name            "_mmfdb_derived_column.fg_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
    _mmfdb_derived_column.column   "Fg(PIE)"
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.sr_pie
@@ -2305,12 +2316,12 @@ save__mmfdb_derived_column.sr_pie
 #
 save_
 save__mmfdb_derived_column.fr_pie
-   _item_description.description "Sr(PIE) - Br - alpha*Sg(PIE)."
+   _item_description.description "S prompt R|G (photons) - Bg_R|G x Duration (ms) - alpha*Fg(PIE) - beta*Fy(PIE)."
    _item.name            "_mmfdb_derived_column.fr_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
    _mmfdb_derived_column.column   "Fr(PIE)"
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.sy_pie
@@ -2323,12 +2334,12 @@ save__mmfdb_derived_column.sy_pie
 #
 save_
 save__mmfdb_derived_column.fy_pie
-   _item_description.description "Sy(PIE) - By."
+   _item_description.description "S delayed R|R (photons) - Bg_R|R x Duration (ms)."
    _item.name            "_mmfdb_derived_column.fy_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
    _mmfdb_derived_column.column   "Fy(PIE)"
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.fg_fr_pie
@@ -2476,30 +2487,30 @@ save__mmfdb_derived_column.sx_alex
 #
 save_
 save__mmfdb_derived_column.fg_alex
-   _item_description.description "Sg(ALEX) - Bg."
+   _item_description.description "F_Dexc_Dem - Bg_G|G x Tau (s) x 1e3."
    _item.name            "_mmfdb_derived_column.fg_alex"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
    _mmfdb_derived_column.column   "Fg(ALEX)"
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.fr_alex
-   _item_description.description "Sr(ALEX) - Br - alpha*Sg(ALEX)."
+   _item_description.description "F_Dexc_Aem - Bg_R|G x Tau (s) x 1e3 - alpha*Fg(ALEX) - beta*Fy(ALEX)."
    _item.name            "_mmfdb_derived_column.fr_alex"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
    _mmfdb_derived_column.column   "Fr(ALEX)"
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.fy_alex
-   _item_description.description "Sy(ALEX) - By."
+   _item_description.description "F_Aexc_Aem - Bg_R|R x Tau (s) x 1e3."
    _item.name            "_mmfdb_derived_column.fy_alex"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
    _mmfdb_derived_column.column   "Fy(ALEX)"
-   _mmfdb_derived_column.units    kHz
+   _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.fg_fr_alex
@@ -2682,17 +2693,8 @@ save__mmfdb_derived_column.tau_m_red
    _mmfdb_derived_column.units    ns
 #
 save_
-save__mmfdb_derived_column.f_bg
-   _item_description.description "n_bg / Number of Photons. Fraction of the photons of a pixel's or a burst's decay that are background."
-   _item.name            "_mmfdb_derived_column.f_bg"
-   _item.category_id     mmfdb_derived_column
-   _item_type.code       float
-   _mmfdb_derived_column.column   "f_bg"
-   _mmfdb_derived_column.units    .
-#
-save_
 save__mmfdb_derived_column.f_bg_green
-   _item_description.description "n_bg (G|G) / Number of Photons (G|G). Fraction of the photons of the green detection channel that are background."
+   _item_description.description "Bg_G|G x Duration (ms) / Number of Photons (G|G): the share of the G|G detector's photons of a burst that are background (0 for a table without a burst duration, a pixel table)."
    _item.name            "_mmfdb_derived_column.f_bg_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2701,7 +2703,7 @@ save__mmfdb_derived_column.f_bg_green
 #
 save_
 save__mmfdb_derived_column.f_bg_red
-   _item_description.description "n_bg (R|G) / Number of Photons (R|G). Fraction of the photons of the red detection channel that are background."
+   _item_description.description "Bg_R|G x Duration (ms) / Number of Photons (R|G): the share of the R|G detector's photons of a burst that are background (0 for a table without a burst duration, a pixel table)."
    _item.name            "_mmfdb_derived_column.f_bg_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2710,7 +2712,7 @@ save__mmfdb_derived_column.f_bg_red
 #
 save_
 save__mmfdb_derived_column.phasor_g_corr
-   _item_description.description "Real part of ((g + i s) - f_bg (g_bg + i s_bg)) / ((1 - f_bg) (g_irf + i s_irf)). Phasor g of a pixel's or a burst's decay, background removed and referenced to the instrument response."
+   _item_description.description "Real part of (g + i s) / (g_irf + i s_irf). Phasor g of a pixel's or a burst's decay referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_g_corr"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2719,7 +2721,7 @@ save__mmfdb_derived_column.phasor_g_corr
 #
 save_
 save__mmfdb_derived_column.phasor_s_corr
-   _item_description.description "Imaginary part of ((g + i s) - f_bg (g_bg + i s_bg)) / ((1 - f_bg) (g_irf + i s_irf)). Phasor s of a pixel's or a burst's decay, background removed and referenced to the instrument response."
+   _item_description.description "Imaginary part of (g + i s) / (g_irf + i s_irf). Phasor s of a pixel's or a burst's decay referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_s_corr"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2728,7 +2730,7 @@ save__mmfdb_derived_column.phasor_s_corr
 #
 save_
 save__mmfdb_derived_column.phasor_g_corr_green
-   _item_description.description "Real part of ((g (G|G) + i s (G|G)) - f_bg (G|G) (g_bg + i s_bg)) / ((1 - f_bg (G|G)) (g_irf (G|G) + i s_irf (G|G))). Phasor g of the green detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Real part of (g (G|G) + i s (G|G)) / ((1 - f_bg (G|G)) (g_irf (G|G) + i s_irf (G|G))). Phasor g of the green detection channel, its flat background (Bg x Duration, phasor 0) removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_g_corr_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2737,7 +2739,7 @@ save__mmfdb_derived_column.phasor_g_corr_green
 #
 save_
 save__mmfdb_derived_column.phasor_s_corr_green
-   _item_description.description "Imaginary part of ((g (G|G) + i s (G|G)) - f_bg (G|G) (g_bg + i s_bg)) / ((1 - f_bg (G|G)) (g_irf (G|G) + i s_irf (G|G))). Phasor s of the green detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Imaginary part of (g (G|G) + i s (G|G)) / ((1 - f_bg (G|G)) (g_irf (G|G) + i s_irf (G|G))). Phasor s of the green detection channel, its flat background (Bg x Duration, phasor 0) removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_s_corr_green"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2746,7 +2748,7 @@ save__mmfdb_derived_column.phasor_s_corr_green
 #
 save_
 save__mmfdb_derived_column.phasor_g_corr_red
-   _item_description.description "Real part of ((g (R|G) + i s (R|G)) - f_bg (R|G) (g_bg + i s_bg)) / ((1 - f_bg (R|G)) (g_irf (R|G) + i s_irf (R|G))). Phasor g of the red detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Real part of (g (R|G) + i s (R|G)) / ((1 - f_bg (R|G)) (g_irf (R|G) + i s_irf (R|G))). Phasor g of the red detection channel, its flat background (Bg x Duration, phasor 0) removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_g_corr_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2755,7 +2757,7 @@ save__mmfdb_derived_column.phasor_g_corr_red
 #
 save_
 save__mmfdb_derived_column.phasor_s_corr_red
-   _item_description.description "Imaginary part of ((g (R|G) + i s (R|G)) - f_bg (R|G) (g_bg + i s_bg)) / ((1 - f_bg (R|G)) (g_irf (R|G) + i s_irf (R|G))). Phasor s of the red detection channel, background removed and referenced to the instrument response."
+   _item_description.description "Imaginary part of (g (R|G) + i s (R|G)) / ((1 - f_bg (R|G)) (g_irf (R|G) + i s_irf (R|G))). Phasor s of the red detection channel, its flat background (Bg x Duration, phasor 0) removed and referenced to the instrument response."
    _item.name            "_mmfdb_derived_column.phasor_s_corr_red"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
