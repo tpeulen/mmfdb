@@ -5289,6 +5289,7 @@ save__mmfdb_operation.algorithm
       kalman             "Kalman-filtered rate with a threshold"
       bocpd              "Bayesian online change-point detection"
       coincident         "coincidence between two or more channels"
+      lee                "Lee-filtered inter-photon times below a threshold (the legacy Paris burstwise search; tttrlib 'lee')"
       multi_tau          "multi-tau (logarithmic lag) correlation"
       direct_correlation "direct pairwise correlation over a linear lag axis"
       baum_welch         "expectation-maximisation for a hidden Markov model"
