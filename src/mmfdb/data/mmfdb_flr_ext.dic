@@ -5218,6 +5218,7 @@ save__mmfdb_operation.operation_type
       external_tool
       burst_fusion
       burst_variance_analysis
+      stoichiometry_variance_analysis
       burst_2cde
       burst_lifetime_fitting
       burst_correlation
@@ -5296,6 +5297,7 @@ save__mmfdb_operation.algorithm
       neural_surrogate   "amortised neural estimator trained on simulation"
       kernel_density     "kernel-density estimate over photon arrival times"
       variance           "variance of a sub-burst statistic (e.g. BVA)"
+      tukey_fence        "outliers above an upper fence Q3 + k IQR of a population (burst cleanup)"
       gaussian_prompt_fit    "instrument response taken as a Gaussian fitted to the measured prompt, using the rising edge only -- the falling edge is fluorescence, not response"
       skew_normal_prompt_fit "as gaussian_prompt_fit, with a skew-normal, which follows the tail a real prompt carries"
       measured_prompt        "the measured prompt used directly, baseline-subtracted and not fitted"
@@ -9213,6 +9215,136 @@ save__flr_analysis_feature.outlier_sites
    _item_type.code           text
    _item_description.description
 ;     Labelled sites flagged as outliers, space separated.
+;
+save_
+
+save__flr_analysis_feature.sva_chi2
+   _item.name                "_flr_analysis_feature.sva_chi2"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Stoichiometry variance analysis (SVA): binomial chi-square of the donor-excitation photon fraction n_G/N over the burst's fixed-time windows (whole alternation periods under microsecond ALEX), chi2 = sum (n_G,i - N_i p)^2 / (N_i p (1 - p)) with p = sum n_G / sum N. NaN where the burst was not tested.
+;
+save_
+
+save__flr_analysis_feature.sva_dof
+   _item.name                "_flr_analysis_feature.sva_dof"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Degrees of freedom of the SVA chi-square: the number of tested windows minus one (0 for a burst SVA could not test).
+;
+save_
+
+save__flr_analysis_feature.sva_p_value
+   _item.name                "_flr_analysis_feature.sva_p_value"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     p-value of the SVA chi-square against the quasi-binomial null: chi2 divided by the dispersion phi0 the selected population shares (median reduced chi-square relative to the binomial). Small values mean the stoichiometry changes inside the burst (two molecules, acceptor bleaching or slow blinking). NaN where untested.
+;
+save_
+
+save__flr_analysis_feature.sva_p_value_binomial
+   _item.name                "_flr_analysis_feature.sva_p_value_binomial"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     p-value of the SVA chi-square against the plain binomial, without the dispersion correction. Over-flags on real data (focus mismatch, background); recorded for comparison. NaN where untested.
+;
+save_
+
+save__flr_analysis_feature.sva_stoichiometry
+   _item.name                "_flr_analysis_feature.sva_stoichiometry"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Raw (uncorrected) stoichiometry of the burst's tested SVA windows, sum n_G / sum N, with n_G the donor-excitation photons of both detectors and N adding the acceptor-excitation photons.
+;
+save_
+
+save__flr_analysis_feature.sva_stoichiometry_sd
+   _item.name                "_flr_analysis_feature.sva_stoichiometry_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard deviation of the window stoichiometry n_G/N over the burst's tested SVA windows; compared with the shot-noise expectation sqrt(S(1-S)/<N>) in the SVA plot.
+;
+save_
+
+save__flr_analysis_feature.sva_window_photons
+   _item.name                "_flr_analysis_feature.sva_window_photons"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Mean photon number N of the burst's tested SVA windows.
+;
+save_
+
+save__flr_analysis_feature.sva_window_count
+   _item.name                "_flr_analysis_feature.sva_window_count"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Number of SVA windows of the burst with at least the minimum photon number.
+;
+save_
+
+save__flr_analysis_feature.excitation_macro_time_offset_ms
+   _item.name                "_flr_analysis_feature.excitation_macro_time_offset_ms"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     |T_GX - T_RR| in milliseconds: the photon-weighted mean macro time of the donor-excitation photons (both detectors) minus the mean macro time of the acceptor-excitation photons of the burst. Large values flag acceptor bleaching or blinking (Kudryavtsev et al. 2012). NaN where a stream is empty.
+;
+save_
+
+save__flr_analysis_feature.alex_2cde
+   _item.name                "_flr_analysis_feature.alex_2cde"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     ALEX-2CDE of the burst: kernel-density estimator of the anti-correlation of the donor- and acceptor-excitation photon streams (Tomov et al. 2012); large values flag acceptor photophysics.
+;
+save_
+
+save__flr_analysis_feature.fret_2cde
+   _item.name                "_flr_analysis_feature.fret_2cde"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     FRET-2CDE of the burst: kernel-density estimator of the donor/acceptor anti-correlation under donor excitation (Tomov et al. 2012); about 10 for a static molecule, larger under FRET dynamics.
+;
+save_
+
+save__flr_analysis_feature.cleanup_keep
+   _item.name                "_flr_analysis_feature.cleanup_keep"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     1 when the burst passes every cut of the burst cleanup (Tukey upper fences of photophysics and multi-molecule quantities measured inside the stoichiometry selection, and the SVA p-value threshold), 0 when a cut removes it.
+;
+save_
+
+save__flr_analysis_feature.cleanup_selected
+   _item.name                "_flr_analysis_feature.cleanup_selected"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     1 when the burst lies inside the stoichiometry window the burst-cleanup fences were measured on, 0 otherwise.
 ;
 save_
 
