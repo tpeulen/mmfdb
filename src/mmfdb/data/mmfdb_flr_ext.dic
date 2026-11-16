@@ -9348,6 +9348,26 @@ save__flr_analysis_feature.cleanup_selected
 ;
 save_
 
+save__flr_analysis_feature.sva_static_bound
+   _item.name                "_flr_analysis_feature.sva_static_bound"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Stoichiometry variance analysis: the burst's static bound, the 99 % quantile of the window-stoichiometry standard deviation of binomial simulations of a static molecule with the burst's own window photon numbers and stoichiometry, scaled by the square root of the population's dispersion phi0. NaN where untested.
+;
+save_
+
+save__flr_analysis_feature.sva_static
+   _item.name                "_flr_analysis_feature.sva_static"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     1 when the burst's window-stoichiometry standard deviation lies inside its SVA static bound (or the burst could not be tested), 0 when the stoichiometry changed within the burst.
+;
+save_
+
 save__flr_fit_parameter.kQ_sd
    _item.name                "_flr_fit_parameter.kQ_sd"
    _item.category_id         flr_fit_parameter
