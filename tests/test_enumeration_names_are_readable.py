@@ -50,6 +50,9 @@ DATA = pathlib.Path(__file__).resolve().parents[1] / "src" / "mmfdb" / "data"
 SHORT_TOKENS = {
     # established acronyms in this field
     "fcs", "hmm", "pda", "mle", "pch", "psf", "irf", "gmm", "dna", "rna",
+    # a proper name: the Lee filter (J.-S. Lee, 1980), the burst search on Lee-filtered
+    # inter-photon times
+    "lee",
     # file formats and encodings
     "ptu", "spc", "pto", "bur", "csv", "tsv", "cif", "png", "svg", "zip",
     "npy", "bin", "raw", "map", "mti", "md5", "url", "bh",

@@ -9539,3 +9539,272 @@ save__flr_fit_parameter.shield_lifetime_increment
 ;
 save_
 
+# --- Burst tables (one row per burst) ------------------------------------------
+# The rows of a burst-analysis result, e.g. a BinaryCIF file per measurement. The
+# mmfdb_burst_column category describes columns; this one holds the bursts.
+# Declaration only (no _mmfdb_schema binding).
+
+save_mmfdb_burst
+   _category.id              mmfdb_burst
+   _category.description
+;     One row per burst of a single-molecule burst analysis of one measurement:
+      photon range, counts per channel, burst-wise fit results and derived
+      quantities. The analysis settings are given by the provenance operation
+      that produced the table (_mmfdb_provenance_operation).
+;
+   _category.mandatory_code  no
+   _category_key.name        "_mmfdb_burst.id"
+save_
+
+save__mmfdb_burst.id
+   _item.name                "_mmfdb_burst.id"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      yes
+   _item_type.code           int
+   _item_description.description
+;     Identifier of the burst, unique within the data block (1, 2, ... in order of the first photon).
+;
+save_
+
+save__mmfdb_burst.file
+   _item.name                "_mmfdb_burst.file"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Name of the instrument file (split TTTR file) that holds the first photon of the burst.
+;
+save_
+
+save__mmfdb_burst.first_photon
+   _item.name                "_mmfdb_burst.first_photon"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      yes
+   _item_type.code           int
+   _item_description.description
+;     Index of the first photon of the burst in its instrument file (_mmfdb_burst.file), counted from 0; see _mmfdb_burst_column.first_photon.
+;
+save_
+
+save__mmfdb_burst.last_photon
+   _item.name                "_mmfdb_burst.last_photon"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      yes
+   _item_type.code           int
+   _item_description.description
+;     Index of the last photon of the burst (inclusive) in its instrument file; see _mmfdb_burst_column.last_photon.
+;
+save_
+
+save__mmfdb_burst.mean_macro_time_ms
+   _item.name                "_mmfdb_burst.mean_macro_time_ms"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Midpoint of the macro times of the first and the last photon of the burst, in milliseconds from the start of its instrument file.
+;
+save_
+
+save__mmfdb_burst.duration_ms
+   _item.name                "_mmfdb_burst.duration_ms"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Duration of the burst (macro time of the last minus the first photon), in milliseconds.
+;
+save_
+
+save__mmfdb_burst.n_photons
+   _item.name                "_mmfdb_burst.n_photons"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons in the burst, all detection channels.
+;
+save_
+
+save__mmfdb_burst.n_photons_green
+   _item.name                "_mmfdb_burst.n_photons_green"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst in the green (donor-emission) channels.
+;
+save_
+
+save__mmfdb_burst.n_photons_red
+   _item.name                "_mmfdb_burst.n_photons_red"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst in the red (acceptor-emission) channels.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch0
+   _item.name                "_mmfdb_burst.n_photons_ch0"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 0 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch1
+   _item.name                "_mmfdb_burst.n_photons_ch1"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 1 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch2
+   _item.name                "_mmfdb_burst.n_photons_ch2"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 2 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch3
+   _item.name                "_mmfdb_burst.n_photons_ch3"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 3 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch4
+   _item.name                "_mmfdb_burst.n_photons_ch4"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 4 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch5
+   _item.name                "_mmfdb_burst.n_photons_ch5"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 5 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch6
+   _item.name                "_mmfdb_burst.n_photons_ch6"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 6 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.n_photons_ch7
+   _item.name                "_mmfdb_burst.n_photons_ch7"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_units.code          counts
+   _item_description.description
+;     Number of photons of the burst on routing channel 7 of the instrument file.
+;
+save_
+
+save__mmfdb_burst.tau_green
+   _item.name                "_mmfdb_burst.tau_green"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_units.code          nanoseconds
+   _item_description.description
+;     Donor lifetime tau_D(A) from the burst-wise maximum-likelihood fit of the green decay; see _mmfdb_burst_column.tau_green.
+;
+save_
+
+save__mmfdb_burst.gamma_green
+   _item.name                "_mmfdb_burst.gamma_green"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Scatter/background fraction of the burst-wise fit of the green decay.
+;
+save_
+
+save__mmfdb_burst.rho_green
+   _item.name                "_mmfdb_burst.rho_green"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_units.code          nanoseconds
+   _item_description.description
+;     Rotational correlation time of the donor from the scatter-corrected anisotropy (Perrin equation).
+;
+save_
+
+save__mmfdb_burst.r_scatter_green
+   _item.name                "_mmfdb_burst.r_scatter_green"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Scatter-corrected steady-state anisotropy of the green photons of the burst.
+;
+save_
+
+save__mmfdb_burst.r_experimental_green
+   _item.name                "_mmfdb_burst.r_experimental_green"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Experimental (uncorrected) steady-state anisotropy of the green photons of the burst.
+;
+save_
+
+save__mmfdb_burst.mle_fitted_green
+   _item.name                "_mmfdb_burst.mle_fitted_green"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     1 when the burst-wise fit of the green decay returned a finite positive lifetime, else 0.
+;
+save_
+
+save__mmfdb_burst.fret_efficiency
+   _item.name                "_mmfdb_burst.fret_efficiency"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     FRET efficiency of the burst from the background-, crosstalk-, direct-excitation- and detection-corrected green and red photon counts; see _mmfdb_derived_column.fret_efficiency.
+;
+save_
