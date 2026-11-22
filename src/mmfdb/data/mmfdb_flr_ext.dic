@@ -5219,6 +5219,7 @@ save__mmfdb_operation.operation_type
       burst_fusion
       burst_variance_analysis
       stoichiometry_variance_analysis
+      anisotropy_variance_analysis
       burst_2cde
       burst_lifetime_fitting
       burst_correlation
@@ -9406,6 +9407,26 @@ save__flr_analysis_feature.bva_class
    _item_type.code           int
    _item_description.description
 ;     Burst classifier from Burst Variance Analysis: 1 = static burst (slice proximity-ratio SD within the burst's static bound, the quantile of binomial simulations with its own slice photon numbers and proximity ratio), 0 = dynamic burst (SD above the bound), -1 = untested burst (fewer than two slices).
+;
+save_
+
+save__flr_analysis_feature.ava_anisotropy_sd
+   _item.name                "_flr_analysis_feature.ava_anisotropy_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Anisotropy variance analysis (AVA): standard deviation of the slice anisotropy r = (n_par - G n_perp) / ((1 - 3 l2) n_par + (2 - 3 l1) G n_perp) of one detector (donor, FRET-sensitised acceptor or directly excited acceptor) over the burst's slices. The detector is part of the column name. NaN where the burst has fewer than two slices.
+;
+save_
+
+save__flr_analysis_feature.ava_class
+   _item.name                "_flr_analysis_feature.ava_class"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Burst classifier from Anisotropy Variance Analysis of one detector: 1 = static burst (slice anisotropy SD within the burst's static bound, the quantile of binomial simulations with its own slice photon numbers and polarisation ratio), 0 = dynamic burst (SD above the bound), -1 = untested burst (fewer than two slices).
 ;
 save_
 
