@@ -9369,6 +9369,46 @@ save__flr_analysis_feature.sva_static
 ;
 save_
 
+save__flr_analysis_feature.sva_class
+   _item.name                "_flr_analysis_feature.sva_class"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Burst classifier from Stoichiometry Variance Analysis: 1 = static burst (within bound), 0 = dynamic / flagged burst (window-S SD exceeds bound), -1 = untested burst (insufficient photons or windows).
+;
+save_
+
+save__flr_analysis_feature.bva_proximity_ratio_mean
+   _item.name                "_flr_analysis_feature.bva_proximity_ratio_mean"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Burst variance analysis (BVA): mean of the slice proximity ratio n_A/(n_A+n_D) over the burst's slices (photon slices or time windows of donor-excitation photons); the x axis of the BVA plot. NaN where the burst has fewer than two slices.
+;
+save_
+
+save__flr_analysis_feature.bva_proximity_ratio_sd
+   _item.name                "_flr_analysis_feature.bva_proximity_ratio_sd"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Burst variance analysis (BVA): standard deviation of the slice proximity ratio over the burst's slices, compared with the shot-noise scatter of a static molecule. NaN where the burst has fewer than two slices.
+;
+save_
+
+save__flr_analysis_feature.bva_class
+   _item.name                "_flr_analysis_feature.bva_class"
+   _item.category_id         flr_analysis_feature
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Burst classifier from Burst Variance Analysis: 1 = static burst (slice proximity-ratio SD within the burst's static bound, the quantile of binomial simulations with its own slice photon numbers and proximity ratio), 0 = dynamic burst (SD above the bound), -1 = untested burst (fewer than two slices).
+;
+save_
+
 save__flr_fit_parameter.kQ_sd
    _item.name                "_flr_fit_parameter.kQ_sd"
    _item.category_id         flr_fit_parameter
