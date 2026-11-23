@@ -9870,3 +9870,228 @@ save__mmfdb_burst.fret_efficiency
 ;     FRET efficiency of the burst from the background-, crosstalk-, direct-excitation- and detection-corrected green and red photon counts; see _mmfdb_derived_column.fret_efficiency.
 ;
 save_
+
+# --- Correlation curves (FCS, filtered FCS, full FCS) ----------------------------
+# Curves and their values, e.g. a BinaryCIF file per measurement. Declaration only
+# (no _mmfdb_schema binding).
+
+save_mmfdb_correlation
+   _category.id              mmfdb_correlation
+   _category.description
+;     One correlation curve (FCS, fFCS species, full FCS) of a measurement: what was correlated and how. Its values are the rows of mmfdb_correlation_point with this id. The settings of the computation are given by the provenance operation that produced it (_mmfdb_provenance_operation).
+;
+   _category.mandatory_code  no
+   _category_key.name        "_mmfdb_correlation.id"
+save_
+
+save__mmfdb_correlation.id
+   _item.name                "_mmfdb_correlation.id"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      yes
+   _item_type.code           int
+   _item_description.description
+;     Identifier of the curve, unique within the data block.
+;
+save_
+
+save__mmfdb_correlation.name
+   _item.name                "_mmfdb_correlation.name"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Name of the curve, e.g. 'SCCF(LF,HF)' or 'red parallel x red perpendicular'.
+;
+save_
+
+save__mmfdb_correlation.kind
+   _item.name                "_mmfdb_correlation.kind"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      yes
+   _item_type.code           code
+   _item_description.description
+;     auto (one channel set with itself), cross (two channel sets), species_auto or species_cross (filtered FCS: photons weighted with species filters).
+;
+save_
+
+save__mmfdb_correlation.channels_a
+   _item.name                "_mmfdb_correlation.channels_a"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Routing channels of the first correlation channel, comma separated.
+;
+save_
+
+save__mmfdb_correlation.channels_b
+   _item.name                "_mmfdb_correlation.channels_b"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Routing channels of the second correlation channel, comma separated.
+;
+save_
+
+save__mmfdb_correlation.species_a
+   _item.name                "_mmfdb_correlation.species_a"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Filter species weighting the first channel (filtered FCS).
+;
+save_
+
+save__mmfdb_correlation.species_b
+   _item.name                "_mmfdb_correlation.species_b"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Filter species weighting the second channel (filtered FCS).
+;
+save_
+
+save__mmfdb_correlation.segmentation
+   _item.name                "_mmfdb_correlation.segmentation"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      yes
+   _item_type.code           code
+   _item_description.description
+;     file (each instrument file correlated on its own, curves averaged), stacked (all files as one photon stream) or time_window (fixed-duration blocks).
+;
+save_
+
+save__mmfdb_correlation.n_segments
+   _item.name                "_mmfdb_correlation.n_segments"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Number of segments averaged.
+;
+save_
+
+save__mmfdb_correlation.averaging
+   _item.name                "_mmfdb_correlation.averaging"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           code
+   _item_description.description
+;     mean (unweighted mean of the segment curves) or photon_weighted.
+;
+save_
+
+save__mmfdb_correlation.method
+   _item.name                "_mmfdb_correlation.method"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           code
+   _item_description.description
+;     Correlator algorithm (e.g. wahl: multi-tau with time coarsening; felekyan).
+;
+save_
+
+save__mmfdb_correlation.n_bins
+   _item.name                "_mmfdb_correlation.n_bins"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Lags per cascade of the multi-tau correlator.
+;
+save_
+
+save__mmfdb_correlation.n_casc
+   _item.name                "_mmfdb_correlation.n_casc"
+   _item.category_id         mmfdb_correlation
+   _item.mandatory_code      no
+   _item_type.code           int
+   _item_description.description
+;     Number of cascades of the multi-tau correlator.
+;
+save_
+
+save_mmfdb_correlation_point
+   _category.id              mmfdb_correlation_point
+   _category.description
+;     One lag of a correlation curve: the normalized correlation G(tau) of one segment (segment 0: the average over the segments, with its standard error).
+;
+   _category.mandatory_code  no
+   _category_key.name        "_mmfdb_correlation_point.id"
+save_
+
+save__mmfdb_correlation_point.id
+   _item.name                "_mmfdb_correlation_point.id"
+   _item.category_id         mmfdb_correlation_point
+   _item.mandatory_code      yes
+   _item_type.code           int
+   _item_description.description
+;     Identifier of the row, unique within the data block.
+;
+save_
+
+save__mmfdb_correlation_point.correlation_id
+   _item.name                "_mmfdb_correlation_point.correlation_id"
+   _item.category_id         mmfdb_correlation_point
+   _item.mandatory_code      yes
+   _item_type.code           int
+   _item_linked.parent_name  "_mmfdb_correlation.id"
+   _item_description.description
+;     The curve (_mmfdb_correlation.id).
+;
+save_
+
+save__mmfdb_correlation_point.segment
+   _item.name                "_mmfdb_correlation_point.segment"
+   _item.category_id         mmfdb_correlation_point
+   _item.mandatory_code      yes
+   _item_type.code           int
+   _item_description.description
+;     0 for the average over the segments; k >= 1 for segment k (see segment_name).
+;
+save_
+
+save__mmfdb_correlation_point.segment_name
+   _item.name                "_mmfdb_correlation_point.segment_name"
+   _item.category_id         mmfdb_correlation_point
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Instrument file (or block) of the segment; '.' for the average.
+;
+save_
+
+save__mmfdb_correlation_point.lag
+   _item.name                "_mmfdb_correlation_point.lag"
+   _item.category_id         mmfdb_correlation_point
+   _item.mandatory_code      yes
+   _item_type.code           float
+   _item_units.code          seconds
+   _item_description.description
+;     Lag time tau.
+;
+save_
+
+save__mmfdb_correlation_point.g
+   _item.name                "_mmfdb_correlation_point.g"
+   _item.category_id         mmfdb_correlation_point
+   _item.mandatory_code      yes
+   _item_type.code           float
+   _item_description.description
+;     Normalized correlation G(tau) (1 for uncorrelated photons).
+;
+save_
+
+save__mmfdb_correlation_point.g_sem
+   _item.name                "_mmfdb_correlation_point.g_sem"
+   _item.category_id         mmfdb_correlation_point
+   _item.mandatory_code      no
+   _item_type.code           float
+   _item_description.description
+;     Standard error of G(tau) over the segments (average rows only).
+;
+save_
+
