@@ -4741,6 +4741,7 @@ save__mmfdb_artifact.data_format
       tiff
       npy
       cif
+      bcif
       text
       unknown
 save_
