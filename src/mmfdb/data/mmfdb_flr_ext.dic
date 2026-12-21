@@ -20,7 +20,7 @@ data_mmfdb_flr_ext.dic
 
     _dictionary.title            mmfdb_flr_ext.dic
     _dictionary.datablock_id     mmfdb_flr_ext.dic
-    _dictionary.version          1.17
+    _dictionary.version          1.18
 
 save_flr_fret_forster_radius
    _category.id              flr_fret_forster_radius
@@ -194,6 +194,23 @@ save__flr_poly_probe_position.seq_id
    _item.category_id         flr_poly_probe_position
    _mmfdb_schema.table_name  flr_poly_probe_position
    _mmfdb_schema.column_name residue_number
+save_
+
+save__flr_poly_probe_position.pdbx_PDB_ins_code
+   _item.name                "_flr_poly_probe_position.pdbx_PDB_ins_code"
+   _item.category_id         flr_poly_probe_position
+   _item_type.code           code
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  flr_poly_probe_position
+   _mmfdb_schema.column_name insertion_code
+   _item_description.description
+;     PDB insertion code of the labelled residue (column 27 of an ATOM
+      record; _atom_site.pdbx_PDB_ins_code), e.g. A for residue 52A, which
+      sits between 52 and 53. Absent when the residue has none. With asym_id
+      and seq_id in author numbering this names the residue exactly; without
+      it 52, 52A and 52B are one key. An mmfdb extension: flrCIF has no
+      insertion code because its seq_id is a label_seq_id.
+;
 save_
 
 save__flr_poly_probe_position.comp_id
@@ -3978,6 +3995,22 @@ save__mmfdb_label_score.seq_id
 ;     Sequence position scored. With asym_id this locates the residue, and is
       what joins a score to _flr_poly_probe_position -- so "which sites did we
       score, and which did we label" is one query rather than two files.
+
+;
+save_
+
+save__mmfdb_label_score.pdbx_PDB_ins_code
+   _item.name                "_mmfdb_label_score.pdbx_PDB_ins_code"
+   _item.category_id         mmfdb_label_score
+   _item_type.code           code
+   _item.mandatory_code      no
+   _mmfdb_schema.table_name  mmfdb_label_score
+   _mmfdb_schema.column_name pdbx_PDB_ins_code
+   _item_description.description
+;     PDB insertion code of the scored residue (_atom_site.pdbx_PDB_ins_code),
+      e.g. A for residue 52A between 52 and 53. Absent when the residue has
+      none. With asym_id and seq_id this names the residue exactly: without
+      it 52, 52A and 52B share one key, and only one of them is kept.
 
 ;
 save_
