@@ -33,7 +33,7 @@
       "value_type": "text",
       "required": false,
       "repeatable": false,
-      "description": "JSON object with every setting of the photon filter and the burst search that ran, defaults written out, so a replay does not depend on the defaults of the program that replays it. The scalar parameters of this operation repeat some of them and win where a replay overrides one."
+      "description": "JSON object with every setting of the photon filter and the burst search that ran, defaults written out, and the file type, windows and detectors it ran with, so a replay does not depend on the defaults of the program that replays it. The scalar parameters of this operation repeat some of them and win where a replay overrides one."
     },
     {
       "name": "min_photons",

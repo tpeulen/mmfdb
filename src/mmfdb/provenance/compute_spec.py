@@ -38,6 +38,9 @@ class ComputeSpec:
     #: The operation that produced the artifact this spec was read from; empty for a
     #: derived "what-if" spec (it has not been recorded as an operation yet).
     operation_id: str = ""
+    #: The recorded operation this spec was read from; a "what-if" spec keeps it, so an executor
+    #: can read what an older record holds only in the operation's metadata.
+    recorded_operation_id: str = ""
 
     def with_overrides(self, overrides: Mapping[str, Any]) -> "ComputeSpec":
         """Return a new spec with ``overrides`` merged over the parameters.
@@ -114,6 +117,7 @@ def get_compute_spec(db: Any, artifact_id: str) -> ComputeSpec | None:
         parameters=_reconstruct_parameters(param_rows),
         source_artifact_ids=tuple(sources),
         operation_id=operation_id,
+        recorded_operation_id=operation_id,
     )
 
 
