@@ -36,11 +36,20 @@ def test_registered_surface_covers_both_families() -> None:
 def test_manifest_declares_exactly_the_registered_surface(
     host_manifest_path: pathlib.Path,
 ) -> None:
-    """No handler is undeclared and no declared method lacks a handler."""
+    """No handler is undeclared and no declared method lacks a handler.
+
+    A handler may be declared by the plugin that shows it (``project_browser.*``)
+    instead of the admin plugin: the host publishes the manifests of all of them.
+    """
     drift = validate_manifest_rpc_surface(host_manifest_path)
-    assert drift["undeclared"] == [], (
-        f"registered but missing from the manifest: {drift['undeclared']}"
-    )
+    elsewhere = {
+        method["name"]
+        for manifest in host_manifest_path.parent.parent.glob("*/manifest.json")
+        for method in json.loads(manifest.read_text(encoding="utf-8")).get("rpc_methods", [])
+        if isinstance(method, dict)
+    }
+    undeclared = sorted(set(drift["undeclared"]) - elsewhere)
+    assert undeclared == [], f"registered but missing from every manifest: {undeclared}"
     assert drift["unregistered"] == [], (
         f"declared in the manifest but never registered: {drift['unregistered']}"
     )

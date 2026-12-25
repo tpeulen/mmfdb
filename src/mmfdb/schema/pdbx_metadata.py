@@ -230,7 +230,6 @@ class MmcifDictionary:
     def __init__(self, *dic_paths: Path) -> None:
         self._categories: Dict[str, DictCategory] = {}
         self._items: Dict[str, DictItem] = {}
-        self._file_timestamps: Dict[Path, float] = {}
         #: ``{filename: {"version": ..., "title": ..., "datablock_id": ...}}``
         self._dictionary_meta: Dict[str, Dict[str, str]] = {}
         #: ``{filename: sha256}`` of the bytes actually parsed.
@@ -243,7 +242,6 @@ class MmcifDictionary:
         for path in dic_paths:
             if path.exists():
                 self._parse_file(path)
-                self._file_timestamps[path] = path.stat().st_mtime
                 self._file_hashes[path.name] = _sha256_of_file(path)
 
     def _parse_file(self, path: Path) -> None:
@@ -809,8 +807,6 @@ class MmcifDictionary:
                 dic._categories[cat_name] = DictCategory.from_dict(cat_data)
             for item_name, item_data in cache_data.get("items", {}).items():
                 dic._items[item_name] = DictItem.from_dict(item_data)
-            for fname, mtime in cache_data.get("timestamps", {}).items():
-                dic._file_timestamps[cls.DATA_DIR / fname] = mtime
             dic._dictionary_meta = dict(cache_data.get("dictionary_meta", {}))
             dic._file_hashes = dict(cached_hashes)
             return dic
@@ -830,7 +826,6 @@ class MmcifDictionary:
             "version": self.CACHE_VERSION,
             "categories": {name: cat.to_dict() for name, cat in self._categories.items()},
             "items": {name: item.to_dict() for name, item in self._items.items()},
-            "timestamps": {str(k): v for k, v in self._file_timestamps.items()},
             "hashes": dict(self._file_hashes),
             "dictionary_meta": dict(self._dictionary_meta),
         }
@@ -868,11 +863,7 @@ class MmcifDictionary:
             for name, item_data in cache_data.get("items", {}).items():
                 item = DictItem.from_dict(item_data)
                 dic._items[name] = item
-            
-            # Restore timestamps
-            for k, v in cache_data.get("timestamps", {}).items():
-                dic._file_timestamps[Path(k)] = v
-            
+
             return dic
         except (json.JSONDecodeError, OSError):
             raise ValueError(f"Failed to load cache from {cache_path}")

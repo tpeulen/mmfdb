@@ -205,3 +205,11 @@ def test_the_integrity_items_are_declared(dic):
     ):
         assert dic.get_item(name) is not None, f"{name} is not declared"
     assert set(dic.get_enumerations("_mmfdb_artifact.checksum_algorithm")) == {"sha256", "md5"}
+
+
+def test_the_shipped_cache_names_no_folder_of_the_computer_that_wrote_it():
+    """It listed the dictionaries with their full paths there; nothing read them."""
+    from mmfdb.schema.pdbx_metadata import MmcifDictionary
+
+    text = MmcifDictionary.CACHE_PATH.read_text(encoding="utf-8")
+    assert "/Users/" not in text and "/home/" not in text

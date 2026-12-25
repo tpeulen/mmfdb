@@ -371636,16 +371636,6 @@
       "schema_foreign_key": ""
     }
   },
-  "timestamps": {
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_ddl.dic": 1798213473.905395,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_std.dic": 1798213473.97523,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_pdbx_v50.dic": 1798213473.9396617,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_pdbx_v5_next.dic": 1798213473.9649155,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_ma.dic": 1798213473.9229677,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_ihm_ext.dic": 1798213473.906746,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_ihm_flr_ext.dic": 1798213473.9097948,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmfdb_flr_ext.dic": 1798229133.3931847
-  },
   "hashes": {
     "mmcif_ddl.dic": "fbf02316948dfbab7f1261a13c31e892de3648a0dbdae0864c6314bba63e8768",
     "mmcif_std.dic": "761f5c6cdacd9f729fa761f8ee904153fbf7a688ff69d97f4d67131650c022ce",
