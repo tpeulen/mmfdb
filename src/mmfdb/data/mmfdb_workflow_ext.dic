@@ -17,7 +17,7 @@ data_mmfdb_workflow_ext.dic
 
     _dictionary.title            mmfdb_workflow_ext.dic
     _dictionary.datablock_id     mmfdb_workflow_ext.dic
-    _dictionary.version          1.0
+    _dictionary.version          1.1
 
 #############
 ## CATEGORY: mmfdb_workflow
@@ -885,6 +885,47 @@ save__mmfdb_column.item
    _item_description.description
 ;     The mmCIF item this column corresponds to, when there is one, so a table
       can be projected onto the dictionary rather than matched by name.
+;
+save_
+
+save__mmfdb_column.artifact_id
+   _item.name                "_mmfdb_column.artifact_id"
+   _item.category_id         mmfdb_column
+   _item_type.code           code
+   _item.mandatory_code      no
+   _item_linked.child_name   "_mmfdb_column.artifact_id"
+   _item_linked.parent_name  "_mmfdb_artifact.artifact_id"
+   _item_description.description
+;     The artifact containing this column, when the same data block describes
+      more than one artifact. The value refers to an _mmfdb_artifact row.
+;
+save_
+
+save__mmfdb_column.detector_channel_id
+   _item.name                "_mmfdb_column.detector_channel_id"
+   _item.category_id         mmfdb_column
+   _item_type.code           int
+   _item.mandatory_code      no
+   _item_linked.child_name   "_mmfdb_column.detector_channel_id"
+   _item_linked.parent_name  "_mmfdb_setup_detector_channel.id"
+   _item_description.description
+;     The recorded detector-channel definition used to calculate this column,
+      when it describes one detector channel. The referenced definition carries
+      its routing channels, micro-time ranges and polarization corrections.
+;
+save_
+
+save__mmfdb_column.pie_window_id
+   _item.name                "_mmfdb_column.pie_window_id"
+   _item.category_id         mmfdb_column
+   _item_type.code           int
+   _item.mandatory_code      no
+   _item_linked.child_name   "_mmfdb_column.pie_window_id"
+   _item_linked.parent_name  "_mmfdb_setup_pie_window.id"
+   _item_description.description
+;     The recorded pulsed-excitation window used to calculate this column,
+      when it describes one window. The referenced definition carries its
+      bounds and micro-time resolution.
 ;
 save_
 

@@ -122,3 +122,37 @@ def test_every_bundled_dictionary_tokenizes_strictly():
     for name in DdlDictionary.FILES:
         path = MmcifDictionary._resolve_dic(name)
         list(_tokens(path.read_text(encoding="utf-8")))
+
+
+def test_artifact_json_accepts_whitespace_and_column_can_reference_its_artifact():
+    from mmfdb.schema.cif_validate import validate_cif
+
+    text = '''data_bursts
+loop_
+_mmfdb_artifact.artifact_id
+_mmfdb_artifact.artifact_kind
+_mmfdb_artifact.metadata_json
+_mmfdb_artifact.data_json
+burst_table burst_table '{"source": "BmrA sample.ptu"}' '{"First Photon": [1, 2]}'
+loop_
+_mmfdb_column.name
+_mmfdb_column.artifact_id
+_mmfdb_column.item
+'First Photon' burst_table '_mmfdb_burst.first_photon'
+'''
+    assert validate_cif(text) == []
+
+
+def test_cross_file_bursts_record_the_last_instrument_file():
+    from mmfdb.schema.cif_validate import validate_cif
+
+    text = '''data_bursts
+loop_
+_mmfdb_burst.id
+_mmfdb_burst.file
+_mmfdb_burst.last_file
+_mmfdb_burst.first_photon
+_mmfdb_burst.last_photon
+1 a.ptu b.ptu 12 8
+'''
+    assert validate_cif(text) == []

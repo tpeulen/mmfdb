@@ -8102,7 +8102,7 @@ save_
 save__mmfdb_artifact.metadata_json
    _item.name                "_mmfdb_artifact.metadata_json"
    _item.category_id         mmfdb_artifact
-   _item_type.code           code
+   _item_type.code           text
    _item.mandatory_code      no
    _mmfdb_schema.table_name  mmfdb_artifact
    _mmfdb_schema.column_name metadata_json
@@ -8111,7 +8111,7 @@ save_
 save__mmfdb_artifact.data_json
    _item.name                "_mmfdb_artifact.data_json"
    _item.category_id         mmfdb_artifact
-   _item_type.code           code
+   _item_type.code           text
    _item.mandatory_code      no
    _mmfdb_schema.table_name  mmfdb_artifact
    _mmfdb_schema.column_name data_json
@@ -9671,6 +9671,17 @@ save__mmfdb_burst.file
 ;
 save_
 
+save__mmfdb_burst.last_file
+   _item.name                "_mmfdb_burst.last_file"
+   _item.category_id         mmfdb_burst
+   _item.mandatory_code      no
+   _item_type.code           line
+   _item_description.description
+;     Name of the instrument file holding the last photon when a burst spans
+      split TTTR files. If omitted, the last photon is in _mmfdb_burst.file.
+;
+save_
+
 save__mmfdb_burst.first_photon
    _item.name                "_mmfdb_burst.first_photon"
    _item.category_id         mmfdb_burst
@@ -9687,7 +9698,8 @@ save__mmfdb_burst.last_photon
    _item.mandatory_code      yes
    _item_type.code           int
    _item_description.description
-;     Index of the last photon of the burst (inclusive) in its instrument file; see _mmfdb_burst_column.last_photon.
+;     Index of the last photon (inclusive) in _mmfdb_burst.last_file, or in
+      _mmfdb_burst.file when last_file is omitted; see _mmfdb_burst_column.last_photon.
 ;
 save_
 
