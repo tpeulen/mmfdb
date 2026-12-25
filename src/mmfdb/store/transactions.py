@@ -15,12 +15,26 @@ def _control_statement(conn: Any, sql: str) -> None:
         cursor.close()
 
 
+def _begin_statement(conn: Any) -> str:
+    """``BEGIN IMMEDIATE`` on a writable SQLite connection, else ``BEGIN``."""
+    if getattr(conn, "dialect", "sqlite") != "sqlite":
+        return "BEGIN"
+    if conn.execute("PRAGMA query_only").fetchone()[0]:
+        return "BEGIN"  # a reader cannot take the write lock, and needs none
+    return "BEGIN IMMEDIATE"
+
+
 @contextmanager
 def transaction(conn: Any):
     """Context manager ensuring transaction safety and atomicity using SAVEPOINTs.
 
     If any error occurs within the block, the transaction is rolled back to the savepoint.
     Otherwise, the savepoint is released (committed).
+
+    On SQLite the outer transaction takes the write lock at its start (``BEGIN IMMEDIATE``): a
+    second writer then waits for it, up to the connection's busy timeout. A deferred transaction
+    that reads before it writes is refused at once with "database is locked" when another process
+    wrote in between; the busy timeout does not apply to it.
 
     Parameters
     ----------
@@ -39,7 +53,7 @@ def transaction(conn: Any):
             logger.error("Database transaction failed and was rolled back: %s", exc)
             raise
     else:
-        _control_statement(conn, "BEGIN")
+        _control_statement(conn, _begin_statement(conn))
         try:
             yield conn
             conn.commit()
