@@ -2169,7 +2169,7 @@ save__mmfdb_derived_column.proximity_ratio_derived
    #
 save_
 save__mmfdb_derived_column.fg
-   _item_description.description "Number of Photons (G|G) - Bg_G|G x Duration (ms). The donor photons of a burst with its background (rate x the burst duration) taken off."
+   _item_description.description "Sg - Bg_G|G. The donor signal of a burst with its background rate taken off; not cut at 0."
    _item.name            "_mmfdb_derived_column.fg"
    _item.category_id     mmfdb_derived_column
    _item.mandatory_code  no
@@ -2177,11 +2177,11 @@ save__mmfdb_derived_column.fg
    #
    _mmfdb_derived_column.column   "Fg"
    _mmfdb_derived_column.symbol   Fg
-   _mmfdb_derived_column.units    .
+   _mmfdb_derived_column.units    kHz
    #
 save_
 save__mmfdb_derived_column.fr
-   _item_description.description "Number of Photons (R|G) - Bg_R|G x Duration (ms) - alpha*Fg. The acceptor photons of a burst under donor excitation, background and donor leakage taken off."
+   _item_description.description "Sr - Bg_R|G - alpha*Fg - beta*Fy. The acceptor signal of a burst under donor excitation, with background, donor leakage and, where the table has acceptor excitation, direct excitation taken off; not cut at 0."
    _item.name            "_mmfdb_derived_column.fr"
    _item.category_id     mmfdb_derived_column
    _item.mandatory_code  no
@@ -2189,7 +2189,7 @@ save__mmfdb_derived_column.fr
    #
    _mmfdb_derived_column.column   "Fr"
    _mmfdb_derived_column.symbol   Fr
-   _mmfdb_derived_column.units    .
+   _mmfdb_derived_column.units    kHz
    #
 save_
 save__mmfdb_derived_column.e_tau
@@ -2229,7 +2229,7 @@ save__mmfdb_derived_column.sigma_e
    #
 save_
 save__mmfdb_derived_column.sg
-   _item_description.description "Alias for G|G Count Rate (KHz). ndx equation."
+   _item_description.description "Number of Photons (G|G) / Duration (ms). Donor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers."
    _item.name            "_mmfdb_derived_column.sg"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2239,7 +2239,7 @@ save__mmfdb_derived_column.sg
 #
 save_
 save__mmfdb_derived_column.sr
-   _item_description.description "Alias for R|G Count Rate (KHz). ndx equation."
+   _item_description.description "Number of Photons (R|G) / Duration (ms). Acceptor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers."
    _item.name            "_mmfdb_derived_column.sr"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2330,7 +2330,7 @@ save__mmfdb_derived_column.one_minus_e_e
 #
 save_
 save__mmfdb_derived_column.sg_pie
-   _item_description.description "Alias for S prompt G|G (kHz). PIE donor-excitation green signal."
+   _item_description.description "S prompt G|G (photons) / Duration (ms). PIE: donor signal under donor excitation, over the whole burst."
    _item.name            "_mmfdb_derived_column.sg_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2348,7 +2348,7 @@ save__mmfdb_derived_column.fg_pie
 #
 save_
 save__mmfdb_derived_column.sr_pie
-   _item_description.description "Alias for S prompt R|G (kHz). PIE donor-excitation red signal."
+   _item_description.description "S prompt R|G (photons) / Duration (ms). PIE: acceptor signal under donor excitation, over the whole burst."
    _item.name            "_mmfdb_derived_column.sr_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
@@ -2366,7 +2366,7 @@ save__mmfdb_derived_column.fr_pie
 #
 save_
 save__mmfdb_derived_column.sy_pie
-   _item_description.description "Alias for S delayed R|R (kHz). PIE acceptor-excitation signal."
+   _item_description.description "S delayed R|R (photons) / Duration (ms). PIE: acceptor signal under acceptor excitation, over the whole burst."
    _item.name            "_mmfdb_derived_column.sy_pie"
    _item.category_id     mmfdb_derived_column
    _item_type.code       float
