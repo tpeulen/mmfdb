@@ -178586,7 +178586,7 @@
           "name": "_flr_fit_parameter.rics_frame_dur",
           "category": "flr_fit_parameter",
           "attribute": "rics_frame_dur",
-          "description": " Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = |xi*t_pixel + psi*t_line + Delta*t_frame|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD).",
+          "description": " Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = |xi*t_pixel + psi*t_line - Delta*t_frame|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD).",
           "type_code": "float",
           "mandatory": false,
           "enumerations": [],
@@ -360667,7 +360667,7 @@
       "name": "_flr_fit_parameter.rics_frame_dur",
       "category": "flr_fit_parameter",
       "attribute": "rics_frame_dur",
-      "description": " Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = |xi*t_pixel + psi*t_line + Delta*t_frame|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD).",
+      "description": " Frame time t_frame in ms. Converts a frame lag Delta into a lag time via tau = |xi*t_pixel + psi*t_line - Delta*t_frame|, so it scales every diffusion coefficient derived from frame lags (STICS/TICS/iMSD).",
       "type_code": "float",
       "mandatory": false,
       "enumerations": [],
@@ -371644,7 +371644,7 @@
     "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_ma.dic": 1798213473.9229677,
     "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_ihm_ext.dic": 1798213473.906746,
     "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmcif_ihm_flr_ext.dic": 1798213473.9097948,
-    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmfdb_flr_ext.dic": 1798215618.4192915
+    "/Users/tpeulen/dev/worktrees/mmfdb-release/src/mmfdb/data/mmfdb_flr_ext.dic": 1798229133.3931847
   },
   "hashes": {
     "mmcif_ddl.dic": "fbf02316948dfbab7f1261a13c31e892de3648a0dbdae0864c6314bba63e8768",
@@ -371654,7 +371654,7 @@
     "mmcif_ma.dic": "aeb205bbf23d459089c694eec004978c78497e5f5d3dd5642120dd0d62e9b844",
     "mmcif_ihm_ext.dic": "9d2d5ba4a1e683b572cb35b473b3d81312912beb9cd62d1a450b3c36c0fb4f55",
     "mmcif_ihm_flr_ext.dic": "92ac155d1225e7c45484d04747744f8d9548f6b5bfc3fbba98cea365db7ffcb2",
-    "mmfdb_flr_ext.dic": "cabe9cddb214d153dcc9af9dc89332d7a6cf7a1fad65d017533b09c7bbca4a46"
+    "mmfdb_flr_ext.dic": "8827f7c2b1b6028202e4bad67719564e62335609a9d8a0b25fe281d06c9e69c2"
   },
   "dictionary_meta": {
     "mmcif_ddl.dic": {
