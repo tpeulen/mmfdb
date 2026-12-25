@@ -103,7 +103,12 @@ def bootstrap_operation_parameter_defs(conn: sqlite3.Connection) -> None:
 def get_operation_parameter_defs(
     conn: sqlite3.Connection, operation_type: str
 ) -> dict[str, OperationParameterDef]:
-    """Return ``{name: OperationParameterDef}`` for an operation type from the DB."""
+    """Return ``{name: OperationParameterDef}`` for an operation type from the DB.
+
+    A database seeded by an older version lacks the parameters added since; those come from the
+    authored source. (Seeding happens with a schema migration; a new parameter is no change of the
+    schema, and a new schema version would lock older programs out of a shared database.)
+    """
     try:
         rows = conn.execute(
             """SELECT operation_type, name, value_type, units, default_value,
@@ -123,6 +128,10 @@ def get_operation_parameter_defs(
             required=bool(r[7]), repeatable=bool(r[8]), role_domain=r[9],
             description=r[10],
         )
+    if out:
+        for d in load_operation_parameter_defs():
+            if d.operation_type == operation_type:
+                out.setdefault(d.name, d)
     return out
 
 

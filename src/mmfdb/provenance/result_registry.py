@@ -1226,6 +1226,9 @@ def _record_one_parameter(
     if isinstance(value, dict):
         bounds = value.get("bounds") or [None, None]
         lower_bound, upper_bound = _coerce_bounds(bounds)
+        metadata = {k: v for k, v in value.items() if k not in {"value", "error", "bounds", "units", "fixed", "role"}}
+        if isinstance(value.get("value"), str):
+            metadata["raw_value"] = value["value"]  # the column holds numbers only
         db.record_parameter(
             parameter_uuid=param_uuid,
             operation_id=operation_id,
@@ -1238,7 +1241,7 @@ def _record_one_parameter(
             units=value.get("units"),
             parameter_type="fixed" if value.get("fixed") else "free",
             role=role,
-            metadata={k: v for k, v in value.items() if k not in {"value", "error", "bounds", "units", "fixed", "role"}},
+            metadata=metadata,
         )
         return
 

@@ -22,6 +22,20 @@
   ],
   "burst_selection": [
     {
+      "name": "search",
+      "value_type": "text",
+      "required": false,
+      "repeatable": false,
+      "description": "Burst search that ran: count_rate, burst, bocpd, kalman, cusum, lee, or the name of a tttrlib burst search (sliding_window, maxtree, ...). Absent in records written before the search was recorded; those ran the count-rate filter unless the operation's metadata says otherwise."
+    },
+    {
+      "name": "search_settings",
+      "value_type": "text",
+      "required": false,
+      "repeatable": false,
+      "description": "JSON object with every setting of the photon filter and the burst search that ran, defaults written out, so a replay does not depend on the defaults of the program that replays it. The scalar parameters of this operation repeat some of them and win where a replay overrides one."
+    },
+    {
       "name": "min_photons",
       "value_type": "int",
       "default_value": "60",

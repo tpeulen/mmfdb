@@ -569,7 +569,9 @@ def run_burst_selection_handler(
         record = record_burst_selection_handler(
             experiment_id=experiment_id,
             raw_data_ids=raw_ids,
-            settings=settings or {},
+            # What ran, defaults written out, where the runner says so: the request may have
+            # named only the settings that differ from its defaults.
+            settings=(analysis_result.get("metadata") or {}).get("settings") or settings or {},
             selected_setup=selected_setup,
             detectors=detectors or {},
             windows=windows or {},

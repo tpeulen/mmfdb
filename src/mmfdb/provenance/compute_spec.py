@@ -23,6 +23,7 @@ its role-indexed parameters (`mmfdb_parameter`), and its source artifact ids
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable, Mapping
 
@@ -62,10 +63,14 @@ def _reconstruct_parameters(rows: list[Any]) -> dict[str, Any]:
 
     A single role-less row → a scalar value; rows carrying roles → a role-indexed
     list of ``{"value", "role"}`` (the repeatable form register_operation accepts).
+    ``mmfdb_parameter.value`` is a number; a text value is in the row's metadata.
     """
     grouped: dict[str, list[tuple[Any, Any]]] = {}
     for row in rows:
-        grouped.setdefault(row["name"], []).append((row["value"], row["role"]))
+        value = row["value"]
+        if value is None and row["metadata_json"]:
+            value = (json.loads(row["metadata_json"]) or {}).get("raw_value")
+        grouped.setdefault(row["name"], []).append((value, row["role"]))
     params: dict[str, Any] = {}
     for name, values in grouped.items():
         if len(values) == 1 and values[0][1] in (None, ""):

@@ -7,6 +7,7 @@ source artifact ids) is read back as a replayable unit; ``with_overrides`` is th
 
 from __future__ import annotations
 
+import json
 import os
 
 import pytest
@@ -160,3 +161,59 @@ def test_recompute_without_executor_raises(chain):
             recompute(db, ids["shifted"])
     finally:
         _restore_executor("microtime_shift", prior)
+
+
+def test_text_parameters_round_trip(tmp_path):
+    """The value column holds numbers; a text (a search's name, its settings) came back as None."""
+    db = MFDatabase(os.path.join(tmp_path, "text.db"))
+    try:
+        f = tmp_path / "m.ptu"
+        f.write_bytes(b"\x00\x01")
+        raw = register_raw_measurement(str(f), db=db)
+        parameters = {
+            "min_photons": 30,
+            "search": "sliding_window",
+            "search_settings": '{"photon_filter": {"max_gap": 3}}',
+            "gmm_covariance_type": "full",
+        }
+        table = register_result(
+            kind="processed_data",
+            data={"x": [0]},
+            parent_artifact_id=raw,
+            operation_type="burst_selection",
+            parameters=parameters,
+            db=db,
+        )
+        assert get_compute_spec(db, table).parameters == parameters
+        # the same in the form that carries more than the value
+        op = register_operation(
+            operation_type="burst_selection",
+            inputs=[raw],
+            outputs=[table],
+            parameters={"min_photons": 30, "search": {"value": "maxtree"}},
+            db=db,
+        )
+        rows = {r["name"]: r for r in db.get_parameters(operation_id=op)}
+        assert json.loads(rows["search"]["metadata_json"]) == {"raw_value": "maxtree"}
+        assert rows["min_photons"]["value"] == 30
+    finally:
+        set_global_db(None)
+        db.close()
+
+
+def test_a_database_seeded_before_a_parameter_was_declared_accepts_it(tmp_path):
+    from mmfdb.provenance.operation_parameters import (
+        get_operation_parameter_defs,
+        validate_operation_parameters,
+    )
+
+    db = MFDatabase(os.path.join(tmp_path, "old.db"))
+    try:
+        db.conn.execute("DELETE FROM mmfdb_operation_parameter_def WHERE name LIKE 'search%'")
+        db.conn.commit()
+        assert "search" in get_operation_parameter_defs(db.conn, "burst_selection")
+        validate_operation_parameters(
+            db.conn, "burst_selection", {"min_photons": 30, "search": "maxtree"}
+        )
+    finally:
+        db.close()
