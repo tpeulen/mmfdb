@@ -1288,6 +1288,66 @@ save__mmfdb_burst_column.red_count_rate_khz
    _mmfdb_burst_column.source   .bur
    #
 save_
+save__mmfdb_burst_column.count_rate_rr_khz
+   _item_description.description "Count rate of the acceptor detector under acceptor excitation (R|R) within the burst: its photons over the span between its first and its last photon."
+   _item.name            "_mmfdb_burst_column.count_rate_rr_khz"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "R|R Count Rate (KHz)"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    kHz
+   _mmfdb_burst_column.source   .bur
+#
+save_
+save__mmfdb_burst_column.epr
+   _item_description.description "Proximity ratio of the burst, n_RG / (n_GG + n_RG), as stored by the program that wrote the table. Read where the table has no photon numbers."
+   _item.name            "_mmfdb_burst_column.epr"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "Epr"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .
+#
+save_
+save__mmfdb_burst_column.e
+   _item_description.description "FRET efficiency of the burst as stored by the program that wrote the table; which corrections it holds is that program's record. Read where the table has no photon numbers."
+   _item.name            "_mmfdb_burst_column.e"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "E"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .
+#
+save_
+save__mmfdb_burst_column.sraw
+   _item_description.description "Uncorrected stoichiometry of the burst, (n_GG + n_RG) / (n_GG + n_RG + n_RR), as stored by the program that wrote the table. Read where the table has no photon numbers."
+   _item.name            "_mmfdb_burst_column.sraw"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "Sraw"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .
+#
+save_
+save__mmfdb_burst_column.s_stoichiometry
+   _item_description.description "Stoichiometry of the burst as stored by the program that wrote the table; which corrections it holds is that program's record. Read where the table has no photon numbers. Not the phasor coordinate s."
+   _item.name            "_mmfdb_burst_column.s_stoichiometry"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "S"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    .
+   _mmfdb_burst_column.source   .
+#
+save_
 save__mmfdb_burst_column.mean_microtime_green_ns
    _item_description.description
 ;              Mean TCSPC micro-time of the green-detector photons, converted
@@ -1503,6 +1563,42 @@ save__mmfdb_burst_column.mean_macro_time_red_ms
    _item.mandatory_code  no
    _item_type.code       float
    _mmfdb_burst_column.column   "Mean Macro Time (R|G) (ms)"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    ms
+   _mmfdb_burst_column.source   .bur
+#
+save_
+save__mmfdb_burst_column.mean_macrotime_gg_ms
+   _item_description.description "Midpoint between the first and the last photon of the detector G|G in the burst. The spelling burst tables are written with; the same quantity as Mean Macro Time (G|G) (ms)."
+   _item.name            "_mmfdb_burst_column.mean_macrotime_gg_ms"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "Mean Macrotime (G|G) (ms)"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    ms
+   _mmfdb_burst_column.source   .bur
+#
+save_
+save__mmfdb_burst_column.mean_macrotime_rg_ms
+   _item_description.description "Midpoint between the first and the last photon of the detector R|G in the burst. The spelling burst tables are written with; the same quantity as Mean Macro Time (R|G) (ms)."
+   _item.name            "_mmfdb_burst_column.mean_macrotime_rg_ms"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "Mean Macrotime (R|G) (ms)"
+   _mmfdb_burst_column.symbol   .
+   _mmfdb_burst_column.units    ms
+   _mmfdb_burst_column.source   .bur
+#
+save_
+save__mmfdb_burst_column.mean_macrotime_rr_ms
+   _item_description.description "Midpoint between the first and the last photon of the detector R|R in the burst."
+   _item.name            "_mmfdb_burst_column.mean_macrotime_rr_ms"
+   _item.category_id     mmfdb_burst_column
+   _item.mandatory_code  no
+   _item_type.code       float
+   _mmfdb_burst_column.column   "Mean Macrotime (R|R) (ms)"
    _mmfdb_burst_column.symbol   .
    _mmfdb_burst_column.units    ms
    _mmfdb_burst_column.source   .bur
@@ -2130,6 +2226,24 @@ save__mmfdb_derived_column.tg_tr_ms
    _mmfdb_derived_column.units    ms
    #
 save_
+save__mmfdb_derived_column.tgx_trr
+   _item_description.description "(n_GG T_GG + n_RG T_RG) / (n_GG + n_RG) - T_RR, with n = Number of Photons and T = Mean Macrotime of the detectors G|G, R|G and R|R. Mean time of the donor-excited photons minus that of the acceptor-excited ones: away from 0 when a dye bleaches or a second molecule passes."
+   _item.name            "_mmfdb_derived_column.tgx_trr"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "TGX-TRR (ms)"
+   _mmfdb_derived_column.units    ms
+#
+save_
+save__mmfdb_derived_column.tg_tr_duration
+   _item_description.description "Duration (G|G) (ms) - Duration (R|G) (ms). Difference of the time spans the donor and the acceptor detector saw photons in, under donor excitation."
+   _item.name            "_mmfdb_derived_column.tg_tr_duration"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "Tg-Tr (duration) (ms)"
+   _mmfdb_derived_column.units    ms
+#
+save_
 save__mmfdb_derived_column.fret_efficiency
    _item_description.description
 ;              (1 + Fd/Fa * PhiA/PhiD)^(-1). Intensity-based FRET efficiency.
@@ -2246,6 +2360,132 @@ save__mmfdb_derived_column.sr
    _mmfdb_derived_column.column   "Sr"
    _mmfdb_derived_column.symbol   Sr
    _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.sy
+   _item_description.description "S_R|R. Acceptor signal under acceptor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers."
+   _item.name            "_mmfdb_derived_column.sy"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "Sy"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.s_gg
+   _item_description.description "Number of Photons (G|G) / Duration (ms), the same quantity as Sg. Donor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers."
+   _item.name            "_mmfdb_derived_column.s_gg"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "S_G|G"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.s_rg
+   _item_description.description "Number of Photons (R|G) / Duration (ms), the same quantity as Sr. Acceptor signal under donor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers."
+   _item.name            "_mmfdb_derived_column.s_rg"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "S_R|G"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.s_rr
+   _item_description.description "Number of Photons (R|R) / Duration (ms), the same quantity as Sy. Acceptor signal under acceptor excitation, over the whole burst. The detector's own count rate where the table has no photon numbers."
+   _item.name            "_mmfdb_derived_column.s_rr"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "S_R|R"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.s_gg_khz
+   _item_description.description "S_G|G, with the unit in the name."
+   _item.name            "_mmfdb_derived_column.s_gg_khz"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "S_G|G (kHz)"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.s_rg_khz
+   _item_description.description "S_R|G, with the unit in the name."
+   _item.name            "_mmfdb_derived_column.s_rg_khz"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "S_R|G (kHz)"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.s_rr_khz
+   _item_description.description "S_R|R, with the unit in the name."
+   _item.name            "_mmfdb_derived_column.s_rr_khz"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "S_R|R (kHz)"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.fy
+   _item_description.description "Sy - Bg_R|R. The acceptor signal of a burst under acceptor excitation with its background rate taken off; not cut at 0."
+   _item.name            "_mmfdb_derived_column.fy"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "Fy"
+   _mmfdb_derived_column.units    kHz
+#
+save_
+save__mmfdb_derived_column.ratioa
+   _item_description.description "Fr / Fy. Acceptor signal under donor excitation (corrected for background, donor leakage and direct excitation) relative to the one under acceptor excitation."
+   _item.name            "_mmfdb_derived_column.ratioa"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "ratioA"
+   _mmfdb_derived_column.units    .
+#
+save_
+save__mmfdb_derived_column.e_aa
+   _item_description.description "ratioA / r. FRET efficiency from the acceptor alone: its FRET-sensitized signal relative to its signal under acceptor excitation, scaled by r (1/beta). Holds for bursts with one donor and one acceptor."
+   _item.name            "_mmfdb_derived_column.e_aa"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "FRET efficiency_AA"
+   _mmfdb_derived_column.units    .
+#
+save_
+save__mmfdb_derived_column.r_fret_aa
+   _item_description.description "forster_radius x (1/E_AA - 1)^(1/6), with E_AA = FRET efficiency_AA. FRET-averaged donor-acceptor distance from the acceptor signals."
+   _item.name            "_mmfdb_derived_column.r_fret_aa"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "R_FRET,AA"
+   _mmfdb_derived_column.units    Angstrom
+#
+save_
+save__mmfdb_derived_column.sapp_s
+   _item_description.description "(S_G|G + S_R|G) / (S_G|G + S_R|G + S_R|R). Apparent stoichiometry from the signals as measured: nothing corrected."
+   _item.name            "_mmfdb_derived_column.sapp_s"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "Sapp(S)"
+   _mmfdb_derived_column.units    .
+#
+save_
+save__mmfdb_derived_column.sapp_f
+   _item_description.description "(Fg + Fr) / (Fg + Fr + Fy). Apparent stoichiometry from the signals corrected for background, donor leakage and direct excitation, but not for detection efficiencies, quantum yields and excitation (gamma, r)."
+   _item.name            "_mmfdb_derived_column.sapp_f"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "Sapp(F)"
+   _mmfdb_derived_column.units    .
+#
+save_
+save__mmfdb_derived_column.stoichiometry
+   _item_description.description "(Fr + G Fg) / (Fr + G Fg + r Fy) with G = (PhiA/PhiD) / (gG/gR). Share of the donor-excited signal in the signal of a burst: near 1 for donor-only, near 0 for acceptor-only, 0.5 for one donor and one acceptor when r (1/beta) balances the two excitations. Without the constants Sapp(F), without corrected signals Sapp(S), else the value stored in the table (Sraw, S)."
+   _item.name            "_mmfdb_derived_column.stoichiometry"
+   _item.category_id     mmfdb_derived_column
+   _item_type.code       float
+   _mmfdb_derived_column.column   "Stoichiometry"
+   _mmfdb_derived_column.units    .
 #
 save_
 save__mmfdb_derived_column.sg_sr
