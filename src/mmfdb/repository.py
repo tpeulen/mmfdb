@@ -39,6 +39,7 @@ from mmfdb.schema._sqlutil import (
 from mmfdb.security.base import MMFDBClientBase
 from mmfdb.store.database_resolver import (
     backup_database_before_migration,
+    create_database_once,
     resolve_database_path,
     restore_database_backup,
 )
@@ -183,18 +184,11 @@ def _flr_row(category: str, row: Any) -> dict[str, Any]:
 
 
 def _create_database_file(path: Path) -> None:
-    """Create the database *path*, complete, if there is none.
-
-    Creating the schema takes about a second and commits several times. Two programs started on a
-    fresh settings folder met each other's half-made database and one of them refused it as a
-    "populated unversioned database". The schema is therefore built in a file of its own, which
-    then gets the name: another process sees no database or a complete one, and the first one
-    finished is kept.
-    """
+    """Create the database *path*, complete, if there is none (:func:`create_database_once`)."""
     if path.exists() or not path.parent.is_dir():
         return
-    draft = path.with_name(f"{path.name}.{os.getpid()}-{uuid.uuid4().hex[:8]}.new")
-    try:
+
+    def build(draft: Path) -> None:
         conn = sqlite3.connect(str(draft))
         try:
             conn.row_factory = sqlite3.Row
@@ -202,15 +196,8 @@ def _create_database_file(path: Path) -> None:
             schema.migrate_schema(conn)
         finally:
             conn.close()
-        try:
-            os.link(draft, path)
-        except FileExistsError:
-            pass  # another process was first
-        except OSError:
-            # No hard links on this file system: the schema is created in place, as before.
-            logger.debug("could not link %s into place", draft, exc_info=True)
-    finally:
-        draft.unlink(missing_ok=True)
+
+    create_database_once(path, build)
 
 
 class MFDatabase(

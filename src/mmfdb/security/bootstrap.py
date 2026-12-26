@@ -13,6 +13,8 @@ from __future__ import annotations
 import os
 import sqlite3
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from mmfdb.config import AdminBootstrapConfig, LocalAccountConfig
@@ -29,6 +31,30 @@ class AdminBootstrapResult:
 
     user_id: str
     created: bool
+
+
+@contextmanager
+def _accounts_locked(conn: sqlite3.Connection) -> Iterator[None]:
+    """One write transaction over a look at the accounts and what is written after it.
+
+    Programs and containers start together on a fresh database. A deferred transaction lets both
+    find no account before either writes one, and the second insert is refused. A transaction the
+    caller has open is left to the caller.
+    """
+    if conn.in_transaction:
+        yield
+        return
+    if isinstance(conn, sqlite3.Connection):
+        conn.execute("BEGIN IMMEDIATE")
+    else:
+        conn.execute("BEGIN")
+        conn.execute("LOCK TABLE flr_sample_users IN EXCLUSIVE MODE")
+    try:
+        yield
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise
 
 
 def ensure_locked_service_identity(
@@ -202,44 +228,26 @@ def ensure_configured_admin(
     This makes container restarts idempotent and prevents a YAML secret from
     becoming a perpetual password-reset mechanism.
     """
-    owns_transaction = not conn.in_transaction
-    if owns_transaction:
-        # Serialize the no-admin check and creation across container/process
-        # startups. A deferred transaction permits both contenders to observe
-        # an empty result before either inserts.
-        if isinstance(conn, sqlite3.Connection):
-            conn.execute("BEGIN IMMEDIATE")
-        else:
-            conn.execute("BEGIN")
-            conn.execute("LOCK TABLE flr_sample_users IN EXCLUSIVE MODE")
-    try:
+    with _accounts_locked(conn):
         existing = conn.execute(
             "SELECT user_id FROM flr_sample_users "
             "WHERE is_admin = 1 AND deleted_at IS NULL ORDER BY created_at LIMIT 1"
         ).fetchone()
         if existing:
-            result = AdminBootstrapResult(user_id=str(existing[0]), created=False)
-        else:
-            if not config.user or config.password is None:
-                raise ValueError(
-                    "MMFDB has no active administrator; configure admin.user and admin.password "
-                    "for the one-shot bootstrap"
-                )
-            created = bootstrap_local_admin(
-                conn,
-                user_id=config.user,
-                password=config.password,
-                commit=False,
-                enforce_password_strength=not config.allow_weak_bootstrap,
+            return AdminBootstrapResult(user_id=str(existing[0]), created=False)
+        if not config.user or config.password is None:
+            raise ValueError(
+                "MMFDB has no active administrator; configure admin.user and admin.password "
+                "for the one-shot bootstrap"
             )
-            result = AdminBootstrapResult(user_id=created, created=True)
-        if owns_transaction:
-            conn.commit()
-        return result
-    except Exception:
-        if owns_transaction:
-            conn.rollback()
-        raise
+        created = bootstrap_local_admin(
+            conn,
+            user_id=config.user,
+            password=config.password,
+            commit=False,
+            enforce_password_strength=not config.allow_weak_bootstrap,
+        )
+        return AdminBootstrapResult(user_id=created, created=True)
 
 
 def ensure_login_capable_admin(conn: sqlite3.Connection) -> AdminBootstrapResult | None:
@@ -280,7 +288,8 @@ def ensure_local_account(conn: sqlite3.Connection, account: LocalAccountConfig) 
     never overwrite a credential. What *is* filled in is the bare stub an
     ordinary write leaves behind when it stamps the acting identity: without
     this, a single write before the account is seeded would leave a permanently
-    passwordless row nobody could sign in as.
+    passwordless row nobody could sign in as. Unless the caller has a transaction open,
+    the account is committed on return.
 
     Parameters
     ----------
@@ -296,11 +305,19 @@ def ensure_local_account(conn: sqlite3.Connection, account: LocalAccountConfig) 
         Whether the row was created or completed.
 
     """
-    from mmfdb.admin.backend.password_services import hash_password
-
     user_id = account.user_id.strip()
     if not user_id or len(user_id) > 128 or any(ord(char) < 32 for char in user_id):
         raise ValueError(f"Configured account id {account.user_id!r} is invalid")
+    with _accounts_locked(conn):
+        return _write_local_account(conn, user_id, account)
+
+
+def _write_local_account(
+    conn: sqlite3.Connection, user_id: str, account: LocalAccountConfig
+) -> bool:
+    """:func:`ensure_local_account` within its transaction."""
+    from mmfdb.admin.backend.password_services import hash_password
+
     existing = conn.execute(
         "SELECT is_admin, password_hash, allow_passwordless_login "
         "FROM flr_sample_users WHERE user_id = ?",
@@ -374,11 +391,8 @@ def ensure_default_accounts(conn: sqlite3.Connection) -> dict[str, object]:
 
     admin = ensure_login_capable_admin(conn)
     accounts = configured_default_accounts()
-    created_any = False
     for account in accounts:
-        created_any |= ensure_local_account(conn, account)
-    if created_any:
-        conn.commit()
+        ensure_local_account(conn, account)
     return {
         "admin_user": admin.user_id if admin else None,
         "accounts": [account.user_id for account in accounts],

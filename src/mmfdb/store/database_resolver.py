@@ -6,6 +6,8 @@ import logging
 import os
 import shutil
 import sqlite3
+import uuid
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
@@ -97,7 +99,7 @@ def resolve_database_path() -> str | Path:
                 source_path,
                 user_path,
             )
-            _create_empty_database(user_path)
+            create_database_once(user_path, _create_empty_database)
     return user_path
 
 
@@ -242,6 +244,38 @@ def _online_backup(source_path: Path, backup_path: Path) -> None:
             tmp_path.unlink()
 
 
+def create_database_once(path: Path, build: Callable[[Path], None]) -> None:
+    """Give *path* the database *build* makes, complete, unless there is one.
+
+    Copying the seed or creating the schema takes about a second and commits several times. Two
+    programs started on a fresh settings folder met each other's half-made database, or the second
+    one replaced the file the first had already opened. The database is therefore built in a file
+    of its own, which then gets the name: another process sees no database or a complete one, and
+    the first one finished is kept.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        The database file; its folder exists.
+    build : callable
+        ``build(draft)`` makes the database at the path *draft*.
+    """
+    draft = path.with_name(f"{path.name}.{os.getpid()}-{uuid.uuid4().hex[:8]}.new")
+    try:
+        build(draft)
+        try:
+            os.link(draft, path)
+        except FileExistsError:
+            pass  # another process was first
+        except OSError:
+            # No hard links on this file system: only the moment between the two calls is open.
+            logger.debug("could not link %s into place", draft, exc_info=True)
+            if not path.exists():
+                draft.replace(path)
+    finally:
+        draft.unlink(missing_ok=True)
+
+
 def _install_seed(source_path: Path, user_path: Path) -> None:
     """Copy the curated seed into place and bring it to the current schema.
 
@@ -249,16 +283,20 @@ def _install_seed(source_path: Path, user_path: Path) -> None:
     current that day, and every release after that leaves it behind. Migrating
     the copy here is what lets a seed lag the code without shipping a database
     nobody can open -- the seed itself is never written to, and the copy is
-    migrated before anything opens it, so a read-only first open works too.
+    migrated before it gets its name, so a read-only first open works too.
     """
-    _copy_database(source_path, user_path)
-    try:
-        _migrate_database(user_path)
-    except Exception as error:
-        raise RuntimeError(
-            f"The curated MMFDB seed at {source_path} could not be brought to "
-            f"schema {_current_schema_version()}: {error}"
-        ) from error
+
+    def build(draft: Path) -> None:
+        shutil.copy2(source_path, draft)
+        try:
+            _migrate_database(draft)
+        except Exception as error:
+            raise RuntimeError(
+                f"The curated MMFDB seed at {source_path} could not be brought to "
+                f"schema {_current_schema_version()}: {error}"
+            ) from error
+
+    create_database_once(user_path, build)
 
 
 def _current_schema_version() -> int:

@@ -110,3 +110,50 @@ def test_programs_started_together_share_one_fresh_database(tmp_path):
     with MFDatabase(path) as db:
         assert {row["name"] for row in db.list_setups()} == {"0", "1", "2"}
     assert not list(tmp_path.glob("*.new*")), "the draft is removed"
+
+
+def _first_start(home, start, results):
+    """What a program does on its first start: the seed copied, the accounts made."""
+    from mmfdb import config
+    from mmfdb.security.bootstrap import ensure_default_accounts
+    from mmfdb.store.database_resolver import resolve_database_path
+
+    config.configure_runtime(settings_dir=home)
+    config.set_admin_bootstrap_resolver(
+        lambda: config.AdminBootstrapConfig(
+            user="admin", password="admin", allow_weak_bootstrap=True
+        )
+    )
+    config.set_default_accounts_resolver(
+        lambda: (config.LocalAccountConfig(user_id="user", password="user"),)
+    )
+    while time.time() < start:
+        time.sleep(0.001)
+    try:
+        with MFDatabase(resolve_database_path()) as db:
+            ensure_default_accounts(db.conn)
+        results.put("ok")
+    except Exception as exc:
+        results.put(repr(exc))
+
+
+def test_programs_started_together_share_the_seed_and_its_accounts(tmp_path):
+    """The second one took the first one's half-copied file away, or was refused with
+    "UNIQUE constraint failed: flr_sample_users.user_id" and had no session."""
+    import multiprocessing
+
+    context = multiprocessing.get_context("spawn")
+    results = context.Queue()
+    start = time.time() + 2.0
+    processes = [
+        context.Process(target=_first_start, args=(tmp_path, start, results)) for _ in range(4)
+    ]
+    for process in processes:
+        process.start()
+    assert [results.get(timeout=60) for _ in processes] == ["ok"] * 4
+    for process in processes:
+        process.join(20)
+    with MFDatabase(tmp_path / "flr" / "sample_management.db") as db:
+        users = [row[0] for row in db.conn.execute("SELECT user_id FROM flr_sample_users")]
+    assert sorted(set(users) & {"admin", "user"}) == ["admin", "user"]
+    assert not list((tmp_path / "flr").glob("*.new*")), "the drafts are removed"
