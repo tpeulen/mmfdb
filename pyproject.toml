@@ -48,7 +48,7 @@ docs = [
     "furo",
 ]
 examples = [
-    "tttrlib>=0.27",
+    "tttrlib>=0.27.0a1",
     "fretbursts",
     "phconvert",
 ]
