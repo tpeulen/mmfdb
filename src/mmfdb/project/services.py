@@ -113,10 +113,27 @@ def save_project_handler(*, db_path: str = "", auth: dict[str, Any] | None = Non
                          notes: str | None = None,
                          visibility: str = "private", fit_count: int = 0,
                          dataset_count: int = 0, branch_uuid: str | None = None,
-                         resource_bundle: dict[str, str] | None = None) -> dict[str, Any]:
-    """Authorize, allocate and publish one immutable project version atomically."""
+                         resource_bundle: dict[str, str] | None = None,
+                         content_object_uuid: str | None = None) -> dict[str, Any]:
+    """Authorize, allocate and publish one immutable project version atomically.
+
+    A project larger than one RPC request arrives as a stored object:
+    ``content_object_uuid`` names JSON with ``project_payload`` and ``resource_bundle``,
+    which then are not given themselves. The caller owns that object and deletes it.
+    """
     try:
         principal, conn, db = _auth_db(auth, db_path)
+        if content_object_uuid:
+            if project_payload is not None or resource_bundle:
+                return service_error(
+                    "give the project either itself or as content_object_uuid", error_code=INVALID_INPUT)
+            require_access(conn, principal, "object", content_object_uuid, PERM_READ)
+            content = json.loads(db.get_object(content_object_uuid))
+            if not isinstance(content, dict):
+                return service_error("the stored project content must be a JSON object",
+                                     error_code=INVALID_INPUT)
+            project_payload = content.get("project_payload")
+            resource_bundle = content.get("resource_bundle")
         if visibility not in {"private", "public"}:
             return service_error("visibility must be 'private' or 'public'", error_code=INVALID_INPUT)
         error = _payload_error(project_payload)

@@ -1,5 +1,7 @@
 """Standalone immutable project-version and publication contract."""
 
+import base64
+import json
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from threading import Barrier
@@ -7,7 +9,13 @@ from threading import Barrier
 import pytest
 from mmfdb.project import services
 from mmfdb.repository import MFDatabase
-from mmfdb.security.auth import PERM_WRITE, create_session, grant_acl, principal_from_rpc_auth
+from mmfdb.security.auth import (
+    PERM_WRITE,
+    create_default_acl_for_object,
+    create_session,
+    grant_acl,
+    principal_from_rpc_auth,
+)
 
 
 @pytest.fixture
@@ -388,3 +396,45 @@ def test_import_numbers_after_the_projects_newest_version(project_db, payload, t
     fresh = services.import_csp_handler(db_path=str(other_path), auth=other_auth,
                                         archive_base64=archive, resolve_collisions=False)
     assert fresh["version_number"] == 1
+
+
+def _stored_content(project_db, content, *, user="owner"):
+    """Put a project's content into the object store as *user*'s own object."""
+    path, auth = project_db
+    with MFDatabase(path) as db:
+        principal = principal_from_rpc_auth(db.conn, auth[user])
+        ref = db.put_object(data=json.dumps(content).encode(), filename="project.json",
+                            owner_user_id=principal.user_id)
+        create_default_acl_for_object(db.conn, "object", ref["object_uuid"],
+                                      owner_user_id=principal.user_id)
+        db.conn.commit()
+    return ref["object_uuid"]
+
+
+def test_a_project_can_come_as_a_stored_object(project_db, payload):
+    """What is too large for one request is stored first and named in the request."""
+    data = base64.b64encode(b"photons" * 1000).decode()
+    payload["datasets"] = {"d": {"filename": "a.dat"}}
+    uuid = _stored_content(project_db, {"project_payload": payload,
+                                        "resource_bundle": {"a.dat": data}})
+    saved = _save(project_db, None, content_object_uuid=uuid, project_name="Large")
+    assert saved["ok"], saved
+    direct = _save(project_db, payload, resource_bundle={"a.dat": data}, project_name="Large")
+    path, auth = project_db
+    for version in (saved, direct):
+        restored = services.restore_project_handler(
+            db_path=str(path), auth=auth["owner"], version_id=version["version_id"])
+        assert restored["project_payload"] == payload
+    assert saved["artifact_count"] == direct["artifact_count"]
+
+
+def test_stored_project_content_needs_read_access_and_stands_alone(project_db, payload):
+    uuid = _stored_content(project_db, {"project_payload": payload})
+    refused = _save(project_db, None, user="other", content_object_uuid=uuid)
+    assert refused["ok"] is False
+    both = _save(project_db, payload, content_object_uuid=uuid)
+    assert both["ok"] is False and "either" in both["error"]
+    listed = _save(project_db, None, content_object_uuid=_stored_content(project_db, [1, 2]))
+    assert listed["ok"] is False and "JSON object" in listed["error"]
+    assert not [row for row in _rows(project_db[0], "mmfdb_operation")
+                if row["operation_type"] == "project"]

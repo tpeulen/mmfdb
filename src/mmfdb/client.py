@@ -24,7 +24,10 @@ from collections.abc import Mapping
 from ipaddress import ip_address
 from typing import Any
 
-__all__ = ["HttpJsonRpcClient", "validate_base_url"]
+__all__ = ["MAX_RPC_REQUEST_BYTES", "HttpJsonRpcClient", "validate_base_url"]
+
+#: Largest JSON-RPC body the server takes; larger content goes through the object endpoint.
+MAX_RPC_REQUEST_BYTES = 1024 * 1024
 
 #: Largest metadata header accepted by the object endpoint, in bytes.
 MAX_OBJECT_METADATA_BYTES = 16 * 1024
@@ -133,8 +136,17 @@ class HttpJsonRpcClient:
                 return json.loads(exc.read().decode("utf-8"))
             except (UnicodeDecodeError, json.JSONDecodeError):
                 return {"ok": False, "error": f"HTTP {exc.code}: {exc.reason}"}
-        except urllib.error.URLError as exc:
-            return {"ok": False, "error": f"MMFDB server unavailable: {exc.reason}"}
+        except (urllib.error.URLError, ConnectionError) as exc:
+            # The server closes the connection on a body it does not take, unread; what
+            # arrives here is then only a broken pipe or an answer that never came.
+            reason = getattr(exc, "reason", exc)
+            if isinstance(reason, ConnectionError) and len(payload) > MAX_RPC_REQUEST_BYTES:
+                return {
+                    "ok": False,
+                    "error": f"The request {method} has {len(payload) / 2**20:.1f} MiB; an MMFDB "
+                    f"server takes {MAX_RPC_REQUEST_BYTES / 2**20:.0f} MiB in one request",
+                }
+            return {"ok": False, "error": f"MMFDB server unavailable: {reason}"}
 
     def upload_object(
         self,

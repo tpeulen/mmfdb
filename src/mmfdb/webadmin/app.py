@@ -36,6 +36,7 @@ from mmfdb.admin.backend.auth_services import (
 )
 from mmfdb.admin.backend.duplicate_grouping import group_duplicates
 from mmfdb.admin.backend.triage_checks import run_deterministic_checks
+from mmfdb.client import MAX_RPC_REQUEST_BYTES
 from mmfdb.config import configured_object_store_backend
 from mmfdb.repository import MFDatabase
 from mmfdb.security.auth import AuthError, PermissionDenied
@@ -46,7 +47,7 @@ from mmfdb.webadmin.object_transport import authorized_download, store_uploaded_
 LOGGER = logging.getLogger(__name__)
 # JSON-RPC stays intentionally small; large blobs use the bounded streaming
 # object endpoint instead of base64 expansion in this threaded process.
-MAX_REQUEST_BYTES = 1024 * 1024
+MAX_REQUEST_BYTES = MAX_RPC_REQUEST_BYTES
 STREAM_CHUNK_BYTES = 64 * 1024
 SESSION_COOKIE = "mmfdb_session"
 

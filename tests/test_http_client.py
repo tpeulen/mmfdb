@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from mmfdb.client import HttpJsonRpcClient, validate_base_url
+from mmfdb.client import MAX_RPC_REQUEST_BYTES, HttpJsonRpcClient, validate_base_url
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -218,3 +218,24 @@ class TestObjectStore:
                 metadata=None,
                 token="t0ken",
             )
+
+
+def test_a_request_the_server_does_not_read_is_named_as_too_large():
+    """A server refuses an over-long body unread; the client then sees a broken pipe."""
+
+    class _Refuses(_Handler):
+        def do_POST(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler naming
+            self.close_connection = True
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Refuses)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        client = HttpJsonRpcClient(f"http://127.0.0.1:{server.server_port}", 5000)
+        large = client.call("project_browser.save", {"text": "x" * (24 * MAX_RPC_REQUEST_BYTES)})
+        small = client.call("project_browser.save", {"text": "x"})
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert large["ok"] is False and small["ok"] is False
+    assert "24.0 MiB" in large["error"] and "takes 1 MiB" in large["error"]
+    assert "MiB" not in small["error"]
