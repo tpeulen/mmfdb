@@ -527,140 +527,143 @@ class ProbeMixin:
             now = _utc_now()
             verification = "approved" if mark_verified else "unverified"
 
-            for src_p in src_probes:
-                name = str(src_p[name_col] or "").strip()
-                if not name:
-                    skipped += 1
-                    continue
+            # One commit for the set. Each value was a commit of its own, 25 000 of them:
+            # minutes where a disk is slow to confirm a write, and half a set after a stop.
+            with self._transaction():
+                for src_p in src_probes:
+                    name = str(src_p[name_col] or "").strip()
+                    if not name:
+                        skipped += 1
+                        continue
 
-                # Load this probe's optical properties first (keyed by probe_id,
-                # which is always populated — item_id is NULL for many rows). The
-                # scraped provenance lives here (Origin / fpbase_slug / …).
-                src_props = source.execute(
-                    f"SELECT * FROM optical_properties WHERE {opt_key} = ? AND deleted_at IS NULL",
-                    (int(src_p["probe_id"]),),
-                ).fetchall()
-                prop_map = {
-                    str(p["property_name"] or "").strip(): str(p["property_value"] or "").strip()
-                    for p in src_props
-                }
-                derived_source, source_ref = self._derive_probe_source(
-                    prop_map.get("Origin", ""), name, prop_map
-                )
-                # Prefer the provenance the scraper already recorded on the
-                # staging row; fall back to the Origin-derived values.
-                if "source" in probe_cols and str(src_p["source"] or "").strip():
-                    derived_source = str(src_p["source"]).strip()
-                if "source_ref" in probe_cols and str(src_p["source_ref"] or "").strip():
-                    source_ref = str(src_p["source_ref"]).strip()
-                # Prefer the category the scraper already assigned (the canonical
-                # ingestion contract sets protein / organic_dye / filter / dichroic
-                # / detector / light_source). Only fall back to deriving it from
-                # the Origin/type when the staging row has none — so the staging
-                # DB and the live MMFDB stay aligned.
-                src_category = ""
-                if "category" in probe_cols:
-                    src_category = str(src_p["category"] or "").strip().lower()
-                src_type_name = src_type_map.get(int(src_p["type_id"]), "")
-                if src_category and src_category != "other":
-                    component_category = src_category
-                else:
-                    component_category = self._derive_component_category(
-                        prop_map.get("Origin", ""), src_type_name, name
+                    # Load this probe's optical properties first (keyed by probe_id,
+                    # which is always populated — item_id is NULL for many rows). The
+                    # scraped provenance lives here (Origin / fpbase_slug / …).
+                    src_props = source.execute(
+                        f"SELECT * FROM optical_properties WHERE {opt_key} = ? AND deleted_at IS NULL",
+                        (int(src_p["probe_id"]),),
+                    ).fetchall()
+                    prop_map = {
+                        str(p["property_name"] or "").strip(): str(p["property_value"] or "").strip()
+                        for p in src_props
+                    }
+                    derived_source, source_ref = self._derive_probe_source(
+                        prop_map.get("Origin", ""), name, prop_map
                     )
-
-                mmfdb_type_id = _resolve_mmfdb_type(int(src_p["type_id"]))
-
-                with self.conn:
-                    # Normalize name: "ATTO-647N" -> "ATTO 647N"
-                    chromophore_name = name.replace("-", " ").replace("_", " ")
-
-                    existing = self.dao.list(
-                        "probes", filters={"chromophore_name": chromophore_name}, limit=1
-                    )
-                    if existing:
-                        probe_id = int(existing[0]["probe_id"])
-                        # Update the category, source, etc. on import
-                        self.conn.execute(
-                            "UPDATE probes SET category = ?, source = ?, source_ref = ?, type_id = ?, updated_at = ? WHERE probe_id = ?",
-                            (
-                                component_category,
-                                derived_source,
-                                source_ref,
-                                mmfdb_type_id,
-                                now,
-                                probe_id,
-                            ),
-                        )
+                    # Prefer the provenance the scraper already recorded on the
+                    # staging row; fall back to the Origin-derived values.
+                    if "source" in probe_cols and str(src_p["source"] or "").strip():
+                        derived_source = str(src_p["source"]).strip()
+                    if "source_ref" in probe_cols and str(src_p["source_ref"] or "").strip():
+                        source_ref = str(src_p["source_ref"]).strip()
+                    # Prefer the category the scraper already assigned (the canonical
+                    # ingestion contract sets protein / organic_dye / filter / dichroic
+                    # / detector / light_source). Only fall back to deriving it from
+                    # the Origin/type when the staging row has none — so the staging
+                    # DB and the live MMFDB stay aligned.
+                    src_category = ""
+                    if "category" in probe_cols:
+                        src_category = str(src_p["category"] or "").strip().lower()
+                    src_type_name = src_type_map.get(int(src_p["type_id"]), "")
+                    if src_category and src_category != "other":
+                        component_category = src_category
                     else:
-                        cursor = self.conn.cursor()
-                        cursor.execute(
-                            """INSERT INTO probes (chromophore_name, type_id, category,
-                               description, is_curated, quality_flag,
-                               verification_status, verified_by, verified_at,
-                               quality, source, source_ref, created_at, updated_at, deleted_at)
-                               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                            (
-                                chromophore_name,
-                                mmfdb_type_id,
-                                component_category,
-                                str(src_p["description"] or ""),
-                                1 if mark_verified else 0,
-                                1,
-                                verification,
-                                "admin" if mark_verified else None,
-                                now if mark_verified else None,
-                                "unknown",
-                                derived_source,
-                                source_ref,
-                                now,
-                                now,
-                                None,
-                            ),
+                        component_category = self._derive_component_category(
+                            prop_map.get("Origin", ""), src_type_name, name
                         )
-                        probe_id = int(cursor.lastrowid)
-                        imported_probes += 1
 
-                # Copy optical properties (already fetched above)
-                for prop in src_props:
-                    pname = str(prop["property_name"] or "").strip()
-                    pval = str(prop["property_value"] or "").strip()
-                    if not pname or not pval:
-                        continue
-                    with self.conn:
-                        self.dao.upsert("optical_properties", {
-                            "probe_id": probe_id,
-                            "property_name": pname,
-                            "property_value": pval,
-                            "unit": str(prop["unit"] or ""),
-                            "details": str(prop["details"] or ""),
-                            "deleted_at": None,
-                        }, conflict=["probe_id", "property_name"])
-                        imported_props += 1
+                    mmfdb_type_id = _resolve_mmfdb_type(int(src_p["type_id"]))
 
-                # Copy spectra (by probe_id — item_id is NULL for many rows)
-                src_spectra = source.execute(
-                    f"SELECT * FROM spectra WHERE {spec_key} = ? AND deleted_at IS NULL",
-                    (int(src_p["probe_id"]),),
-                ).fetchall()
-                for spec in src_spectra:
-                    stype = str(spec["spectrum_type"] or "").strip()
-                    wl = spec["wavelengths"]
-                    iv = spec["intensity_values"]
-                    if not stype or not wl or not iv:
-                        continue
-                    with self.conn:
-                        self.dao.upsert("spectra", {
-                            "probe_id": probe_id,
-                            "spectrum_type": stype,
-                            "wavelengths": wl,
-                            "intensity_values": iv,
-                            "wavelength_unit": "nm",
-                            "intensity_unit": "normalized",
-                            "details": f"Imported from spectra_db (source probe_id={src_p['probe_id']})",
-                            "deleted_at": None,
-                        }, conflict=["probe_id", "spectrum_type"])
-                        imported_spectra += 1
+                    with self._transaction():
+                        # Normalize name: "ATTO-647N" -> "ATTO 647N"
+                        chromophore_name = name.replace("-", " ").replace("_", " ")
+
+                        existing = self.dao.list(
+                            "probes", filters={"chromophore_name": chromophore_name}, limit=1
+                        )
+                        if existing:
+                            probe_id = int(existing[0]["probe_id"])
+                            # Update the category, source, etc. on import
+                            self.conn.execute(
+                                "UPDATE probes SET category = ?, source = ?, source_ref = ?, type_id = ?, updated_at = ? WHERE probe_id = ?",
+                                (
+                                    component_category,
+                                    derived_source,
+                                    source_ref,
+                                    mmfdb_type_id,
+                                    now,
+                                    probe_id,
+                                ),
+                            )
+                        else:
+                            cursor = self.conn.cursor()
+                            cursor.execute(
+                                """INSERT INTO probes (chromophore_name, type_id, category,
+                                   description, is_curated, quality_flag,
+                                   verification_status, verified_by, verified_at,
+                                   quality, source, source_ref, created_at, updated_at, deleted_at)
+                                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                (
+                                    chromophore_name,
+                                    mmfdb_type_id,
+                                    component_category,
+                                    str(src_p["description"] or ""),
+                                    1 if mark_verified else 0,
+                                    1,
+                                    verification,
+                                    "admin" if mark_verified else None,
+                                    now if mark_verified else None,
+                                    "unknown",
+                                    derived_source,
+                                    source_ref,
+                                    now,
+                                    now,
+                                    None,
+                                ),
+                            )
+                            probe_id = int(cursor.lastrowid)
+                            imported_probes += 1
+
+                    # Copy optical properties (already fetched above)
+                    for prop in src_props:
+                        pname = str(prop["property_name"] or "").strip()
+                        pval = str(prop["property_value"] or "").strip()
+                        if not pname or not pval:
+                            continue
+                        with self._transaction():
+                            self.dao.upsert("optical_properties", {
+                                "probe_id": probe_id,
+                                "property_name": pname,
+                                "property_value": pval,
+                                "unit": str(prop["unit"] or ""),
+                                "details": str(prop["details"] or ""),
+                                "deleted_at": None,
+                            }, conflict=["probe_id", "property_name"])
+                            imported_props += 1
+
+                    # Copy spectra (by probe_id — item_id is NULL for many rows)
+                    src_spectra = source.execute(
+                        f"SELECT * FROM spectra WHERE {spec_key} = ? AND deleted_at IS NULL",
+                        (int(src_p["probe_id"]),),
+                    ).fetchall()
+                    for spec in src_spectra:
+                        stype = str(spec["spectrum_type"] or "").strip()
+                        wl = spec["wavelengths"]
+                        iv = spec["intensity_values"]
+                        if not stype or not wl or not iv:
+                            continue
+                        with self._transaction():
+                            self.dao.upsert("spectra", {
+                                "probe_id": probe_id,
+                                "spectrum_type": stype,
+                                "wavelengths": wl,
+                                "intensity_values": iv,
+                                "wavelength_unit": "nm",
+                                "intensity_unit": "normalized",
+                                "details": f"Imported from spectra_db (source probe_id={src_p['probe_id']})",
+                                "deleted_at": None,
+                            }, conflict=["probe_id", "spectrum_type"])
+                            imported_spectra += 1
 
             # Consolidate duplicate probes and merge their spectra/properties
             consolidation = self.consolidate_probes()
