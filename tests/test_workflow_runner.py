@@ -168,3 +168,37 @@ steps:
     finally:
         set_global_db(None)
         db.close()
+
+
+def test_a_path_with_spaces_is_one_word_of_the_command(tmp_path):
+    """Folders may be called "My data" or, on Windows, hold backslashes; parameters may be several words."""
+    from pathlib import PureWindowsPath
+
+    from mmfdb.workflow.executors import StepContext, _arguments
+
+    ctx = StepContext(
+        step_id="count",
+        inputs={"raw": tmp_path / "My data" / "a b.ptu"},
+        outputs={"table": PureWindowsPath(r"C:\My data\out.csv")},
+        params={"flags": "--quiet --min 5"},
+        workdir=tmp_path,
+    )
+    words = _arguments("count '{inputs.raw}' --out={outputs.table} {params.flags}", ctx)
+    assert words == [
+        "count",
+        str(tmp_path / "My data" / "a b.ptu"),
+        r"--out=C:\My data\out.csv",
+        "--quiet",
+        "--min",
+        "5",
+    ]
+
+
+def test_the_checksum_of_a_folder_is_the_same_on_every_system(tmp_path):
+    import hashlib
+
+    from mmfdb.admin.backend.measurement_services import _path_checksum
+
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "sub" / "a.txt").write_bytes(b"x")
+    assert _path_checksum(tmp_path) == hashlib.sha256(b"sub/a.txt" + b"x").hexdigest()

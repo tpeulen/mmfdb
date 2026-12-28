@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -66,7 +67,7 @@ class SubprocessExecutor:
         if step.cmd is None:  # pragma: no cover - guarded by the runner
             raise ExecutorError(f"step {step.id!r} has no 'cmd'")
         command_line = _render(step.cmd, ctx)
-        argv = shlex.split(command_line)
+        argv = _arguments(step.cmd, ctx)
         if not argv:
             raise ExecutorError(f"step {step.id!r} 'cmd' rendered empty")
         proc = subprocess.run(
@@ -74,6 +75,7 @@ class SubprocessExecutor:
             cwd=str(ctx.workdir),
             capture_output=True,
             text=True,
+            errors="replace",
         )
         stdout = (proc.stdout or "")[:_STDOUT_LIMIT]
         if proc.returncode != 0:
@@ -135,6 +137,19 @@ def _render(template: str, ctx: StepContext) -> str:
         return str(value)
 
     return _PLACEHOLDER.sub(replace, template)
+
+
+def _arguments(template: str, ctx: StepContext) -> list[str]:
+    """The words of the command. A path is one word, whatever its folders are called; a parameter
+    may hold several (``--a --b``)."""
+
+    def parameter(match: re.Match[str]) -> str:
+        if match.group(1) != "params":
+            return match.group(0)
+        value = _render(match.group(0), ctx)
+        return value.replace("\\", "\\\\") if os.name == "nt" else value
+
+    return [_render(word, ctx) for word in shlex.split(_PLACEHOLDER.sub(parameter, template))]
 
 
 def _import_callable(target: str, base_dir: Path) -> Callable[[StepContext], Any]:
