@@ -1015,7 +1015,7 @@ def _path_checksum(path: Path) -> str:
     digest = hashlib.sha256()
     if path.is_dir():
         for item in sorted(p for p in path.rglob("*") if p.is_file()):
-            digest.update(str(item.relative_to(path)).encode("utf-8"))
+            digest.update(item.relative_to(path).as_posix().encode("utf-8"))
             _update_digest(digest, item)
     else:
         _update_digest(digest, path)
