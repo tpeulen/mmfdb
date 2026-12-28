@@ -116,3 +116,41 @@ def test_legacy_dispatch_handlers_are_authenticated_without_auth_kwarg(
         dispatcher.handlers["mmfdb.probes.list"]({})
 
     assert dispatcher.handlers["mmfdb.probes.list"]({"auth": auth}) == {"probes": []}
+
+
+def test_pipeline_handlers_need_a_login(tmp_path, monkeypatch) -> None:
+    """The pipelines a host adds are behind the same login as every other method."""
+    path = tmp_path / "pipelines.db"
+    auth = _database_with_token(path)
+    monkeypatch.setattr(services, "resolve_database_path", lambda *a, **k: path)
+    calls = []
+
+    def answer(kind, value):
+        def run(db, *args, **kwargs):
+            calls.append(kind)
+            return value
+
+        return run
+
+    dispatcher = _Dispatcher()
+    services.register_services(
+        dispatcher,
+        pipeline_list=answer("list", [{"pipeline_id": "p"}]),
+        pipeline_get=answer("get", None),
+        pipeline_runs=answer("runs", [{"run_id": "r"}]),
+    )
+    requests = {
+        "mmfdb.pipelines.list": {"scope": "all"},
+        "mmfdb.pipelines.get": {"pipeline_id": "p"},
+        "mmfdb.pipelines.runs": {"pipeline_id": "p"},
+    }
+    for name, params in requests.items():
+        for refused in (None, {}, {"token": "wrong"}):
+            with pytest.raises(AuthError, match="Authentication required"):
+                dispatcher.handlers[name]({**params, "auth": refused})
+    assert calls == []
+
+    call = {name: dispatcher.handlers[name]({**p, "auth": auth}) for name, p in requests.items()}
+    assert call["mmfdb.pipelines.list"] == {"pipelines": [{"pipeline_id": "p"}]}
+    assert call["mmfdb.pipelines.get"] == {"error": "unknown pipeline_id 'p'"}
+    assert call["mmfdb.pipelines.runs"] == {"runs": [{"run_id": "r"}]}

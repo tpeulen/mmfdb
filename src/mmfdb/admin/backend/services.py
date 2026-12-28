@@ -9,6 +9,7 @@ import json
 import logging
 import os
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable
 
@@ -176,6 +177,22 @@ def register_services(
             _make_v1_handler(handler),
         )
 
+    def _make_authenticated_handler(_handler):
+        accepts_auth = "auth" in inspect.signature(_handler).parameters
+
+        def _authenticated_handler(params):
+            call_params = dict(params)
+            auth = call_params.pop("auth", None)
+            # Protect every legacy method at one fail-closed boundary.
+            # Older handlers receive only parameters they declare.
+            with MFDatabase(_resolved_db_path or str(resolve_database_path())) as auth_db:
+                _require_auth(auth, auth_db.conn)
+            if accepts_auth:
+                call_params["auth"] = auth
+            return _handler(**call_params)
+
+        return _authenticated_handler
+
     # Main mmfdb.* services
     for name, handler in {
         "status": status_handler,
@@ -292,22 +309,6 @@ def register_services(
         "datasets.browse": datasets_browse_handler,
         "datasets.open": datasets_open_handler,
     }.items():
-        def _make_authenticated_handler(_handler):
-            accepts_auth = "auth" in inspect.signature(_handler).parameters
-
-            def _authenticated_handler(params):
-                call_params = dict(params)
-                auth = call_params.pop("auth", None)
-                # Protect every legacy method at one fail-closed boundary.
-                # Older handlers receive only parameters they declare.
-                with MFDatabase(_resolved_db_path or str(resolve_database_path())) as auth_db:
-                    _require_auth(auth, auth_db.conn)
-                if accepts_auth:
-                    call_params["auth"] = auth
-                return _handler(**call_params)
-
-            return _authenticated_handler
-
         dispatcher.register(
             f"mmfdb.{name}",
             _make_authenticated_handler(handler),
@@ -316,17 +317,17 @@ def register_services(
     if pipeline_list is not None:
         dispatcher.register(
             "mmfdb.pipelines.list",
-            lambda params: list_pipelines_handler(**params, list_pipelines=pipeline_list),
+            _make_authenticated_handler(partial(list_pipelines_handler, list_pipelines=pipeline_list)),
         )
     if pipeline_get is not None:
         dispatcher.register(
             "mmfdb.pipelines.get",
-            lambda params: get_pipeline_handler(**params, get_pipeline=pipeline_get),
+            _make_authenticated_handler(partial(get_pipeline_handler, get_pipeline=pipeline_get)),
         )
     if pipeline_runs is not None:
         dispatcher.register(
             "mmfdb.pipelines.runs",
-            lambda params: list_pipeline_runs_handler(**params, list_pipeline_runs=pipeline_runs),
+            _make_authenticated_handler(partial(list_pipeline_runs_handler, list_pipeline_runs=pipeline_runs)),
         )
 
 
