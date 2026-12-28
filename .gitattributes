@@ -1,0 +1,4 @@
+# Files are checked out as they were committed, on every system. Git on Windows otherwise
+# rewrites line ends (core.autocrlf), and the packages built there carry the rewritten
+# files: data that is checked against a checksum is then refused.
+* -text
