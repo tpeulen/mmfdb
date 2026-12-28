@@ -357,7 +357,7 @@ def test_auto_diff_wired_in_create_sample(db):
 # ── flrCIF round-trip (Task 8) ───────────────────────────────────────────────
 
 def test_flr_cif_round_trip_preserves_struct_ref(db, tmp_path):
-    """Export a sample with external refs to FLR CIF, re-import via pdbx reader, and verify."""
+    """Export a sample with external refs to FLR CIF, read it back, and verify."""
     from mmfdb.models import (
         SampleDefinition, EntityDefinition, ProbeDefinition, MutationDefinition)
     from mmfdb.samples.sample_manager import (
@@ -396,32 +396,20 @@ def test_flr_cif_round_trip_preserves_struct_ref(db, tmp_path):
     assert "_struct_ref_seq_dif.mon_id" in cif_text
     assert "_struct_ref_seq_dif.db_mon_id" in cif_text
 
-    # Parse the CIF text with pdbx reader and verify data round-trips
-    from pdbx.reader import PdbxReader
-    from pdbx import containers
-    import io
+    # Parse the CIF text and verify data round-trips
+    from mmfdb.schema.cif_validate import read_cif
 
-    data: list[containers.DataContainer] = []
-    PdbxReader(io.StringIO(cif_text)).read(data)
-    assert len(data) > 0
+    _, categories = read_cif(cif_text)
 
-    # Check struct_ref data
-    struct_ref_found = False
-    struct_ref_seq_dif_found = False
-    for block in data:
-        for name in block.get_object_name_list():
-            obj = block.get_object(name)
-            clean = name.lstrip("_")
-            if clean == "struct_ref":
-                for row_idx in range(obj.row_count):
-                    row = {attr: obj.get_value(attr, row_idx) for attr in obj.attribute_list}
-                    if row.get("db_name") == "UNP":
-                        assert row["pdbx_db_accession"] == "P00720"
-                        struct_ref_found = True
-            elif clean == "struct_ref_seq_dif":
-                for row_idx in range(obj.row_count):
-                    row = {attr: obj.get_value(attr, row_idx) for attr in obj.attribute_list}
-                    if row.get("mon_id") == "CYS" and row.get("db_mon_id") == "SER":
-                        struct_ref_seq_dif_found = True
+    def rows(name):
+        category = categories[name]
+        return [dict(zip(category["items"], row)) for row in category["rows"]]
+
+    struct_ref_found = "P00720" in [
+        row["pdbx_db_accession"] for row in rows("struct_ref") if row["db_name"] == "UNP"
+    ]
+    struct_ref_seq_dif_found = ("CYS", "SER") in [
+        (row["mon_id"], row["db_mon_id"]) for row in rows("struct_ref_seq_dif")
+    ]
     assert struct_ref_found, "struct_ref with UNP P00720 not found in CIF export"
     assert struct_ref_seq_dif_found, "struct_ref_seq_dif CYS/SER not found in CIF export"

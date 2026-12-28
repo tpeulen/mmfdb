@@ -101,6 +101,15 @@ def _tokens(text: str) -> Iterable[str | tuple[str]]:
 
 def read_cif(text: str) -> tuple[str, dict[str, dict]]:
     """Parse one data block: ``(block_name, {category: {"items": [...], "rows": [[...]]}})``."""
+    blocks = read_cif_blocks(text)
+    if len(blocks) > 1:
+        raise ValueError("more than one data block")
+    return blocks[0]
+
+
+def read_cif_blocks(text: str) -> list[tuple[str, dict[str, dict]]]:
+    """Parse every data block of a file, each as :func:`read_cif` returns it."""
+    blocks: list[tuple[str, dict[str, dict]]] = []
     block = ""
     cats: dict[str, dict] = {}
     toks = list(_tokens(text))
@@ -115,8 +124,9 @@ def read_cif(text: str) -> tuple[str, dict[str, dict]]:
     while i < len(toks):
         t = toks[i]
         if isinstance(t, str) and t.lower().startswith("data_"):
-            if block:
-                raise ValueError("more than one data block")
+            if block or cats:
+                blocks.append((block, cats))
+                cats = {}
             block = t[5:]
             i += 1
         elif isinstance(t, str) and t.lower() == "loop_":
@@ -156,7 +166,8 @@ def read_cif(text: str) -> tuple[str, dict[str, dict]]:
             i += 2
         else:
             raise ValueError(f"unexpected token {t!r}")
-    return block, cats
+    blocks.append((block, cats))
+    return blocks
 
 
 @dataclass

@@ -78,3 +78,14 @@ def test_import_flr_cif_extension_categories(namespace):
             assert db.get_spectrum_record(1, "absorption") is not None
         finally:
             db.close()
+
+
+def test_extension_categories_of_every_data_block_are_read(tmp_path):
+    second = "data_second\n" + _EXTENSION_CATEGORIES.format(ns="_mmfdb").replace("abs_max", "em_max")
+    path = tmp_path / "two.cif"
+    path.write_text(_cif_with_extension_namespace("_mmfdb") + second, encoding="utf-8")
+    with MFDatabase(str(tmp_path / "two.db")) as db:
+        summary = import_structure_file(db, str(path))
+        assert not summary["warnings"]
+        names = {p["property_name"] for p in db.get_optical_properties(1)}
+        assert {"abs_max", "em_max"} <= names

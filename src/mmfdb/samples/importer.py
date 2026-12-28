@@ -224,26 +224,18 @@ def _import_extension_categories(db: MFDatabase, path: Path, summary: Dict[str, 
     written before the de-branding are accepted; see
     :func:`mmfdb.cif_writer.canonical_extension_category`.
     """
+    from mmfdb.schema.cif_validate import read_cif_blocks
+
     try:
-        from pdbx.reader import PdbxReader
-    except Exception as exc:
-        summary["warnings"].append(f"pdbx reader unavailable: {exc}")
+        blocks = read_cif_blocks(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        summary["warnings"].append(f"CIF extension categories not read: {exc}")
         return
 
-    data: List[Any] = []
-    try:
-        with path.open("r", encoding="utf-8") as handle:
-            PdbxReader(handle).read(data)
-    except Exception as exc:
-        summary["warnings"].append(f"pdbx extension parse failed: {exc}")
-        return
-
-    for block in data:
-        for name in block.get_object_name_list():
-            category = block.get_object(name)
-            rows = _pdbx_category_rows(category)
-            category_name = name if name.startswith("_") else f"_{name}"
-            category_name = canonical_extension_category(category_name)
+    for _block, categories in blocks:
+        for name, category in categories.items():
+            rows = [dict(zip(category["items"], row)) for row in category["rows"]]
+            category_name = canonical_extension_category(f"_{name}")
             if category_name == "_mmfdb_probe_property":
                 _import_probe_properties(db, rows, summary)
             elif category_name == "_mmfdb_probe_spectrum":
@@ -271,15 +263,6 @@ def _import_provenance(db: MFDatabase, path: Path, summary: Dict[str, Any]) -> N
             "edges": len(graph["edges"]),
             "parameters": len(graph["parameters"]),
         }
-
-
-def _pdbx_category_rows(category: Any) -> List[Dict[str, Any]]:
-    attrs = list(category.attribute_list)
-    rows: List[Dict[str, Any]] = []
-    for index in range(category.row_count):
-        row = {attr: category.get_value(attr, index) for attr in attrs}
-        rows.append(row)
-    return rows
 
 
 def _import_probe_properties(db: MFDatabase, rows: List[Dict[str, Any]], summary: Dict[str, Any]) -> None:

@@ -26,6 +26,15 @@ mmfdb-admin = "mmfdb.admin.cli:cli"
 
 [project.optional-dependencies]
 admin = []
+cif = [
+    "ihm",
+]
+excel = [
+    "openpyxl",
+]
+keyring = [
+    "keyring",
+]
 deposit = [
     "requests>=2.20",
 ]
