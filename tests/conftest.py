@@ -45,6 +45,18 @@ def _hermetic_settings_dir():
     yield _HERMETIC_SETTINGS_DIR
 
 
+@pytest.fixture(autouse=True)
+def _runtime_config_is_put_back():
+    """What a test configures (a default user, a database) is not the next test's."""
+    from mmfdb import config
+
+    names = [name for name in vars(config) if name == "_CONFIG" or name.endswith("_RESOLVER")]
+    before = {name: getattr(config, name) for name in names}
+    yield
+    for name, value in before.items():
+        setattr(config, name, value)
+
+
 def _find_host_manifest() -> pathlib.Path | None:
     """Locate the host application's mmfdb-admin plugin manifest, if present.
 
