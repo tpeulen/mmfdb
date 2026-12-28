@@ -238,7 +238,7 @@ class DepositRecord:
 
     def save(self) -> Path:
         tmp = self.path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n")
+        tmp.write_text(json.dumps(self.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         tmp.replace(self.path)
         return self.path
 
@@ -247,7 +247,7 @@ class DepositRecord:
         folder = Path(folder)
         if folder.name.endswith(".deposit.json"):
             folder = folder.with_name(folder.name[: -len(".deposit.json")])
-        d = json.loads((folder.parent / f"{folder.name}.deposit.json").read_text())
+        d = json.loads((folder.parent / f"{folder.name}.deposit.json").read_text(encoding="utf-8"))
         if d.get("schema") != SCHEMA:
             raise ValueError(f"{folder}: not a {SCHEMA} record ({d.get('schema')!r})")
         return cls(folder=folder, title=d.get("title", ""), metadata=d.get("metadata", {}),
@@ -313,7 +313,7 @@ def origins_describer(folder: str | Path) -> Callable[[str], dict]:
     the reviewer should see the same text, not a second copy of it.
     """
     try:
-        loc = json.loads((Path(folder) / "origins.json").read_text()).get("original_locations", {})
+        loc = json.loads((Path(folder) / "origins.json").read_text(encoding="utf-8")).get("original_locations", {})
     except (FileNotFoundError, ValueError):
         loc = {}
 

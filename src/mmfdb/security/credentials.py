@@ -358,6 +358,7 @@ def _load_macos_keychain(account: str) -> str | None:
         check=False,
         capture_output=True,
         text=True,
+        errors="replace",
     )
     if result.returncode != 0:
         return None

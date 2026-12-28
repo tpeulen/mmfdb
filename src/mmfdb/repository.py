@@ -1230,7 +1230,7 @@ class MFDatabase(
         else:
             path = Path(path)
             path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("w") as out:
+            with path.open("w", encoding="utf-8") as out:
                 writer = CifWriter(out)
                 _write_content(writer)
             return path

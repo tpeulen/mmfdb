@@ -230,7 +230,7 @@ def _fetch_json(
         cache_file = Path(cache_dir) / cache_name
         if cache_file.exists():
             try:
-                return json.loads(cache_file.read_text())
+                return json.loads(cache_file.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 pass
 
@@ -243,7 +243,7 @@ def _fetch_json(
     if cache_file is not None:
         try:
             cache_file.parent.mkdir(parents=True, exist_ok=True)
-            cache_file.write_text(json.dumps(payload))
+            cache_file.write_text(json.dumps(payload), encoding="utf-8")
         except OSError:
             pass
     return payload
