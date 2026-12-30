@@ -519,7 +519,7 @@ def _seed_conditions_and_assemblies(db: MFDatabase) -> None:
 
 
 def _seed_users_and_devices(db: MFDatabase) -> None:
-    db.add_user("thomas", "Thomas Peulen", "thomas.peulen@tu-dortmund.de", "TU Dortmund")
+    db.add_user("demo_user", "Demo User", "demo.user@example.org", "Demo lab")
     db.add_user("operator_demo", "Demo Operator", "operator@example.org", "Demo lab")
     db.add_device(
         "spectrometer_demo",
@@ -581,7 +581,7 @@ def _seed_samples(db: MFDatabase) -> None:
         sample_condition_id="pbs_ph74_25c",
         entity_assembly_id="148L_65_141_double_cys",
         project_id="demo_fret",
-        measured_by_user_id="thomas",
+        measured_by_user_id="demo_user",
         measured_by_device_id="spectrometer_demo",
         measured_at="2026-06-11T09:00:00",
     )
@@ -633,7 +633,7 @@ def _seed_samples(db: MFDatabase) -> None:
         sample_condition_id="pbs_ph74_25c",
         entity_assembly_id="148L_65_141_double_cys",
         project_id="demo_fret",
-        measured_by_user_id="thomas",
+        measured_by_user_id="demo_user",
         measured_by_device_id="spectrometer_demo",
         measured_at="2026-06-11T11:00:00",
     )
@@ -666,7 +666,7 @@ def _seed_experiments(db: MFDatabase) -> None:
         type_id=type_ids["tcspc"],
         sample_id="148L_65_141_A488_A594",
         project_id="demo_fret",
-        measured_by_user_id="thomas",
+        measured_by_user_id="demo_user",
         measured_by_device_id="spectrometer_demo",
         started_at="2026-06-11T09:15:00",
         status="completed",
@@ -693,7 +693,7 @@ def _seed_experiments(db: MFDatabase) -> None:
         type_id=type_ids["flim"],
         sample_id="148L_65_141_A488_A594",
         project_id="demo_fret",
-        measured_by_user_id="thomas",
+        measured_by_user_id="demo_user",
         measured_by_device_id="spectrometer_demo",
         started_at="2026-06-11T09:45:00",
         status="completed",
@@ -740,7 +740,7 @@ def _seed_experiments(db: MFDatabase) -> None:
         type_id=type_ids["single_molecule_alex"],
         sample_id="148L_65_141_A488_A594",
         project_id="demo_fret",
-        measured_by_user_id="thomas",
+        measured_by_user_id="demo_user",
         measured_by_device_id="spectrometer_demo",
         started_at="2026-06-11T11:15:00",
         status="planned",
